@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 97%;
+    --foreground: 222 47% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 12%;
+    --primary: 160 52% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 95%;
+    --secondary-foreground: 222 35% 22%;
+    --muted: 210 40% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 160 35% 94%;
+    --accent-foreground: 160 55% 22%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 25% 89%;
+    --input: 214 25% 86%;
+    --ring: 160 52% 35%;
+    --radius: 0.75rem;
+    --sidebar: 213 55% 10%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-muted: 215 20% 65%;
+    --sidebar-border: 213 30% 20%;
+    --sidebar-accent: 160 40% 18%;
+  }
+
+  .dark {
+    --background: 222 35% 8%;
+    --foreground: 210 40% 95%;
+    --card: 222 30% 11%;
+    --card-foreground: 210 40% 95%;
+    --popover: 222 30% 12%;
+    --popover-foreground: 210 40% 95%;
+    --primary: 158 50% 45%;
+    --primary-foreground: 222 40% 8%;
+    --secondary: 217 28% 17%;
+    --secondary-foreground: 210 40% 95%;
+    --muted: 217 28% 16%;
+    --muted-foreground: 215 20% 64%;
+    --accent: 160 30% 18%;
+    --accent-foreground: 160 40% 88%;
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 25% 22%;
+    --input: 217 25% 25%;
+    --ring: 158 50% 45%;
+    --sidebar: 213 55% 8%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@layer components {
+  .fg-page {
+    @apply mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+  }
+
+  .fg-page-header {
+    @apply mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .fg-section-title {
+    @apply text-base font-semibold tracking-tight text-foreground;
+  }
+
+  .fg-muted {
+    @apply text-xs text-muted-foreground;
+  }
+}
+
+/* ---------- Leaflet visual integration ---------- */
+.leaflet-container {
+  font-family: inherit;
+  background: #dfe7ef;
+  z-index: 0;
+}
+
+.dark .leaflet-container {
+  background: #16202b;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.25) !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 240px !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none !important;
+}
+
+.leaflet-popup-close-button {
+  top: 6px !important;
+  right: 6px !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 18px !important;
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-attribution {
+  border-color: hsl(var(--border)) !important;
+}
+
+.leaflet-control-zoom a {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: hsl(var(--accent)) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #475569 !important;
+  font-size: 10px !important;
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.82) !important;
+  color: #cbd5e1 !important;
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+}
+
+.leaflet-bar a.leaflet-disabled {
+  color: #94a3b8 !important;
+}
+
+/* Custom div-based markers — no external image assets. */
+.fg-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+.fg-marker--focus { width: 24px; height: 24px; }
+.fg-marker--city { width: 16px; height: 16px; border-width: 1.5px; }
+.fg-marker--infra { width: 18px; height: 18px; border-radius: 5px; }
+.fg-marker--custom { width: 22px; height: 22px; border-radius: 6px; border-style: dashed; }
+.fg-marker--selected {
+  transform: scale(1.28);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 4px 12px rgba(15, 23, 42, 0.35);
+  z-index: 500;
+}
+
+.fg-marker--selected::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  border: 2px solid rgba(16, 185, 129, 0.7);
+  animation: fg-pulse 1.8s ease-out infinite;
+}
+
+@keyframes fg-pulse {
+  0% { transform: scale(0.7); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.fg-map-crosshair { cursor: crosshair !important; }
+
+.fg-draw-toolbar .leaflet-draw-toolbar a {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+.fg-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.fg-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; }
+.fg-scrollbar::-webkit-scrollbar-track { background: transparent; }

@@ -1,0 +1,250 @@
+export type RiskLevel = "Very Low" | "Low" | "Moderate" | "High" | "Very High";
+
+export type Province =
+  | "Sindh"
+  | "Punjab"
+  | "Khyber Pakhtunkhwa"
+  | "Balochistan"
+  | "Islamabad Capital Territory"
+  | "Azad Jammu & Kashmir"
+  | "Gilgit-Baltistan";
+
+export interface Location {
+  id: string;
+  name: string;
+  province: Province;
+  district?: string;
+  latitude: number;
+  longitude: number;
+  /** Demo-only value. Never an observed measurement. */
+  demoSusceptibility: number;
+  demoRisk: RiskLevel;
+  population: number;
+  buildings: number;
+  description?: string;
+}
+
+export interface FocusArea extends Location {
+  focusReason: string;
+  priority: "Primary" | "Secondary" | "Watch";
+}
+
+export type MarkerCategory =
+  | "Focus area"
+  | "City"
+  | "Infrastructure"
+  | "Selected location"
+  | "User annotation";
+
+export interface MapMarker {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  category: MarkerCategory;
+  province: Province;
+  notes: string;
+  demoRisk: RiskLevel;
+  createdAt: string;
+  isCustom: boolean;
+  isSelected?: boolean;
+}
+
+export type GeoJSONGeometry =
+  | { type: "Point"; coordinates: [number, number] }
+  | { type: "LineString"; coordinates: [number, number][] }
+  | { type: "Polygon"; coordinates: [number, number][][] }
+  | { type: "MultiPolygon"; coordinates: [number, number][][][] };
+
+export interface GeoJSONFeature {
+  type: "Feature";
+  id?: string;
+  properties: Record<string, string | number | boolean | null>;
+  geometry: GeoJSONGeometry;
+}
+
+export interface GeoJSONLayer {
+  id: string;
+  name: string;
+  description: string;
+  visible: boolean;
+  color: string;
+  fillOpacity: number;
+  features: GeoJSONFeature[];
+  kind: "polygon" | "line" | "point";
+  isDemo: true;
+}
+
+export type MapLayerId =
+  | "susceptibility"
+  | "historicalExtent"
+  | "rivers"
+  | "focusAreas"
+  | "customMarkers"
+  | "population"
+  | "buildings"
+  | "infrastructure";
+
+export type MapStyle = "standard" | "terrain" | "dark";
+
+export interface MapSettings {
+  mapStyle: MapStyle;
+  defaultCenter: [number, number];
+  defaultZoom: number;
+  layerVisibility: Record<MapLayerId, boolean>;
+  cartoApiKey: string;
+}
+
+export interface ModelPrediction {
+  model: "Decision Tree" | "Logistic Regression";
+  predictedClass: RiskLevel;
+  confidence: number;
+  demoNote: string;
+}
+
+export interface FeatureContribution {
+  feature: string;
+  contribution: number;
+  detail: string;
+}
+
+export interface RiskPrediction {
+  id: string;
+  locationName: string;
+  latitude: number;
+  longitude: number;
+  predictedClass: RiskLevel;
+  susceptibilityScore: number;
+  models: ModelPrediction[];
+  featureContributions: FeatureContribution[];
+  decisionRule: string;
+  environmentalSummary: string;
+  isDemo: true;
+  createdAt: string;
+}
+
+export interface ModelComparison {
+  metric: string;
+  decisionTree: number;
+  logisticRegression: number;
+}
+
+export interface PredictionInputs {
+  latitude: number;
+  longitude: number;
+  elevation: number;
+  slope: number;
+  rainfall3d: number;
+  rainfall7d: number;
+  distanceFromRiver: number;
+  flowAccumulation: number;
+  landCover: string;
+  populationDensity: number;
+}
+
+export interface PropertyExposure {
+  id: string;
+  locationName: string;
+  propertyCategory: string;
+  buildingType: string;
+  floors: number;
+  constructionMaterial: string;
+  populationDensity: number;
+  susceptibilityScore: number;
+  nearbyHospitals: number;
+  nearbySchools: number;
+  estimatedExposedBuildings: number;
+  estimatedExposedPopulation: number;
+  classification: RiskLevel;
+  summary: string;
+  isDemo: true;
+}
+
+export interface HistoricalEvent {
+  id: string;
+  year: number;
+  name: string;
+  province: Province | "Nationwide";
+  affectedDistricts: string[];
+  estimatedAffectedPeople: number;
+  estimatedHousesDamaged: number;
+  peakRiverLevelNote: string;
+  description: string;
+  sourceNote: string;
+  color: string;
+  beforeImageLabel: string;
+  afterImageLabel: string;
+}
+
+export type ReportSection =
+  | "mapSnapshot"
+  | "mlPrediction"
+  | "exposure"
+  | "riskFactors"
+  | "recommendations";
+
+export interface RiskReport {
+  id: string;
+  title: string;
+  province: Province | "All provinces";
+  district: string;
+  locationName: string;
+  generatedAt: string;
+  status: "Ready" | "Generating" | "Draft";
+  sections: ReportSection[];
+  demoPrediction: RiskLevel;
+  demoScore: number;
+}
+
+export interface ActiveSelection {
+  id: string;
+  name: string;
+  province: Province;
+  latitude: number;
+  longitude: number;
+  demoRisk: RiskLevel;
+  demoScore: number;
+  notes?: string;
+  source: "focus" | "city" | "custom" | "search" | "infrastructure";
+}
+
+export interface SearchResult {
+  id: string;
+  name: string;
+  province: Province;
+  district?: string;
+  latitude: number;
+  longitude: number;
+  source: "local" | "nominatim";
+  demoRisk?: RiskLevel;
+  demoSusceptibility?: number;
+}
+
+export interface FloodObservation {
+  id: string;
+  locationName: string;
+  province: Province;
+  date: string;
+  demoRisk: RiskLevel;
+  score: number;
+  status: "Completed" | "Queued";
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  description: string;
+  time: string;
+  type: "info" | "success" | "warning";
+  read: boolean;
+}
+
+export interface ProvinceSummary {
+  province: string;
+  veryLow: number;
+  low: number;
+  moderate: number;
+  high: number;
+  veryHigh: number;
+  total: number;
+}

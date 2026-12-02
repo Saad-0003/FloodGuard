@@ -1,0 +1,520 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import {
+  Circle, CircleMarker, GeoJSON, MapContainer, Marker, Popup, ScaleControl,
+  TileLayer, Tooltip, useMap, useMapEvents,
+} from "react-leaflet";
+import type { GeoJsonObject } from "geojson";
+import {
+  Circle as CircleIcon, Layers, Maximize2, Minus, Move3d, Plus,
+} from "lucide-react";
+import { toast } from "sonner";
+import { ClusterLayer } from "@/components/map/cluster-layer";
+import { FocusAreaMarker } from "@/components/map/focus-area-marker";
+import { DEMO_INFRASTRUCTURE, FOCUS_AREAS } from "@/data/focusAreas";
+import {
+  DEMO_BUILDINGS_LAYER, DEMO_HISTORICAL_EXTENTS, DEMO_POPULATION_LAYER, DEMO_RIVER_LAYER,
+  DEMO_SUSCEPTIBILITY_ZONES, SCHEMATIC_PROVINCE_BOUNDARIES,
+} from "@/data/geo";
+import { DEMO_LOCATIONS } from "@/data/locations";
+import { MAP_STYLE_LABELS, PAKISTAN_CENTER, resolveTileProvider } from "@/lib/map-config";
+import { RISK_COLORS, cn, scoreFromRisk } from "@/lib/utils";
+import type {
+  ActiveSelection, FocusArea, GeoJSONFeature, Location, MapLayerId, MapMarker, MapStyle,
+} from "@/lib/types";
+
+export interface MapApi {
+  flyTo: (lat: number, lng: number, zoom?: number) => void;
+  fitPakistan: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  getContainer: () => HTMLElement | null;
+  invalidate: () => void;
+}
+
+interface MapCanvasProps {
+  mapStyle: MapStyle;
+  cartoApiKey: string;
+  onStyleChange: (style: MapStyle) => void;
+  layers: Record<MapLayerId, boolean>;
+  focusAreas: FocusArea[];
+  customMarkers: MapMarker[];
+  drawnShapes: GeoJSONFeature[];
+  selectedId: string | null;
+  addMode: boolean;
+  drawMode: "circle" | "polygon" | null;
+  cluster: boolean;
+  onClusterChange: (value: boolean) => void;
+  compact?: boolean;
+  initialCenter?: [number, number];
+  initialZoom?: number;
+  externalSelection?: ActiveSelection | null;
+  mapApiRef: React.MutableRefObject<MapApi | null>;
+  onMapClick: (latlng: { lat: number; lng: number }) => void;
+  onSelect: (item: ActiveSelection) => void;
+  onShapeCreated: (feature: GeoJSONFeature) => void;
+  onDrawComplete: () => void;
+  onCustomEdit: (marker: MapMarker) => void;
+  onCustomDelete: (id: string) => void;
+}
+
+function asGeoJson(features: GeoJSONFeature[]): GeoJsonObject {
+  return { type: "FeatureCollection", features } as unknown as GeoJsonObject;
+}
+
+function MapBridge({
+  mapApiRef, addMode, onMapClick, externalSelection,
+}: Pick<MapCanvasProps, "mapApiRef" | "addMode" | "onMapClick" | "externalSelection">) {
+  const map = useMap();
+  const addModeRef = useRef(addMode);
+  const clickRef = useRef(onMapClick);
+  addModeRef.current = addMode;
+  clickRef.current = onMapClick;
+
+  useMapEvents({
+    click(event) {
+      if (addModeRef.current) {
+        clickRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
+      }
+    },
+  });
+
+  useEffect(() => {
+    mapApiRef.current = {
+      flyTo: (lat, lng, zoom) => map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 7), { duration: 0.9 }),
+      fitPakistan: () => map.flyToBounds([[23.5, 61], [37, 77]], { duration: 0.9, padding: [20, 20] }),
+      zoomIn: () => map.zoomIn(),
+      zoomOut: () => map.zoomOut(),
+      getContainer: () => map.getContainer(),
+      invalidate: () => map.invalidateSize(),
+    };
+    return () => { mapApiRef.current = null; };
+  }, [map, mapApiRef]);
+
+  useEffect(() => {
+    if (!externalSelection) return;
+    map.flyTo([externalSelection.latitude, externalSelection.longitude], Math.max(map.getZoom(), 7), { duration: 1 });
+  }, [map, externalSelection]);
+
+  return null;
+}
+
+function DrawManager({
+  drawMode, onShapeCreated, onDrawComplete,
+}: Pick<MapCanvasProps, "drawMode" | "onShapeCreated" | "onDrawComplete">) {
+  const map = useMap();
+  const [ready, setReady] = useState(false);
+  const handlerRef = useRef<L.Draw.Circle | L.Draw.Polygon | null>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const createdRef = useRef(onShapeCreated);
+  const completeRef = useRef(onDrawComplete);
+  const drawModeRef = useRef(drawMode);
+  createdRef.current = onShapeCreated;
+  completeRef.current = onDrawComplete;
+  drawModeRef.current = drawMode;
+
+  useEffect(() => {
+    let cancelled = false;
+    void import("leaflet-draw").then(() => {
+      if (cancelled) return;
+      const group = L.featureGroup().addTo(map);
+      const handleCreated = (event: L.LeafletEvent) => {
+        const created = event as L.DrawEvents.Created;
+        const feature = created.layer.toGeoJSON() as GeoJSONFeature;
+        const radius = typeof (created.layer as L.Circle).getRadius === "function"
+          ? (created.layer as L.Circle).getRadius()
+          : undefined;
+        feature.id = `shape-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        feature.properties = {
+          ...feature.properties,
+          label: drawModeRef.current === "circle" ? "User demo circle" : "User demo polygon",
+          userAnnotation: true,
+          ...(radius !== undefined ? { radius } : {}),
+        };
+        createdRef.current(feature);
+        group.removeLayer(created.layer);
+        completeRef.current();
+      };
+      map.on("draw:created", handleCreated);
+      cleanupRef.current = () => {
+        map.off("draw:created", handleCreated);
+        map.removeLayer(group);
+      };
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+    };
+  }, [map]);
+
+  useEffect(() => {
+    handlerRef.current?.disable();
+    handlerRef.current = null;
+    if (!ready || !drawMode) return;
+
+    const options = { shapeOptions: { color: "#0d9488", weight: 2, fillOpacity: 0.14 } };
+    const drawMap = map as L.DrawMap;
+    const handler = drawMode === "circle"
+      ? new L.Draw.Circle(drawMap, options)
+      : new L.Draw.Polygon(drawMap, options);
+    handler.enable();
+    handlerRef.current = handler;
+
+    return () => {
+      handler.disable();
+      if (handlerRef.current === handler) handlerRef.current = null;
+    };
+  }, [drawMode, ready, map]);
+
+  return null;
+}
+
+function OverlayButton({
+  label, onClick, children, active,
+}: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      className={cn(
+        "flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card/95 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent",
+        active && "bg-brand-600 text-white hover:bg-brand-700",
+      )}
+      style={{ zIndex: 900 }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default function MapCanvas({
+  mapStyle, cartoApiKey, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
+  selectedId, addMode, drawMode, cluster, onClusterChange, compact = false,
+  initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
+  mapApiRef, onMapClick, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
+}: MapCanvasProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const provider = useMemo(
+    () => resolveTileProvider(mapStyle, { cartoApiKey }),
+    [mapStyle, cartoApiKey],
+  );
+
+  const cities = useMemo(
+    () => DEMO_LOCATIONS.filter((l) => !FOCUS_AREAS.some((f) => f.id === l.id)),
+    [],
+  );
+
+  const selectFromLocation = useCallback(
+    (location: Location | FocusArea) =>
+      onSelect({
+        id: location.id,
+        name: location.name,
+        province: location.province,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        demoRisk: location.demoRisk,
+        demoScore: location.demoSusceptibility,
+        source: "focus",
+      }),
+    [onSelect],
+  );
+
+  const boundaryStyle = useCallback((): L.PathOptions => ({
+    color: "#64748b", weight: 1.2, opacity: 0.55, fillColor: "#94a3b8", fillOpacity: 0.025, dashArray: "5 5",
+  }), []);
+
+  const riverStyle = useCallback((): L.PathOptions => ({
+    color: "#0284c7", weight: 2.5, opacity: 0.75,
+  }), []);
+
+  const extentStyle = useCallback((): L.PathOptions => ({
+    color: "#7c3aed", weight: 2, opacity: 0.85, dashArray: "7 5", fillColor: "#8b5cf6", fillOpacity: 0.16,
+  }), []);
+
+  const zoneStyle = useCallback((): L.PathOptions => ({
+    color: "#f97316", weight: 1, opacity: 0.5, fillColor: "#f97316", fillOpacity: 0.14,
+  }), []);
+
+  const onBoundaryEach = useCallback((feature: GeoJSON.Feature, layer: L.Layer) => {
+    const name = feature.properties?.name;
+    if (name) layer.bindTooltip(String(name), { sticky: true, className: "fg-tooltip", opacity: 0.9 });
+  }, []);
+
+  const onExtentEach = useCallback((feature: GeoJSON.Feature, layer: L.Layer) => {
+    const name = feature.properties?.name ?? "DEMO extent";
+    layer.bindPopup(`<div style="padding:10px 12px;font-size:12px"><strong>${String(name)}</strong><br/><span style="color:#7c3aed;font-size:11px">Illustrative overlay — not observed flood extent</span></div>`);
+  }, []);
+
+  const polygonShapes = drawnShapes.filter((s) => s.geometry.type === "Polygon" || s.geometry.type === "MultiPolygon");
+  const circleShapes = drawnShapes.filter((s) => s.geometry.type === "Point" && typeof s.properties.radius === "number");
+
+  async function toggleFullscreen() {
+    if (!wrapperRef.current) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await wrapperRef.current.requestFullscreen();
+      window.setTimeout(() => mapApiRef.current?.invalidate(), 120);
+    } catch {
+      toast.error("Fullscreen unavailable in this browser");
+    }
+  }
+
+  return (
+    <div ref={wrapperRef} className={cn("relative h-full w-full overflow-hidden bg-slate-100 dark:bg-slate-900", compact && "rounded-xl border border-border")}>
+      <MapContainer
+        center={initialCenter}
+        zoom={initialZoom}
+        minZoom={3}
+        maxZoom={19}
+        zoomControl={false}
+        className="h-full w-full"
+        scrollWheelZoom={!compact}
+      >
+        <TileLayer
+          key={`${provider.id}-${provider.url}`}
+          url={provider.url}
+          attribution={provider.attribution}
+          maxZoom={provider.maxZoom}
+          subdomains={provider.subdomains ?? "abc"}
+          detectRetina={false}
+        />
+
+        <MapBridge mapApiRef={mapApiRef} addMode={addMode} onMapClick={onMapClick} externalSelection={externalSelection} />
+        <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
+        <ScaleControl position="bottomleft" metric imperial={false} />
+
+        <GeoJSON data={asGeoJson(SCHEMATIC_PROVINCE_BOUNDARIES.features)} style={boundaryStyle} onEachFeature={onBoundaryEach} />
+
+        {layers.susceptibility && (
+          <>
+            <GeoJSON data={asGeoJson(DEMO_SUSCEPTIBILITY_ZONES.features)} style={zoneStyle} />
+            {focusAreas.map((area) => (
+              <Circle
+                key={`heat-${area.id}`}
+                center={[area.latitude, area.longitude]}
+                radius={9000 + area.demoSusceptibility * 380}
+                pathOptions={{ stroke: false, fillColor: RISK_COLORS[area.demoRisk], fillOpacity: 0.13 }}
+              >
+                <Tooltip direction="top" opacity={0.95}>
+                  <span className="text-[11px]">{area.name}: demo score {area.demoSusceptibility}/100</span>
+                </Tooltip>
+              </Circle>
+            ))}
+          </>
+        )}
+
+        {layers.historicalExtent && (
+          <GeoJSON data={asGeoJson(DEMO_HISTORICAL_EXTENTS.features)} style={extentStyle} onEachFeature={onExtentEach} />
+        )}
+
+        {layers.rivers && (
+          <GeoJSON data={asGeoJson(DEMO_RIVER_LAYER.features)} style={riverStyle} onEachFeature={(feature, layer) => {
+            layer.bindTooltip(`${String(feature.properties.name)} (schematic)`, { sticky: true, opacity: 0.9 });
+          }} />
+        )}
+
+        {layers.population && DEMO_POPULATION_LAYER.features.map((feature) => {
+          const [lng, lat] = (feature.geometry as { coordinates: [number, number] }).coordinates;
+          const population = Number(feature.properties.demoPopulation);
+          return (
+            <CircleMarker
+              key={feature.id}
+              center={[lat, lng]}
+              radius={Math.max(5, Math.min(22, population / 900000))}
+              pathOptions={{ color: "#be185d", weight: 1.5, fillColor: "#db2777", fillOpacity: 0.28 }}
+            >
+              <Popup><div className="p-2 text-xs"><strong>{String(feature.properties.name)}</strong><br />Demo population: {population.toLocaleString()}</div></Popup>
+            </CircleMarker>
+          );
+        })}
+
+        {layers.buildings && DEMO_BUILDINGS_LAYER.features.map((feature) => {
+          const [lng, lat] = (feature.geometry as { coordinates: [number, number] }).coordinates;
+          const buildings = Number(feature.properties.demoBuildings);
+          return (
+            <CircleMarker
+              key={feature.id}
+              center={[lat, lng]}
+              radius={Math.max(4, Math.min(18, buildings / 55000))}
+              pathOptions={{ color: "#a16207", weight: 1.5, fillColor: "#eab308", fillOpacity: 0.4 }}
+            >
+              <Popup><div className="p-2 text-xs"><strong>{String(feature.properties.name)}</strong><br />Demo buildings: {buildings.toLocaleString()}</div></Popup>
+            </CircleMarker>
+          );
+        })}
+
+        {layers.infrastructure && DEMO_INFRASTRUCTURE.map((feature) => {
+          const [lng, lat] = feature.geometry.coordinates as [number, number];
+          const kind = String(feature.properties.kind);
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="fg-marker fg-marker--infra" style="background:#4f46e5">${kind[0]}</div>`,
+            iconSize: [18, 18], iconAnchor: [9, 9],
+          });
+          return (
+            <Marker key={feature.id} position={[lat, lng]} icon={icon} eventHandlers={{
+              click: () => onSelect({
+                id: feature.id ?? "infra", name: String(feature.properties.name), province: "Sindh",
+                latitude: lat, longitude: lng, demoRisk: "Moderate", demoScore: scoreFromRisk("Moderate"),
+                notes: "Demo infrastructure point — no verified location or status.", source: "infrastructure",
+              }),
+            }}>
+              <Popup><div className="p-2 text-xs"><strong>{String(feature.properties.name)}</strong><br /><span className="text-slate-500">Illustrative infrastructure marker</span></div></Popup>
+            </Marker>
+          );
+        })}
+
+        {layers.focusAreas && (
+          cluster && focusAreas.length > 2 ? (
+            <ClusterLayer items={focusAreas} selectedId={selectedId} onSelect={selectFromLocation} />
+          ) : (
+            <>
+              {focusAreas.map((area) => (
+                <FocusAreaMarker
+                  key={area.id}
+                  location={area}
+                  selected={selectedId === area.id}
+                  onClick={selectFromLocation}
+                />
+              ))}
+              {cities.map((city) => (
+                <FocusAreaMarker key={city.id} location={city} variant="city" selected={selectedId === city.id} onClick={selectFromLocation} />
+              ))}
+            </>
+          )
+        )}
+
+        {layers.customMarkers && customMarkers.map((marker) => {
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="fg-marker fg-marker--custom${selectedId === marker.id ? " fg-marker--selected" : ""}" style="background:${RISK_COLORS[marker.demoRisk]}">✎</div>`,
+            iconSize: [22, 22], iconAnchor: [11, 11],
+          });
+          return (
+            <Marker
+              key={marker.id}
+              position={[marker.latitude, marker.longitude]}
+              icon={icon}
+              eventHandlers={{ click: () => onSelect({
+                id: marker.id, name: marker.name, province: marker.province,
+                latitude: marker.latitude, longitude: marker.longitude,
+                demoRisk: marker.demoRisk, demoScore: scoreFromRisk(marker.demoRisk),
+                notes: marker.notes, source: "custom",
+              }) }}
+            >
+              <Popup>
+                <div className="p-3 text-xs">
+                  <p className="font-semibold text-slate-900">{marker.name}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{marker.category} · {marker.province}</p>
+                  <p className="mt-2 text-[11px] text-slate-600">{marker.notes || "No notes added."}</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-brand-600 px-2 py-1 text-[11px] font-medium text-white">Edit</button>
+                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700">Delete</button>
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+
+        {externalSelection && (
+          <Marker
+            position={[externalSelection.latitude, externalSelection.longitude]}
+            icon={L.divIcon({
+              className: "",
+              html: `<div class="fg-marker fg-marker--focus fg-marker--selected" style="background:${RISK_COLORS[externalSelection.demoRisk]}">★</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12],
+            })}
+            eventHandlers={{ click: () => onSelect(externalSelection) }}
+          >
+            <Popup>
+              <div className="p-3 text-xs">
+                <p className="font-semibold text-slate-900">{externalSelection.name}</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Selected search result · demo marker</p>
+                <p className="mt-2 text-[11px] text-slate-500">{externalSelection.notes ?? "Illustrative value — not an official risk rating."}</p>
+              </div>
+            </Popup>
+          </Marker>
+        )}
+
+        {layers.customMarkers && drawnShapes.length > 0 && (
+          <>
+            {polygonShapes.length > 0 && (
+              <GeoJSON
+                key={`shapes-${drawnShapes.length}`}
+                data={asGeoJson(polygonShapes)}
+                style={() => ({ color: "#0d9488", weight: 2, dashArray: "6 4", fillColor: "#14b8a6", fillOpacity: 0.14 })}
+                onEachFeature={(feature, layer) => layer.bindPopup("<div style='padding:8px;font-size:12px'>User demo polygon — not an official boundary</div>")}
+              />
+            )}
+            {circleShapes.map((shape) => {
+              const [lng, lat] = (shape.geometry as { coordinates: [number, number] }).coordinates;
+              return (
+                <Circle
+                  key={shape.id}
+                  center={[lat, lng]}
+                  radius={Number(shape.properties.radius)}
+                  pathOptions={{ color: "#0d9488", weight: 2, dashArray: "6 4", fillColor: "#14b8a6", fillOpacity: 0.12 }}
+                >
+                  <Popup><div className="p-2 text-xs">User demo circle — not an official zone</div></Popup>
+                </Circle>
+              );
+            })}
+          </>
+        )}
+      </MapContainer>
+
+      {/* Map overlay controls */}
+      {!compact && (
+        <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2">
+          <div className="flex overflow-hidden rounded-lg border border-border bg-card/95 p-0.5 shadow-sm backdrop-blur">
+            {(["standard", "terrain", "dark"] as MapStyle[]).map((style) => (
+              <button
+                key={style}
+                type="button"
+                onClick={() => onStyleChange(style)}
+                className={cn(
+                  "px-2.5 py-1.5 text-[11px] font-medium transition-colors",
+                  mapStyle === style ? "rounded-md bg-brand-600 text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+                title={`${MAP_STYLE_LABELS[style]} basemap`}
+              >
+                {MAP_STYLE_LABELS[style]}
+              </button>
+            ))}
+          </div>
+          {(addMode || drawMode) && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-900 shadow-sm dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-100">
+              {addMode ? "Click the map to place a demo marker" : `Click to draw a demo ${drawMode}`}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="absolute right-3 top-14 z-[900] flex flex-col gap-1.5">
+        <OverlayButton label="Zoom in" onClick={() => mapApiRef.current?.zoomIn()}><Plus className="h-4 w-4" /></OverlayButton>
+        <OverlayButton label="Zoom out" onClick={() => mapApiRef.current?.zoomOut()}><Minus className="h-4 w-4" /></OverlayButton>
+        <OverlayButton label="Fit Pakistan" onClick={() => mapApiRef.current?.fitPakistan()}><Move3d className="h-4 w-4" /></OverlayButton>
+        {!compact && (
+          <>
+            <OverlayButton label="Toggle marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4" /></OverlayButton>
+            <OverlayButton label="Fullscreen map" onClick={toggleFullscreen}><Maximize2 className="h-4 w-4" /></OverlayButton>
+          </>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-card/90 px-2 py-1 text-[10px] font-medium text-muted-foreground shadow-sm backdrop-blur">
+        <CircleIcon className="h-3 w-3 text-amber-500" /> Schematic DEMO overlays · not observed data
+      </div>
+
+      {(addMode || drawMode) && <div className="fg-map-crosshair pointer-events-none absolute inset-0 z-[600]" aria-hidden />}
+    </div>
+  );
+}
