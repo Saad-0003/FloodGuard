@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatCard } from "@/components/common/stat-card";
 import { BeforeAfterCompare } from "@/components/historical/before-after-compare";
@@ -73,34 +72,31 @@ export function HistoricalWorkspace() {
     <div className="fg-page">
       <div className="fg-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Historical Floods</h1>
-            <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">SAMPLE ARCHIVE</Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Explore sample event records, timelines and schematic before/after views.</p>
+          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">HISTORICAL INCIDENT ARCHIVE</h1>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            RECORDS: SAMPLE · VERIFICATION: NONE · MAP VIEWS: SCHEMATIC
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-7 w-28 font-mono text-[9px] uppercase"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {EVENT_YEARS.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-7 w-44 font-mono text-[9px] uppercase"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={resetFilters}><RotateCcw className="h-4 w-4" /> Reset</Button>
+          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={resetFilters}><RotateCcw className="h-3 w-3" /> Reset</Button>
         </div>
       </div>
 
-      <DemoDataBanner className="mb-6" message="Event figures and map views are sample content for interface demonstration. Verify against official post-disaster assessments before any use." />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Sample events" value={String(totals.events)} subtitle="Matching current filters" icon={CalendarDays} tone="brand" />
         <StatCard title="Affected people" value={formatCompact(totals.people)} subtitle="Illustrative sample figures" icon={Users} tone="rose" />
         <StatCard title="Houses damaged" value={formatCompact(totals.houses)} subtitle="Illustrative sample figures" icon={MapPinned} tone="amber" />
@@ -170,14 +166,13 @@ export function HistoricalWorkspace() {
       </Card>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-lg">
-          <SheetHeader>
-            <SheetTitle>{activeEvent ? `${activeEvent.year} event` : "Event details"}</SheetTitle>
-            <p className="text-xs text-muted-foreground">Sample archive record</p>
+        <SheetContent side="right" className="w-full border-l border-ops-700 bg-ops-800 text-slate-200 sm:max-w-lg">
+          <SheetHeader className="border-b border-ops-700">
+            <SheetTitle className="font-mono text-[10px] uppercase tracking-tech text-slate-100">{activeEvent ? `${activeEvent.year} event` : "Event details"}</SheetTitle>
+            <p className="font-mono text-[9px] text-slate-500">SAMPLE ARCHIVE RECORD</p>
           </SheetHeader>
           {activeEvent && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-6">
-              <DemoDataBanner compact />
+            <div className="fg-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
               <div>
                 <Badge style={{ backgroundColor: `${activeEvent.color}20`, color: activeEvent.color, borderColor: `${activeEvent.color}55` }} variant="outline">SAMPLE RECORD</Badge>
                 <h3 className="mt-3 text-xl font-semibold">{activeEvent.name}</h3>

@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { ReportPreview } from "@/components/reports/report-preview";
 import { DEMO_REPORTS, REPORT_TEMPLATES } from "@/data/mockReports";
@@ -107,23 +106,20 @@ export function ReportsWorkspace() {
     <div className="fg-page">
       <div className="fg-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">DEMO REPORT CENTRE</span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Assemble and preview a sample risk report, then export a frontend-generated PDF.</p>
+          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">REPORT CENTER</h1>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            OUTPUT: BROWSER PDF · CONTENT: LOCAL DEMO · VERIFICATION: NONE
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={resetForm}><RotateCcw className="h-4 w-4" /> Reset form</Button>
-          <Button variant="brand" onClick={generate} disabled={generating}>
-            <FileBarChart className="h-4 w-4" /> {generating ? "Generating…" : "Generate report"}
+        <div className="flex flex-wrap gap-1.5">
+          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={resetForm}><RotateCcw className="h-3 w-3" /> Reset form</Button>
+          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={generate} disabled={generating}>
+            <FileBarChart className="h-3 w-3" /> {generating ? "Generating…" : "Generate report"}
           </Button>
         </div>
       </div>
 
-      <DemoDataBanner className="mb-6" message="Generated PDFs are demonstrative documents built in the browser. They are not official reports and contain no verified disaster data." />
-
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid gap-3 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm"><Settings2 className="h-4 w-4 text-brand-600" /> Report configuration</CardTitle>
@@ -178,7 +174,7 @@ export function ReportsWorkspace() {
 
             <div className="space-y-2">
               <Label>Included sections</Label>
-              <div className="space-y-1.5 rounded-lg border border-border p-2">
+              <div className="space-y-0.5 rounded-sm border border-border p-1.5">
                 {SECTIONS.map((section) => (
                   <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-accent/60">
                     <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5" />
@@ -191,7 +187,7 @@ export function ReportsWorkspace() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-muted/40 px-3 py-2.5 text-xs">
+            <label className="flex cursor-pointer items-center gap-2 rounded-sm bg-muted/30 px-2.5 py-2 text-[11px]">
               <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include schematic map snapshot in PDF
             </label>
 

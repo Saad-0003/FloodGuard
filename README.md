@@ -53,6 +53,12 @@ npm run start
 
 ---
 
+## Visual system
+
+The interface is designed as a geospatial operations console: graphite shell, compact telemetry, technical mono labels, square instrument panels and a dominant Pakistan map. `PRODUCT.md` records product truth; `DESIGN.md` records the shipped visual system; the direction contract lives at the top of `src/app/layout.tsx`.
+
+Demo provenance is centralized in the header's `DATA: DEMO` status chip and its popover rather than repeated on every panel. Standard OSM tiles are tone-inverted in the dark theme to keep the console in its night palette; the CARTO dark basemap remains available with a user-supplied key.
+
 ## Project structure
 
 ```

@@ -1,114 +1,125 @@
 "use client";
 
-import { GitBranch, Leaf, ListChecks, ShieldAlert, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
+import { GitBranch, Leaf, ListChecks, ShieldAlert } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { RiskBadge } from "@/components/common/risk-badge";
 import { ModelComparisonCard } from "@/components/prediction/model-comparison-card";
-import { RISK_COLORS, cn } from "@/lib/utils";
+import { RISK_COLORS, RISK_ORDER, cn } from "@/lib/utils";
 import type { RiskPrediction } from "@/lib/types";
 
 export function PredictionResult({ prediction }: { prediction: RiskPrediction }) {
-  return (
-    <div className="space-y-4">
-      <DemoDataBanner compact message="This result was produced by a deterministic front-end placeholder, not by trained Decision Tree or Logistic Regression models." />
+  const activeIndex = RISK_ORDER.indexOf(prediction.predictedClass);
 
-      <Card className="overflow-hidden border-brand-200 dark:border-brand-800">
-        <div className="h-1 w-full" style={{ background: RISK_COLORS[prediction.predictedClass] }} />
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Demo prediction result</p>
-              <CardTitle className="mt-1.5 text-xl">{prediction.predictedClass} susceptibility</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{prediction.locationName}</p>
-            </div>
+  return (
+    <div className="space-y-3">
+      <Card className="overflow-hidden border-l-0">
+        <div className="h-0.5 w-full" style={{ backgroundColor: RISK_COLORS[prediction.predictedClass] }} />
+        <div className="fg-panel-head">
+          <div className="min-w-0">
+            <p className="fg-label">Location assessment</p>
+            <p className="mt-1 truncate font-mono text-[10px] text-foreground">{prediction.locationName}</p>
+            <p className="mt-0.5 font-mono text-[9px] text-signal-green" data-telemetry>
+              {prediction.latitude.toFixed(4)}°N / {prediction.longitude.toFixed(4)}°E
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
             <RiskBadge risk={prediction.predictedClass} />
+            <span className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">Demo output</span>
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-4xl font-semibold tracking-tight">{prediction.susceptibilityScore}<span className="text-lg text-muted-foreground">/100</span></p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Illustrative susceptibility score</p>
+        </div>
+
+        <div className="grid gap-px bg-border sm:grid-cols-3">
+          <div className="bg-card p-3">
+            <p className="fg-label">Susceptibility</p>
+            <p className="mt-1.5 font-mono text-2xl font-medium leading-none tracking-tight text-foreground" data-telemetry>
+              {prediction.susceptibilityScore}<span className="text-[11px] text-muted-foreground">/100</span>
+            </p>
+          </div>
+          <div className="bg-card p-3 sm:col-span-2">
+            <p className="fg-label">Demo risk scale</p>
+            <div className="mt-2 flex gap-0.5">
+              {RISK_ORDER.map((risk, i) => (
+                <div key={risk} className="min-w-0 flex-1">
+                  <div
+                    className={cn("h-2 transition-opacity", i === activeIndex ? "opacity-100" : "opacity-20")}
+                    style={{ backgroundColor: RISK_COLORS[risk] }}
+                  />
+                  <p className={cn("mt-1 truncate font-mono text-[8px] uppercase tracking-tight", i === activeIndex ? "text-foreground" : "text-muted-foreground")}>
+                    {risk}
+                  </p>
+                </div>
+              ))}
             </div>
-            <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">DEMO ONLY</Badge>
           </div>
-          <Progress className="mt-4 h-2.5" value={prediction.susceptibilityScore} indicatorClassName="bg-gradient-to-r from-emerald-500 via-amber-500 to-red-500" />
-        </CardContent>
+        </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
         {prediction.models.map((model) => (
-          <Card key={model.model}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg", model.model === "Decision Tree" ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200" : "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-200")}>
-                    {model.model === "Decision Tree" ? <GitBranch className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold">{model.model}</p>
-                    <p className="text-[10px] text-muted-foreground">Placeholder output</p>
-                  </div>
+          <div key={model.model} className="bg-card p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-3.5 w-3.5 text-signal-green" />
+                <div>
+                  <p className="text-[11px] font-semibold text-foreground">{model.model}</p>
                 </div>
-                <RiskBadge risk={model.predictedClass} />
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px]">
-                <span className="text-muted-foreground">Demo confidence</span>
-                <span className="font-semibold">{Math.round(model.confidence * 100)}%</span>
-              </div>
-              <Progress className="mt-1.5 h-1.5" value={model.confidence * 100} />
-              <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">{model.demoNote}</p>
-            </CardContent>
-          </Card>
+              <RiskBadge risk={model.predictedClass} />
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <p className="font-mono text-[9px] uppercase text-muted-foreground">Confidence</p>
+              <p className="font-mono text-sm text-foreground" data-telemetry>{Math.round(model.confidence * 100)}%</p>
+            </div>
+            <div className="mt-1.5 grid grid-cols-10 gap-0.5">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span key={i} className={cn("h-1", i < Math.round(model.confidence * 10) ? "bg-signal-green" : "bg-muted")} />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
       <ModelComparisonCard />
 
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm"><ListChecks className="h-4 w-4 text-brand-600" /> Demo feature contributions</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5"><ListChecks className="h-3 w-3 text-signal-green" /> Feature contributions</p>
+          <span className="font-mono text-[8px] uppercase text-muted-foreground">DEMO WEIGHTS</span>
+        </div>
+        <div className="divide-y divide-border">
           {prediction.featureContributions.map((feature) => (
-            <div key={feature.feature}>
-              <div className="mb-1 flex items-center justify-between text-xs">
-                <span className="font-medium">{feature.feature}</span>
-                <span className="text-muted-foreground">{feature.contribution.toFixed(1)} pts</span>
+            <div key={feature.feature} className="grid grid-cols-[110px_1fr_42px] items-center gap-3 px-3 py-2">
+              <span className="truncate text-[10px] font-medium text-foreground">{feature.feature}</span>
+              <div className="h-1.5 bg-muted">
+                <div className="h-full bg-signal-green/70" style={{ width: `${Math.min(100, feature.contribution * 2.2)}%` }} />
               </div>
-              <Progress value={Math.min(100, feature.contribution * 2.2)} />
-              <p className="mt-1 text-[10px] text-muted-foreground">{feature.detail}</p>
+              <span className="text-right font-mono text-[10px] text-muted-foreground" data-telemetry>{feature.contribution.toFixed(1)}</span>
             </div>
           ))}
-          <p className="text-[10px] text-muted-foreground">Weights were hand-authored for UI demonstration.</p>
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm"><GitBranch className="h-4 w-4 text-brand-600" /> Demo decision rule</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="rounded-lg border border-border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
-            {prediction.decisionRule}
-          </p>
-          <p className="mt-2 text-[10px] text-muted-foreground">This is readable demo logic, not an extracted tree from a trained model.</p>
-        </CardContent>
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5"><GitBranch className="h-3 w-3 text-signal-green" /> Decision rule</p>
+          <span className="font-mono text-[8px] uppercase text-muted-foreground">READABLE DEMO LOGIC</span>
+        </div>
+        <p className="p-3 font-mono text-[10px] leading-relaxed text-slate-200 dark:text-slate-300">{prediction.decisionRule}</p>
       </Card>
 
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm"><Leaf className="h-4 w-4 text-brand-600" /> Environmental factor summary</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <p className="text-xs leading-relaxed text-muted-foreground">{prediction.environmentalSummary}</p>
-          <div className="flex items-center gap-2 rounded-lg bg-amber-50 p-2.5 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
-            <ShieldAlert className="h-4 w-4 shrink-0" /> Do not use these values for emergency decisions.
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5"><Leaf className="h-3 w-3 text-signal-green" /> Environmental factors</p>
+        </div>
+        <div className="p-3">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{prediction.environmentalSummary}</p>
+          <div className="mt-3 flex items-start gap-2 border border-signal-amber/25 bg-signal-amber/10 p-2">
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal-amber" />
+            <p className="font-mono text-[9px] uppercase leading-relaxed text-signal-amber">
+              Do not use demo output for emergency decisions.
+            </p>
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

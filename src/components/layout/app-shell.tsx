@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           showExpanded
             ? "w-[248px] translate-x-0 opacity-100 shadow-float"
             : "w-0 -translate-x-full opacity-0 shadow-none",
-          collapsed && "border-r border-border/60 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1a29]/90",
+          collapsed && "border-r border-ops-700 bg-ops-900/95 backdrop-blur-md",
         )}
       >
         <div className="h-full w-[248px]">
@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent side="left" className="w-[270px] border-0 bg-white p-0 dark:bg-[#0b1a29]">
+        <SheetContent side="left" className="w-[270px] border-0 bg-ops-900 p-0">
           <AppSidebar onNavigate={() => setMobileNavOpen(false)} className="h-full" />
         </SheetContent>
       </Sheet>
@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             setHoverOpen(false);
           }}
         />
-        <main className="min-h-[calc(100vh-4rem)]">{children}</main>
+        <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
       </div>
 
       <Toaster

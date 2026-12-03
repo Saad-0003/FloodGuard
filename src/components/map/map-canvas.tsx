@@ -183,8 +183,8 @@ function OverlayButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card/95 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent",
-        active && "bg-brand-600 text-white hover:bg-brand-700",
+        "flex h-7 w-7 items-center justify-center rounded-sm border border-ops-600 bg-ops-800/95 text-slate-200 shadow-panel backdrop-blur-sm transition-colors hover:bg-ops-700",
+        active && "border-signal-green bg-signal-green/20 text-signal-green hover:bg-signal-green/25",
       )}
       style={{ zIndex: 900 }}
     >
@@ -266,7 +266,7 @@ export default function MapCanvas({
   }
 
   return (
-    <div ref={wrapperRef} className={cn("relative h-full w-full overflow-hidden bg-slate-100 dark:bg-slate-900", compact && "rounded-xl border border-border")}>
+    <div ref={wrapperRef} data-basemap={mapStyle} className={cn("relative h-full w-full overflow-hidden bg-ops-900", compact && "rounded-sm border border-border")}>
       <MapContainer
         center={initialCenter}
         zoom={initialZoom}
@@ -428,7 +428,7 @@ export default function MapCanvas({
             position={[externalSelection.latitude, externalSelection.longitude]}
             icon={L.divIcon({
               className: "",
-              html: `<div class="fg-marker fg-marker--focus fg-marker--selected" style="background:${RISK_COLORS[externalSelection.demoRisk]}">★</div>`,
+              html: `<div class="fg-marker fg-marker--focus fg-marker--selected" style="background:${RISK_COLORS[externalSelection.demoRisk]}">S</div>`,
               iconSize: [24, 24],
               iconAnchor: [12, 12],
             })}
@@ -474,15 +474,15 @@ export default function MapCanvas({
       {/* Map overlay controls */}
       {!compact && (
         <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-border bg-card/95 p-0.5 shadow-sm backdrop-blur">
+          <div className="flex overflow-hidden rounded-sm border border-ops-600 bg-ops-800/95 p-0.5 shadow-panel backdrop-blur-sm">
             {(["standard", "terrain", "dark"] as MapStyle[]).map((style) => (
               <button
                 key={style}
                 type="button"
                 onClick={() => onStyleChange(style)}
                 className={cn(
-                  "px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                  mapStyle === style ? "rounded-md bg-brand-600 text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  "px-2 py-1.5 font-mono text-[9px] uppercase tracking-tech transition-colors",
+                  mapStyle === style ? "bg-signal-green/20 text-signal-green" : "text-slate-400 hover:bg-ops-700 hover:text-slate-100",
                 )}
                 title={`${MAP_STYLE_LABELS[style]} basemap`}
               >
@@ -491,7 +491,7 @@ export default function MapCanvas({
             ))}
           </div>
           {(addMode || drawMode) && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-900 shadow-sm dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-100">
+            <div className="rounded-sm border border-signal-amber/40 bg-ops-800/95 px-2 py-1.5 font-mono text-[9px] uppercase tracking-tech text-signal-amber shadow-panel">
               {addMode ? "Click the map to place a demo marker" : `Click to draw a demo ${drawMode}`}
             </div>
           )}
@@ -510,8 +510,8 @@ export default function MapCanvas({
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-card/90 px-2 py-1 text-[10px] font-medium text-muted-foreground shadow-sm backdrop-blur">
-        <CircleIcon className="h-3 w-3 text-amber-500" /> Schematic DEMO overlays · not observed data
+      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-sm border border-ops-600 bg-ops-800/90 px-2 py-1 font-mono text-[9px] uppercase tracking-tech text-slate-400 backdrop-blur-sm">
+        <CircleIcon className="h-3 w-3 text-signal-amber" /> Schematic overlays · demo
       </div>
 
       {(addMode || drawMode) && <div className="fg-map-crosshair pointer-events-none absolute inset-0 z-[600]" aria-hidden />}

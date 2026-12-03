@@ -4,7 +4,6 @@ import { Download, FileText } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { RiskBadge } from "@/components/common/risk-badge";
 import { PREPAREDNESS_RECOMMENDATIONS } from "@/data/analytics";
 import { formatDate, formatNumber } from "@/lib/utils";
@@ -30,14 +29,14 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto border-ops-600 bg-ops-800 text-slate-200">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-brand-600" /> Report preview</DialogTitle>
           <DialogDescription>{report.id} · generated {formatDate(report.generatedAt, "dd MMM yyyy, HH:mm")}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 rounded-xl border border-border bg-card p-5">
-          <DemoDataBanner compact />
+        <div className="space-y-3 border border-ops-600 bg-ops-700/30 p-3">
+          <p className="font-mono text-[9px] uppercase tracking-tech text-signal-amber">Demo document · not an official report</p>
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold">{report.title}</h3>
@@ -47,7 +46,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           </div>
 
           {report.sections.includes("mapSnapshot") && (
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-hidden rounded-sm border border-ops-600">
               <svg viewBox="0 0 600 220" className="h-44 w-full bg-slate-100" role="img" aria-label="Schematic demo map snapshot">
                 <rect width="600" height="220" fill="#e8eef3" />
                 <path d="M30 20 L230 12 L290 90 L180 150 L40 130 Z" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
@@ -62,7 +61,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           )}
 
           {report.sections.includes("mlPrediction") && (
-            <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3">
+            <div className="grid grid-cols-2 gap-px bg-ops-600">
               <div><p className="text-[10px] text-muted-foreground">Demo predicted class</p><p className="text-sm font-semibold">{report.demoPrediction}</p></div>
               <div><p className="text-[10px] text-muted-foreground">Demo score</p><p className="text-sm font-semibold">{report.demoScore}/100</p></div>
             </div>
@@ -70,8 +69,8 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
 
           {report.sections.includes("exposure") && (
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-border p-3"><p className="text-[10px] text-muted-foreground">Exposed buildings (demo)</p><p className="text-sm font-semibold">{formatNumber(12400)}</p></div>
-              <div className="rounded-lg border border-border p-3"><p className="text-[10px] text-muted-foreground">Exposed population (demo)</p><p className="text-sm font-semibold">{formatNumber(58000)}</p></div>
+              <div className="bg-ops-700/40 p-2.5"><p className="font-mono text-[8px] uppercase tracking-tech text-slate-500">Buildings (demo)</p><p className="mt-1 font-mono text-sm text-slate-100">{formatNumber(12400)}</p></div>
+              <div className="bg-ops-700/40 p-2.5"><p className="font-mono text-[8px] uppercase tracking-tech text-slate-500">Population (demo)</p><p className="mt-1 font-mono text-sm text-slate-100">{formatNumber(58000)}</p></div>
             </div>
           )}
 

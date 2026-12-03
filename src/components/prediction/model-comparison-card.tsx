@@ -1,34 +1,41 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Card } from "@/components/ui/card";
 import { DEMO_MODEL_COMPARISON } from "@/data/mockPredictions";
+
+const axisTick = { fontSize: 8, fill: "hsl(var(--muted-foreground))", fontFamily: "var(--font-mono)" };
 
 export function ModelComparisonCard() {
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Demo model comparison</CardTitle>
-        <CardDescription className="text-xs">Illustrative placeholder values — no trained models are connected.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="h-[200px]">
+      <div className="fg-panel-head">
+        <p className="fg-label">Model comparison</p>
+        <div className="flex items-center gap-3 font-mono text-[8px] uppercase tracking-tight text-muted-foreground">
+          <span className="flex items-center gap-1"><i className="h-1.5 w-1.5 bg-brand-400" /> DT</span>
+          <span className="flex items-center gap-1"><i className="h-1.5 w-1.5 bg-signal-blue" /> LR</span>
+        </div>
+      </div>
+      <div className="px-2 pb-2 pt-3">
+        <div className="h-[172px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={DEMO_MODEL_COMPARISON} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="metric" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: "hsl(var(--muted))" }} contentStyle={{ borderRadius: 10, border: "1px solid hsl(var(--border))", fontSize: 12 }} />
-              <Legend iconSize={8} wrapperStyle={{ fontSize: 10 }} />
-              <Bar dataKey="decisionTree" name="Decision Tree (demo)" fill="#2c7f59" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="logisticRegression" name="Logistic Regression (demo)" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+            <BarChart data={DEMO_MODEL_COMPARISON} margin={{ top: 2, right: 4, left: -30, bottom: 0 }} barGap={2}>
+              <CartesianGrid strokeDasharray="2 3" vertical={false} stroke="hsl(var(--border))" />
+              <XAxis dataKey="metric" tick={{ ...axisTick, fontSize: 8 }} axisLine={false} tickLine={false} interval={0} />
+              <YAxis domain={[0, 100]} tick={axisTick} axisLine={false} tickLine={false} />
+              <Tooltip
+                cursor={{ fill: "hsl(var(--muted) / 0.5)" }}
+                contentStyle={{ borderRadius: 2, border: "1px solid hsl(var(--border))", background: "hsl(var(--popover))", fontSize: 10, fontFamily: "var(--font-mono)" }}
+              />
+              <Bar dataKey="decisionTree" name="Decision Tree (demo)" fill="#5CB483" barSize={9} />
+              <Bar dataKey="logisticRegression" name="Logistic Regression (demo)" fill="#4B9DCC" barSize={9} />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
-          These bars are static demo data used to show the comparison layout. They are not accuracy scores or evaluation results.
+        <p className="px-1 pt-2 font-mono text-[8px] uppercase leading-relaxed text-muted-foreground">
+          Static demo values · not evaluation metrics
         </p>
-      </CardContent>
+      </div>
     </Card>
   );
 }

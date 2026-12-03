@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -14,30 +13,25 @@ interface StatCardProps {
 }
 
 const TONES = {
-  brand: "bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200",
-  amber: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200",
-  rose: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-200",
-  sky: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-200",
+  brand: "text-signal-green",
+  amber: "text-signal-amber",
+  rose: "text-signal-red",
+  sky: "text-signal-blue",
 };
 
+/** Compact telemetry block: label, instrument readout, context line. */
 export function StatCard({ title, value, subtitle, icon: Icon, tone = "brand", trend, className }: StatCardProps) {
   return (
-    <Card className={cn("group relative overflow-hidden p-5", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
-          <p className="mt-1.5 text-xs text-muted-foreground">{subtitle}</p>
-        </div>
-        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", TONES[tone])}>
-          <Icon className="h-5 w-5" />
-        </div>
+    <Card className={cn("relative overflow-hidden p-3", className)}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="fg-label leading-snug">{title}</p>
+        <Icon className={cn("h-3.5 w-3.5 shrink-0 opacity-80", TONES[tone])} />
       </div>
-      {trend && (
-        <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 dark:text-brand-300">
-          <ArrowUpRight className="h-3 w-3" /> {trend}
-        </div>
-      )}
+      <p className="mt-2 font-mono text-lg font-medium leading-none tracking-tight text-foreground" data-telemetry>{value}</p>
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5">
+        <p className="text-[10px] leading-snug text-muted-foreground">{subtitle}</p>
+        {trend && <span className="shrink-0 font-mono text-[9px] uppercase text-signal-green">{trend}</span>}
+      </div>
     </Card>
   );
 }

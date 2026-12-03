@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Controller } from "react-hook-form";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { ExposureCard } from "@/components/exposure/exposure-card";
@@ -97,23 +96,20 @@ export function ExposureWorkspace() {
     <div className="fg-page">
       <div className="fg-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Property Exposure</h1>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">DEMO ASSESSMENT</span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Explore how a property profile contributes to an illustrative exposure estimate.</p>
+          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">PROPERTY EXPOSURE ASSESSMENT</h1>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            PROFILE: USER INPUTS · CALCULATION: ILLUSTRATIVE · SOURCE: LOCAL DEMO
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={clear}><Eraser className="h-4 w-4" /> Clear</Button>
-          <Button variant="brand" form="exposure-form" type="submit" disabled={loading}>
-            <Search className="h-4 w-4" /> {loading ? "Calculating…" : "Assess exposure"}
+        <div className="flex gap-1.5">
+          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={clear}><Eraser className="h-3 w-3" /> Clear</Button>
+          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" form="exposure-form" type="submit" disabled={loading}>
+            <Search className="h-3 w-3" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
         </div>
       </div>
 
-      <DemoDataBanner className="mb-6" message="All exposure numbers are illustrative demo calculations. Do not use them for insurance, planning or emergency decisions." />
-
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid gap-3 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm"><Building2 className="h-4 w-4 text-brand-600" /> Property profile</CardTitle>

@@ -1,44 +1,38 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { formatCompact } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
 export function HistoricalEventCard({ event, onOpen }: { event: HistoricalEvent; onOpen: () => void }) {
   return (
-    <Card className="group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-float">
-      <div className="h-1.5 w-full" style={{ backgroundColor: event.color }} />
-      <CardHeader className="pb-2">
+    <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-signal-green/40">
+      <div className="h-0.5 w-full" style={{ backgroundColor: event.color }} />
+      <div className="p-3">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-semibold tracking-tight" style={{ color: event.color }}>{event.year}</span>
-              <Badge variant="outline" className="text-[10px]">SAMPLE</Badge>
-            </div>
-            <CardTitle className="mt-2 text-sm leading-snug">{event.name}</CardTitle>
-            <CardDescription className="mt-1 flex items-center gap-1.5 text-[11px]"><MapPin className="h-3 w-3" /> {event.province}</CardDescription>
+            <p className="font-mono text-lg font-medium leading-none text-foreground" data-telemetry>{event.year}</p>
+            <p className="mt-1.5 text-[11px] font-semibold leading-snug text-foreground group-hover:text-signal-green">{event.name}</p>
+            <p className="mt-1 flex items-center gap-1 font-mono text-[9px] uppercase text-muted-foreground"><MapPin className="h-2.5 w-2.5" /> {event.province}</p>
+          </div>
+          <span className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">SAMPLE</span>
+        </div>
+        <p className="mt-2.5 line-clamp-2 text-[10px] leading-relaxed text-muted-foreground">{event.description}</p>
+        <div className="mt-3 grid grid-cols-2 gap-px bg-border">
+          <div className="bg-card p-2">
+            <p className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">Affected</p>
+            <p className="mt-0.5 font-mono text-[11px] text-foreground" data-telemetry>{formatCompact(event.estimatedAffectedPeople)}</p>
+          </div>
+          <div className="bg-card p-2">
+            <p className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">Houses</p>
+            <p className="mt-0.5 font-mono text-[11px] text-foreground" data-telemetry>{formatCompact(event.estimatedHousesDamaged)}</p>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col">
-        <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">{event.description}</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <div className="rounded-lg bg-muted/50 p-2.5">
-            <p className="flex items-center gap-1 text-[10px] text-muted-foreground"><Users className="h-3 w-3" /> Affected people</p>
-            <p className="mt-1 text-sm font-semibold">{formatCompact(event.estimatedAffectedPeople)}</p>
-          </div>
-          <div className="rounded-lg bg-muted/50 p-2.5">
-            <p className="flex items-center gap-1 text-[10px] text-muted-foreground"><CalendarDays className="h-3 w-3" /> Houses damaged</p>
-            <p className="mt-1 text-sm font-semibold">{formatCompact(event.estimatedHousesDamaged)}</p>
-          </div>
-        </div>
-        <Button variant="ghost" size="sm" className="mt-auto justify-start px-0 pt-4 text-xs text-brand-700 hover:bg-transparent hover:text-brand-800 dark:text-brand-300" onClick={onOpen}>
-          View event details <ArrowUpRight className="h-3.5 w-3.5" />
-        </Button>
-      </CardContent>
+        <button type="button" onClick={onOpen} className="mt-3 flex items-center gap-1 font-mono text-[9px] uppercase tracking-tech text-signal-green hover:underline">
+          Open record <ArrowUpRight className="h-3 w-3" />
+        </button>
+      </div>
     </Card>
   );
 }

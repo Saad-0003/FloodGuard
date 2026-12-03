@@ -15,7 +15,6 @@ import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Logo } from "@/components/brand/logo";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { DEMO_LOCATIONS } from "@/data/locations";
 import { MAP_STYLE_LABELS } from "@/lib/map-config";
 import { useAppStore, type ThemePreference } from "@/lib/store/app-store";
@@ -64,15 +63,15 @@ export default function SettingsPage() {
     <div className="fg-page max-w-5xl">
       <div className="fg-page-header">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Preferences are stored locally in this browser. No account or server is involved.</p>
+          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">SYSTEM PREFERENCES</h1>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            STORAGE: LOCAL BROWSER · ACCOUNT: NONE · BACKEND: NOT CONNECTED
+          </p>
         </div>
-        <Button variant="outline" onClick={resetPreferences}><RotateCcw className="h-4 w-4" /> Reset preferences</Button>
+        <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={resetPreferences}><RotateCcw className="h-3 w-3" /> Reset preferences</Button>
       </div>
 
-      <DemoDataBanner className="mb-6" />
-
-      <div className="space-y-6">
+      <div className="space-y-3">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm"><Map className="h-4 w-4 text-brand-600" /> Map preferences</CardTitle>
@@ -143,7 +142,7 @@ export default function SettingsPage() {
           <CardContent>
             <div className="grid gap-2 sm:grid-cols-2">
               {LAYER_LABELS.map((layer) => (
-                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-xs">
+                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-sm border border-border px-2.5 py-2 text-[11px]">
                   <span>{layer.label}</span>
                   <Switch checked={settings.layerVisibility[layer.id]} onCheckedChange={(value) => setLayerVisibility(layer.id, value)} />
                 </label>
@@ -189,7 +188,7 @@ export default function SettingsPage() {
             <CardTitle className="flex items-center gap-2 text-sm"><Info className="h-4 w-4 text-brand-600" /> About FloodGuard AI</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
-            <div className="flex flex-wrap items-center gap-4 rounded-xl bg-slate-950 p-4">
+            <div className="flex flex-wrap items-center gap-4 border border-ops-700 bg-ops-950 p-3">
               <Logo tone="light" />
               <Badge className="border-emerald-400/30 bg-emerald-400/15 text-emerald-200">ACADEMIC CCA PROJECT</Badge>
             </div>

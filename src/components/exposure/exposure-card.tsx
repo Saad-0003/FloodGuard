@@ -1,94 +1,94 @@
 "use client";
 
-import { Building2, HeartPulse, GraduationCap, ArrowRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
+import { Building2, GraduationCap, HeartPulse } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { RiskBadge } from "@/components/common/risk-badge";
 import { formatNumber } from "@/lib/utils";
 import type { PropertyExposure } from "@/lib/types";
 
 export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
   return (
-    <div className="space-y-4">
-      <DemoDataBanner compact message="Exposure figures come from a simple front-end calculation using your inputs — not cadastral, census or field survey data." />
-
-      <Card className="overflow-hidden border-brand-200 dark:border-brand-800">
-        <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-amber-500 to-red-500" />
-        <CardHeader className="pb-2">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Demo exposure classification</p>
-              <CardTitle className="mt-1.5 text-xl">{exposure.locationName}</CardTitle>
-              <CardDescription className="mt-1 text-xs">{exposure.propertyCategory} · {exposure.buildingType}</CardDescription>
-            </div>
-            <RiskBadge risk={exposure.classification} />
+    <div className="space-y-3">
+      <Card className="overflow-hidden">
+        <div className="h-0.5 w-full bg-signal-green" />
+        <div className="fg-panel-head">
+          <div className="min-w-0">
+            <p className="fg-label">Exposure classification</p>
+            <p className="mt-1 truncate text-[11px] font-medium text-foreground">{exposure.propertyCategory} · {exposure.buildingType}</p>
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Illustrative adjusted score</span>
-            <span className="font-semibold">{exposure.susceptibilityScore}/100</span>
+          <RiskBadge risk={exposure.classification} />
+        </div>
+        <div className="grid gap-px bg-border sm:grid-cols-3">
+          <div className="bg-card p-3">
+            <p className="fg-label">Location</p>
+            <p className="mt-1 truncate text-[11px] font-medium text-foreground">{exposure.locationName}</p>
           </div>
-          <Progress className="mt-2" value={exposure.susceptibilityScore} />
-        </CardContent>
+          <div className="bg-card p-3">
+            <p className="fg-label">Adjusted score</p>
+            <p className="mt-1 font-mono text-sm text-foreground" data-telemetry>{exposure.susceptibilityScore}/100</p>
+          </div>
+          <div className="bg-card p-3">
+            <p className="fg-label">Input density</p>
+            <p className="mt-1 font-mono text-sm text-foreground" data-telemetry>{formatNumber(exposure.populationDensity)}/km²</p>
+          </div>
+        </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Card>
-          <CardContent className="flex items-start gap-3 p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200"><Building2 className="h-4 w-4" /></div>
-            <div>
-              <p className="text-[11px] text-muted-foreground">Estimated exposed buildings</p>
-              <p className="mt-1 text-lg font-semibold">{formatNumber(exposure.estimatedExposedBuildings)}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-start gap-3 p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-200"><ArrowRight className="h-4 w-4" /></div>
-            <div>
-              <p className="text-[11px] text-muted-foreground">Estimated exposed population</p>
-              <p className="mt-1 text-lg font-semibold">{formatNumber(exposure.estimatedExposedPopulation)}</p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
+        <div className="bg-card p-3">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-3.5 w-3.5 text-signal-amber" />
+            <p className="fg-label">Exposed buildings</p>
+          </div>
+          <p className="mt-2 font-mono text-xl leading-none text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedBuildings)}</p>
+          <p className="mt-1.5 font-mono text-[8px] uppercase text-muted-foreground">ILLUSTRATIVE ESTIMATE</p>
+        </div>
+        <div className="bg-card p-3">
+          <div className="flex items-center gap-2">
+            <HeartPulse className="h-3.5 w-3.5 text-signal-red" />
+            <p className="fg-label">Exposed population</p>
+          </div>
+          <p className="mt-2 font-mono text-xl leading-none text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedPopulation)}</p>
+          <p className="mt-1.5 font-mono text-[8px] uppercase text-muted-foreground">ILLUSTRATIVE ESTIMATE</p>
+        </div>
       </div>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Property information summary</CardTitle></CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:grid-cols-3">
-            {[
-              ["Floors", String(exposure.floors)],
-              ["Construction", exposure.constructionMaterial],
-              ["Population density", `${formatNumber(exposure.populationDensity)} /km²`],
-              ["Input susceptibility", `${exposure.susceptibilityScore}/100`],
-              ["Nearby hospitals", String(exposure.nearbyHospitals)],
-              ["Nearby schools", String(exposure.nearbySchools)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="mt-0.5 font-medium">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
+        <div className="fg-panel-head"><p className="fg-label">Property information</p></div>
+        <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
+          {[
+            ["Floors", String(exposure.floors)],
+            ["Construction", exposure.constructionMaterial],
+            ["Nearby hospitals", String(exposure.nearbyHospitals)],
+            ["Nearby schools", String(exposure.nearbySchools)],
+            ["Building type", exposure.buildingType],
+            ["Category", exposure.propertyCategory],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-card p-2.5">
+              <p className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">{label}</p>
+              <p className="mt-1 truncate text-[10px] font-medium text-foreground" data-telemetry={label === "Floors" ? true : undefined}>{value}</p>
+            </div>
+          ))}
+        </div>
       </Card>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Nearby services (demo counts)</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <HeartPulse className="h-4 w-4 text-rose-600" />
-            <div><p className="text-lg font-semibold">{exposure.nearbyHospitals}</p><p className="text-[11px] text-muted-foreground">Hospitals entered by user</p></div>
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5"><GraduationCap className="h-3 w-3 text-signal-blue" /> Critical services (demo counts)</p>
+        </div>
+        <div className="divide-y divide-border">
+          <div className="flex items-center justify-between px-3 py-2">
+            <span className="text-[10px] text-muted-foreground">Hospitals within assessment area</span>
+            <span className="font-mono text-[11px] text-foreground" data-telemetry>{exposure.nearbyHospitals}</span>
           </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <GraduationCap className="h-4 w-4 text-sky-600" />
-            <div><p className="text-lg font-semibold">{exposure.nearbySchools}</p><p className="text-[11px] text-muted-foreground">Schools entered by user</p></div>
+          <div className="flex items-center justify-between px-3 py-2">
+            <span className="text-[10px] text-muted-foreground">Schools within assessment area</span>
+            <span className="font-mono text-[11px] text-foreground" data-telemetry>{exposure.nearbySchools}</span>
           </div>
-          <p className="text-[10px] leading-relaxed text-muted-foreground sm:col-span-2">{exposure.summary}</p>
-        </CardContent>
+        </div>
+        <p className="border-t border-border px-3 py-2 font-mono text-[8px] uppercase leading-relaxed text-muted-foreground">
+          {exposure.summary}
+        </p>
       </Card>
     </div>
   );

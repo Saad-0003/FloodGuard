@@ -34,26 +34,26 @@ export function FocusAreaMarker({ location, variant = "focus", selected = false,
       zIndexOffset={selected ? 1000 : 0}
     >
       <Popup>
-        <div className="p-3">
+        <div className="p-2.5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold text-slate-900">{location.name}</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">{location.province}</p>
+              <p className="text-[12px] font-semibold text-slate-100">{location.name}</p>
+              <p className="mt-0.5 font-mono text-[9px] uppercase text-slate-500">{location.province}</p>
             </div>
             <RiskBadge risk={location.demoRisk} />
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
-            <div className="rounded-md bg-slate-100 p-2">
-              <p className="text-slate-500">Demo score</p>
-              <p className="font-semibold text-slate-900">{location.demoSusceptibility}/100</p>
+          <div className="mt-2 grid grid-cols-2 gap-px bg-ops-700">
+            <div className="bg-ops-800 p-2">
+              <p className="fg-label">Demo score</p>
+              <p className="mt-0.5 font-mono text-[12px] text-slate-100">{location.demoSusceptibility}/100</p>
             </div>
-            <div className="rounded-md bg-slate-100 p-2">
-              <p className="text-slate-500">Demo buildings</p>
-              <p className="font-semibold text-slate-900">{location.buildings.toLocaleString()}</p>
+            <div className="bg-ops-800 p-2">
+              <p className="fg-label">Demo buildings</p>
+              <p className="mt-0.5 font-mono text-[12px] text-slate-100">{location.buildings.toLocaleString()}</p>
             </div>
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-            {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} · Illustrative demo value, not an observed risk ranking.
+          <p className="mt-2 font-mono text-[9px] leading-relaxed text-slate-500">
+            {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} · demo value
           </p>
         </div>
       </Popup>

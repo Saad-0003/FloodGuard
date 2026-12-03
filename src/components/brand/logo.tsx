@@ -20,7 +20,7 @@ export function Logo({
     <div className={cn("flex items-center gap-2.5", className)}>
       <div
         className={cn(
-          "relative flex shrink-0 items-center justify-center rounded-xl",
+          "relative flex shrink-0 items-center justify-center rounded-sm",
           tone === "light" ? "bg-white/10 ring-1 ring-white/15" : "bg-brand-700 shadow-sm",
           compact ? "h-8 w-8" : "h-10 w-10",
           iconClassName,

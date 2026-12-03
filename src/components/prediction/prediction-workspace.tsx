@@ -13,7 +13,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { PakistanMap } from "@/components/map/pakistan-map";
@@ -149,24 +148,21 @@ export function PredictionWorkspace() {
     <div className="fg-page">
       <div className="fg-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">AI Prediction</h1>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">DEMO WORKSPACE</span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Provide demo environmental inputs to preview how prediction results will be presented.</p>
+          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">LOCATION ASSESSMENT</h1>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            INPUTS: MANUAL / PRESET / MAP · OUTPUT: DEMO HEURISTIC · MODELS: NOT CONNECTED
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setMapOpen(true)}><MapPinned className="h-4 w-4" /> Pick on map</Button>
-          <Button variant="outline" onClick={clearForm}><Eraser className="h-4 w-4" /> Clear form</Button>
-          <Button variant="brand" form="prediction-form" type="submit" disabled={loading}>
-            <Play className="h-4 w-4" /> {loading ? "Analysing…" : "Analyze location"}
+        <div className="flex flex-wrap gap-1.5">
+          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={() => setMapOpen(true)}><MapPinned className="h-3 w-3" /> Pick on map</Button>
+          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={clearForm}><Eraser className="h-3 w-3" /> Clear form</Button>
+          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" form="prediction-form" type="submit" disabled={loading}>
+            <Play className="h-3 w-3" /> {loading ? "Analysing…" : "Analyze location"}
           </Button>
         </div>
       </div>
 
-      <DemoDataBanner className="mb-6" message="The demo result is computed by a hand-written front-end heuristic. No Decision Tree or Logistic Regression model is trained or connected." />
-
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid gap-3 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm"><Activity className="h-4 w-4 text-brand-600" /> Environmental inputs</CardTitle>

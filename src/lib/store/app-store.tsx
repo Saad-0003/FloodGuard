@@ -62,7 +62,7 @@ const AppStoreContext = createContext<AppStore | null>(null);
 
 export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useLocalStorage<MapSettings>("floodguard.settings.v1", DEFAULT_MAP_SETTINGS);
-  const [theme, setTheme] = useLocalStorage<ThemePreference>("floodguard.theme.v1", "light");
+  const [theme, setTheme] = useLocalStorage<ThemePreference>("floodguard.theme.v1", "dark");
   const [customMarkers, setCustomMarkers] = useLocalStorage<MapMarker[]>("floodguard.markers.v1", []);
   const [drawnShapes, setDrawnShapes] = useLocalStorage<GeoJSONFeature[]>("floodguard.shapes.v1", []);
   const [annotationsVisible, setAnnotationsVisible] = useLocalStorage<boolean>("floodguard.annotations-visible.v1", true);

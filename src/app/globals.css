@@ -4,212 +4,272 @@
 
 @layer base {
   :root {
-    --background: 210 33% 97%;
-    --foreground: 222 47% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 12%;
-    --primary: 160 52% 27%;
+    --background: 150 9% 95%;
+    --foreground: 205 30% 12%;
+    --card: 150 12% 97%;
+    --card-foreground: 205 30% 12%;
+    --popover: 150 14% 98%;
+    --popover-foreground: 205 30% 12%;
+    --primary: 150 52% 30%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 95%;
-    --secondary-foreground: 222 35% 22%;
-    --muted: 210 40% 95%;
-    --muted-foreground: 215 16% 45%;
-    --accent: 160 35% 94%;
-    --accent-foreground: 160 55% 22%;
-    --destructive: 0 72% 51%;
+    --secondary: 156 10% 89%;
+    --secondary-foreground: 205 30% 16%;
+    --muted: 156 10% 90%;
+    --muted-foreground: 205 13% 38%;
+    --accent: 150 22% 90%;
+    --accent-foreground: 150 52% 24%;
+    --destructive: 0 72% 53%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 25% 89%;
-    --input: 214 25% 86%;
-    --ring: 160 52% 35%;
-    --radius: 0.75rem;
-    --sidebar: 213 55% 10%;
-    --sidebar-foreground: 210 40% 96%;
-    --sidebar-muted: 215 20% 65%;
-    --sidebar-border: 213 30% 20%;
-    --sidebar-accent: 160 40% 18%;
+    --border: 156 10% 81%;
+    --input: 156 10% 76%;
+    --ring: 150 52% 32%;
+    --radius: 0.25rem;
+    --sidebar: 205 29% 8%;
+    --sidebar-foreground: 150 12% 88%;
+    --sidebar-muted: 205 14% 56%;
+    --sidebar-border: 205 22% 18%;
+    --sidebar-accent: 151 32% 16%;
   }
 
   .dark {
-    --background: 222 35% 8%;
-    --foreground: 210 40% 95%;
-    --card: 222 30% 11%;
-    --card-foreground: 210 40% 95%;
-    --popover: 222 30% 12%;
-    --popover-foreground: 210 40% 95%;
-    --primary: 158 50% 45%;
-    --primary-foreground: 222 40% 8%;
-    --secondary: 217 28% 17%;
-    --secondary-foreground: 210 40% 95%;
-    --muted: 217 28% 16%;
-    --muted-foreground: 215 20% 64%;
-    --accent: 160 30% 18%;
-    --accent-foreground: 160 40% 88%;
-    --destructive: 0 63% 45%;
+    --background: 205 29% 8%;
+    --foreground: 150 11% 88%;
+    --card: 208 32% 15%;
+    --card-foreground: 150 11% 88%;
+    --popover: 208 32% 17%;
+    --popover-foreground: 150 11% 88%;
+    --primary: 151 52% 47%;
+    --primary-foreground: 205 29% 8%;
+    --secondary: 208 28% 20%;
+    --secondary-foreground: 150 11% 88%;
+    --muted: 208 27% 19%;
+    --muted-foreground: 205 13% 61%;
+    --accent: 208 28% 23%;
+    --accent-foreground: 150 20% 85%;
+    --destructive: 0 69% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 25% 22%;
-    --input: 217 25% 25%;
-    --ring: 158 50% 45%;
-    --sidebar: 213 55% 8%;
+    --border: 205 22% 25%;
+    --input: 205 22% 28%;
+    --ring: 151 52% 47%;
+    --sidebar: 205 29% 8%;
   }
 
   * {
     @apply border-border;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
-
   html,
   body {
-    font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+    font-feature-settings: "cv11", "ss01", "tnum";
   }
 
   ::selection {
-    @apply bg-brand-200 text-brand-900;
+    background: rgba(57, 184, 121, 0.28);
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 1px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  button,
+  select {
+    font: inherit;
+  }
+
+  ::placeholder {
+    color: hsl(var(--muted-foreground) / 0.7);
+  }
+
+  /* Technical numerals behave like instrument readouts. */
+  .tabular,
+  table td,
+  [data-telemetry] {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
   .fg-page {
-    @apply mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+    @apply w-full px-4 py-5 sm:px-6 lg:px-7 2xl:px-10;
+    max-width: none;
   }
 
   .fg-page-header {
-    @apply mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+    @apply mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-border pb-4;
   }
 
   .fg-section-title {
-    @apply text-base font-semibold tracking-tight text-foreground;
+    @apply text-[13px] font-semibold tracking-tight text-foreground;
   }
 
   .fg-muted {
-    @apply text-xs text-muted-foreground;
+    @apply text-[11px] text-muted-foreground;
+  }
+
+  .fg-label {
+    @apply text-[10px] font-semibold uppercase tracking-tech text-muted-foreground;
+  }
+
+  .fg-mono {
+    @apply font-mono text-[11px] tracking-tight;
+  }
+
+  .fg-panel {
+    @apply border border-border bg-card;
+  }
+
+  .fg-panel-head {
+    @apply flex items-center justify-between gap-3 border-b border-border px-3.5 py-2.5;
+  }
+
+  .fg-hairline {
+    @apply border-t border-border;
   }
 }
 
-/* ---------- Leaflet visual integration ---------- */
-.leaflet-container {
-  font-family: inherit;
-  background: #dfe7ef;
-  z-index: 0;
+/* Custom scrollbars belong to the design system, not the browser. */
+.fg-scrollbar,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
 }
 
-.dark .leaflet-container {
-  background: #16202b;
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 0;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------------------------- Leaflet integration ---------------------------- */
+.leaflet-container {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  background: #0d1620;
+}
+
+/* Daylight OSM tiles are toned down so the console stays in its night palette. */
+.dark [data-basemap="standard"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.92) saturate(0.72);
+}
+
+.leaflet-control-attribution {
+  background: rgba(16, 24, 32, 0.82) !important;
+  color: #93a4b1 !important;
+  font-size: 9px !important;
+  font-family: var(--font-mono), monospace !important;
+  letter-spacing: 0.01em;
+}
+
+.leaflet-control-attribution a {
+  color: #b7c6d0 !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 2px !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a,
+.leaflet-control-zoom a {
+  background: rgba(16, 24, 32, 0.92) !important;
+  color: #cbd5e1 !important;
+  border-bottom-color: rgba(148, 163, 184, 0.2) !important;
+  border-radius: 0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: rgba(36, 115, 79, 0.85) !important;
+  color: #fff !important;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(16, 24, 32, 0.82) !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #b7c6d0 !important;
+  font-family: var(--font-mono), monospace !important;
+  font-size: 9px !important;
+  border-radius: 0 !important;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 12px !important;
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.25) !important;
+  border-radius: 2px !important;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #101820 !important;
+  color: #dce6e2 !important;
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.8) !important;
   padding: 0 !important;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  width: 240px !important;
+  width: 232px !important;
 }
 
 .leaflet-popup-tip {
-  box-shadow: none !important;
+  background: #101820 !important;
 }
 
 .leaflet-popup-close-button {
-  top: 6px !important;
-  right: 6px !important;
-  color: hsl(var(--muted-foreground)) !important;
-  font-size: 18px !important;
+  color: #7f939f !important;
+  font-size: 17px !important;
+  top: 5px !important;
+  right: 5px !important;
 }
 
-.leaflet-control-zoom a,
-.leaflet-control-attribution {
-  border-color: hsl(var(--border)) !important;
+.fg-tooltip.leaflet-tooltip {
+  background: rgba(16, 24, 32, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 2px;
+  box-shadow: none;
+  color: #dce6e2;
+  font-size: 10px;
+  font-family: var(--font-mono), monospace;
 }
 
-.leaflet-control-zoom a {
-  background: hsl(var(--card)) !important;
-  color: hsl(var(--foreground)) !important;
+.fg-tooltip.leaflet-tooltip::before {
+  border-top-color: rgba(148, 163, 184, 0.25);
 }
 
-.leaflet-control-zoom a:hover {
-  background: hsl(var(--accent)) !important;
-}
-
-.leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.82) !important;
-  color: #475569 !important;
-  font-size: 10px !important;
-}
-
-.dark .leaflet-control-attribution {
-  background: rgba(15, 23, 42, 0.82) !important;
-  color: #cbd5e1 !important;
-}
-
-.leaflet-control-attribution a {
-  color: inherit !important;
-}
-
-.leaflet-bar a.leaflet-disabled {
-  color: #94a3b8 !important;
-}
-
-/* Custom div-based markers — no external image assets. */
+/* Instrument-style markers: square, hairline-bordered, no glow. */
 .fg-marker {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 700;
-  transition: transform 0.15s ease;
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
 }
 
-.fg-marker--focus { width: 24px; height: 24px; }
-.fg-marker--city { width: 16px; height: 16px; border-width: 1.5px; }
-.fg-marker--infra { width: 18px; height: 18px; border-radius: 5px; }
-.fg-marker--custom { width: 22px; height: 22px; border-radius: 6px; border-style: dashed; }
+.fg-marker--focus { width: 22px; height: 22px; }
+.fg-marker--city { width: 12px; height: 12px; border-width: 1px; }
+.fg-marker--infra { width: 16px; height: 16px; }
+.fg-marker--custom { border-style: dashed; }
 .fg-marker--selected {
-  transform: scale(1.28);
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 4px 12px rgba(15, 23, 42, 0.35);
-  z-index: 500;
-}
-
-.fg-marker--selected::after {
-  content: "";
-  position: absolute;
-  inset: -9px;
-  border-radius: 9999px;
-  border: 2px solid rgba(16, 185, 129, 0.7);
-  animation: fg-pulse 1.8s ease-out infinite;
-}
-
-@keyframes fg-pulse {
-  0% { transform: scale(0.7); opacity: 0.8; }
-  100% { transform: scale(1.5); opacity: 0; }
+  outline: 2px solid #39b879;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px rgba(16, 24, 32, 0.9), 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
 .fg-map-crosshair { cursor: crosshair !important; }
-
-.fg-draw-toolbar .leaflet-draw-toolbar a {
-  background-color: hsl(var(--card));
-  border-color: hsl(var(--border));
-}
-
-.fg-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-.fg-scrollbar::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; }
-.fg-scrollbar::-webkit-scrollbar-track { background: transparent; }

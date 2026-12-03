@@ -8,7 +8,6 @@ import {
   Circle, Crosshair, MapPin, Pencil, Plus, RotateCcw, Search, SlidersHorizontal,
   Sparkles, Trash2, X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +15,6 @@ import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { MapLayerControl } from "@/components/map/map-layer-control";
@@ -193,6 +191,8 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   }
 
   const layerProps = {
+    initialCenter: settings.defaultCenter,
+    initialZoom: settings.defaultZoom,
     mapStyle: settings.mapStyle,
     cartoApiKey: settings.cartoApiKey,
     onStyleChange: (style: "standard" | "terrain" | "dark") => {
@@ -225,7 +225,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   /* --------------------------- Preview variant --------------------------- */
   if (variant === "preview") {
     return (
-      <div className={cn("relative overflow-hidden rounded-xl border border-border bg-card", heightClassName, className)}>
+      <div className={cn("relative overflow-hidden rounded-sm border border-border bg-card", heightClassName, className)}>
         <MapCanvas
           {...layerProps}
           compact
@@ -244,43 +244,45 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
 
   /* ----------------------------- Full variant ---------------------------- */
   return (
-    <div className={cn("flex h-[calc(100vh-4rem)] min-h-[620px] flex-col", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 lg:px-6">
+    <div className={cn("flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 lg:px-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold tracking-tight">Interactive Risk Map</h1>
-            <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">DEMO</Badge>
+          <div className="flex items-baseline gap-2">
+            <h1 className="text-[13px] font-semibold tracking-tight text-foreground">RISK MAP / OPERATIONS</h1>
+            <span className="font-mono text-[9px] uppercase tracking-tech text-signal-amber">DEMO LAYERS</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">Schematic overlays and illustrative focus areas — not live flood data.</p>
+          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
+            CENTER 30.3753N 69.3451E · SCHEMATIC OVERLAYS · NOT LIVE DATA
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="lg:hidden">
-            <SlidersHorizontal className="h-3.5 w-3.5" /> Controls
+        <div className="flex flex-wrap items-center gap-1">
+          <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="h-7 font-mono text-[9px] uppercase tracking-tech lg:hidden">
+            <SlidersHorizontal className="h-3 w-3" /> Controls
           </Button>
-          <Button variant={addMode ? "brand" : "outline"} size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); }}>
-            <Plus className="h-3.5 w-3.5" /> {addMode ? "Click map…" : "Add marker"}
+          <Button variant={addMode ? "brand" : "outline"} size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <Plus className="h-3 w-3" /> {addMode ? "Click map" : "Add marker"}
           </Button>
-          <Button variant={drawMode === "circle" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); }}>
-            <Circle className="h-3.5 w-3.5" /> Circle
+          <Button variant={drawMode === "circle" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <Circle className="h-3 w-3" /> Circle
           </Button>
-          <Button variant={drawMode === "polygon" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); }}>
-            <Crosshair className="h-3.5 w-3.5" /> Polygon
+          <Button variant={drawMode === "polygon" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <Crosshair className="h-3 w-3" /> Polygon
           </Button>
-          <Button variant={highlightMode ? "brand" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer">
-            <Sparkles className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Highlight</span>
+          <Button variant={highlightMode ? "brand" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer" className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <Sparkles className="h-3 w-3" /> <span className="hidden sm:inline">Highlight</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()}>
-            <MapPin className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Fit Pakistan</span>
+          <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()} className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <MapPin className="h-3 w-3" /> <span className="hidden sm:inline">Fit Pakistan</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={clearSelection} disabled={!selection}>
-            <X className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Clear selection</span>
+          <Button variant="outline" size="sm" onClick={clearSelection} disabled={!selection} className="h-7 font-mono text-[9px] uppercase tracking-tech">
+            <X className="h-3 w-3" /> <span className="hidden sm:inline">Clear selection</span>
           </Button>
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="fg-scrollbar hidden w-[300px] shrink-0 overflow-y-auto border-r border-border bg-card lg:block">
+        <aside className="fg-scrollbar hidden w-[286px] shrink-0 overflow-y-auto border-r border-border bg-card lg:block">
           <MapSidebarContent
             province={province} setProvince={setProvince}
             district={district} setDistrict={setDistrict}
@@ -322,59 +324,60 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </div>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>Location details</SheetTitle>
-            <p className="text-xs text-muted-foreground">Demo annotation / illustrative assessment</p>
+        <SheetContent side="right" className="w-full border-l border-ops-700 bg-ops-800 text-slate-200 sm:max-w-md">
+          <SheetHeader className="border-b border-ops-700">
+            <SheetTitle className="font-mono text-[10px] uppercase tracking-tech text-slate-100">Location dossier</SheetTitle>
+            <p className="font-mono text-[9px] text-slate-500">DEMO ANNOTATION · {selection?.source.toUpperCase() ?? "—"}</p>
           </SheetHeader>
           {selection && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-6">
-              <DemoDataBanner compact />
+            <div className="fg-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-xl font-semibold tracking-tight">{selection.name}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">{selection.province}</p>
+                    <h3 className="text-lg font-semibold tracking-tight text-slate-100">{selection.name}</h3>
+                    <p className="mt-0.5 font-mono text-[9px] uppercase tracking-tech text-slate-500">{selection.province}</p>
                   </div>
                   <RiskBadge risk={selection.demoRisk} />
                 </div>
-                <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-                  {selection.latitude.toFixed(5)}, {selection.longitude.toFixed(5)}
+                <p className="mt-2 font-mono text-[10px] text-signal-green" data-telemetry>
+                  {selection.latitude.toFixed(5)}°N / {selection.longitude.toFixed(5)}°E
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-muted/30 p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Demo susceptibility score</span>
-                  <span className="font-semibold">{selection.demoScore}/100</span>
+              <div className="border border-ops-600 bg-ops-700/40 p-3">
+                <div className="flex items-center justify-between font-mono text-[10px]">
+                  <span className="uppercase tracking-tech text-slate-500">Demo susceptibility</span>
+                  <span className="text-slate-100" data-telemetry>{selection.demoScore}/100</span>
                 </div>
-                <Progress className="mt-2" value={selection.demoScore} />
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {selection.source === "custom" ? "User-assigned demo value." : "Illustrative placeholder value, not a model output."}
+                <div className="mt-2 grid grid-cols-10 gap-0.5">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <span key={i} className={cn("h-1.5", i < Math.round(selection.demoScore / 10) ? "bg-signal-green" : "bg-ops-600")} />
+                  ))}
+                </div>
+                <p className="mt-2 font-mono text-[9px] leading-relaxed text-slate-500">
+                  {selection.source === "custom" ? "USER-ASSIGNED DEMO VALUE" : "ILLUSTRATIVE VALUE — NOT A MODEL OUTPUT"}
                 </p>
               </div>
 
               {selection.notes && (
-                <div className="rounded-lg border border-border p-3 text-xs leading-relaxed text-muted-foreground">
-                  {selection.notes}
-                </div>
+                <div className="border border-ops-600 bg-ops-700/30 p-3 text-[11px] leading-relaxed text-slate-300">{selection.notes}</div>
               )}
 
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Demo actions</p>
-                <Button variant="brand" className="w-full" onClick={() => {
+              <div className="space-y-1.5">
+                <p className="fg-label">Assessment actions</p>
+                <Button variant="brand" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
                   router.push(`/ai-prediction?lat=${selection.latitude}&lng=${selection.longitude}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
                   Analyze in AI Prediction
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => {
+                <Button variant="outline" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
                   router.push(`/property-exposure?loc=${selection.id}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
                   Assess property exposure
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => {
+                <Button variant="outline" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
                   mapApiRef.current?.flyTo(selection.latitude, selection.longitude, 9);
                 }}>
                   Zoom to location
@@ -388,7 +391,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="w-[310px] p-0">
           <SheetHeader className="sr-only"><SheetTitle>Map controls</SheetTitle></SheetHeader>
-          <div className="fg-scrollbar h-full overflow-y-auto p-5">
+          <div className="fg-scrollbar h-full overflow-y-auto p-3">
             <MapSidebarContent
               province={province} setProvince={setProvince}
               district={district} setDistrict={setDistrict}
@@ -462,7 +465,7 @@ function MapSidebarContent({
   const visibleMarkers = customMarkers.filter((m) => m.name.toLowerCase().includes(markerQuery.toLowerCase()));
 
   return (
-    <div className="space-y-6 p-5">
+    <div className="space-y-4 p-3">
       <div>
         <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <Search className="h-3.5 w-3.5" /> Search location
@@ -470,7 +473,7 @@ function MapSidebarContent({
         <LocationSearch onSelect={onSearchSelect} placeholder="Find a city…" compact showOnlineOption />
       </div>
 
-      <div className="space-y-3 rounded-xl border border-border bg-muted/25 p-3">
+      <div className="space-y-3 border border-border bg-muted/20 p-2.5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Filters</p>
           {!showAll && (
@@ -513,7 +516,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-lg bg-card px-2.5 py-2 text-xs">
+        <label className="flex cursor-pointer items-center justify-between rounded-sm bg-card px-2 py-1.5 text-[11px]">
           <span>Show all focus areas</span>
           <Switch
             checked={showAll}
@@ -540,7 +543,7 @@ function MapSidebarContent({
                 key={area.id}
                 type="button"
                 onClick={() => onFocusArea(area)}
-                className="flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-2 text-left transition-colors hover:border-border hover:bg-accent/60"
+                className="flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent/60"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: RISK_COLORS[area.demoRisk] }} />
                 <span className="min-w-0 flex-1">
@@ -565,7 +568,7 @@ function MapSidebarContent({
         {visibleMarkers.length > 0 ? (
           <div className="space-y-1.5">
             {visibleMarkers.map((marker) => (
-              <div key={marker.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5">
+              <div key={marker.id} className="flex items-center gap-2 rounded-sm border border-border bg-card px-2 py-1.5">
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: RISK_COLORS[marker.demoRisk] }} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium">{marker.name}</p>
@@ -577,7 +580,7 @@ function MapSidebarContent({
             ))}
           </div>
         ) : (
-          <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[11px] text-muted-foreground">
+          <p className="rounded-sm border border-dashed border-border px-3 py-4 text-center font-mono text-[9px] text-muted-foreground">
             No custom markers yet. Use “Add marker” then click the map.
           </p>
         )}
