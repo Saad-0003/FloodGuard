@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface StatCardProps {
@@ -7,31 +6,30 @@ interface StatCardProps {
   value: string;
   subtitle: string;
   icon: LucideIcon;
-  tone?: "brand" | "amber" | "rose" | "sky";
+  /** `risk` is the only tone that carries meaning; everything else stays neutral. */
+  tone?: "brand" | "amber" | "rose" | "sky" | "risk";
   trend?: string;
   className?: string;
 }
 
-const TONES = {
-  brand: "text-signal-green",
-  amber: "text-signal-amber",
-  rose: "text-signal-red",
-  sky: "text-signal-blue",
-};
-
-/** Compact telemetry block: label, instrument readout, context line. */
+/**
+ * One cell of the KPI strip. The page supplies the shared panel and the
+ * hairline dividers so four readouts read as a single instrument, not four cards.
+ */
 export function StatCard({ title, value, subtitle, icon: Icon, tone = "brand", trend, className }: StatCardProps) {
+  const riskTone = tone === "rose" || tone === "risk";
+
   return (
-    <Card className={cn("relative overflow-hidden p-3", className)}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="fg-label leading-snug">{title}</p>
-        <Icon className={cn("h-3.5 w-3.5 shrink-0 opacity-80", TONES[tone])} />
+    <div className={cn("flex min-w-0 flex-col justify-between gap-2 px-5 py-3", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[11px] font-medium text-muted-foreground">{title}</p>
+        <Icon className={cn("h-3.5 w-3.5 shrink-0", riskTone ? "text-risk-veryhigh" : "text-muted-foreground/70")} />
       </div>
-      <p className="mt-2 font-mono text-lg font-medium leading-none tracking-tight text-foreground" data-telemetry>{value}</p>
-      <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5">
-        <p className="text-[10px] leading-snug text-muted-foreground">{subtitle}</p>
-        {trend && <span className="shrink-0 font-mono text-[9px] uppercase text-signal-green">{trend}</span>}
+      <p className="text-[24px] font-semibold leading-none tracking-tight tabular text-foreground">{value}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[11px] leading-snug text-muted-foreground">{subtitle}</p>
+        {trend && <span className="shrink-0 text-[10px] font-medium text-muted-foreground/80">{trend}</span>}
       </div>
-    </Card>
+    </div>
   );
 }

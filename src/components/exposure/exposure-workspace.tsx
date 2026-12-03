@@ -95,25 +95,25 @@ export function ExposureWorkspace() {
   return (
     <div className="fg-page">
       <div className="fg-page-header">
-        <div>
-          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">PROPERTY EXPOSURE ASSESSMENT</h1>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
-            PROFILE: USER INPUTS · CALCULATION: ILLUSTRATIVE · SOURCE: LOCAL DEMO
+        <div className="min-w-0">
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Property exposure</h1>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Building profile · illustrative calculation · local demo source
           </p>
         </div>
-        <div className="flex gap-1.5">
-          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={clear}><Eraser className="h-3 w-3" /> Clear</Button>
-          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" form="exposure-form" type="submit" disabled={loading}>
-            <Search className="h-3 w-3" /> {loading ? "Calculating…" : "Assess exposure"}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
+          <Button size="sm" form="exposure-form" type="submit" disabled={loading}>
+            <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-5">
+      <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm"><Building2 className="h-4 w-4 text-brand-600" /> Property profile</CardTitle>
-            <CardDescription className="text-xs">Choose a demo location and describe the building.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
+            <CardDescription>Choose a demo location and describe the building.</CardDescription>
           </CardHeader>
           <CardContent>
             <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -190,7 +190,7 @@ export function ExposureWorkspace() {
 
         <div className="xl:col-span-3">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Exposure result</h2>
+            <h2 className="fg-section-title">Exposure result</h2>
             {result && <span className="text-[11px] text-muted-foreground">Illustrative · demo</span>}
           </div>
           {loading ? (
@@ -199,7 +199,7 @@ export function ExposureWorkspace() {
             <ExposureCard exposure={result} />
           ) : (
             <Card className="min-h-[380px]">
-              <EmptyState icon={Building2} title="No exposure estimate yet" description="Complete the property profile and choose Assess exposure to preview a demo estimate." action={<Button variant="brand" form="exposure-form" type="submit">Assess exposure</Button>} />
+              <EmptyState icon={Building2} title="No exposure estimate yet" description="Complete the property profile and choose Assess exposure to preview a demo estimate." action={<Button variant="outline" form="exposure-form" type="submit">Assess exposure</Button>} />
             </Card>
           )}
         </div>

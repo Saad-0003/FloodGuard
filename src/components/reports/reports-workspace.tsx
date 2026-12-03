@@ -105,25 +105,25 @@ export function ReportsWorkspace() {
   return (
     <div className="fg-page">
       <div className="fg-page-header">
-        <div>
-          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">REPORT CENTER</h1>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
-            OUTPUT: BROWSER PDF · CONTENT: LOCAL DEMO · VERIFICATION: NONE
+        <div className="min-w-0">
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Reports</h1>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Browser PDF export · local demo content · verification: none
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={resetForm}><RotateCcw className="h-3 w-3" /> Reset form</Button>
-          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={generate} disabled={generating}>
-            <FileBarChart className="h-3 w-3" /> {generating ? "Generating…" : "Generate report"}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={resetForm}><RotateCcw className="h-3.5 w-3.5" /> Reset form</Button>
+          <Button size="sm" onClick={generate} disabled={generating}>
+            <FileBarChart className="h-3.5 w-3.5" /> {generating ? "Generating…" : "Generate report"}
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-5">
+      <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm"><Settings2 className="h-4 w-4 text-brand-600" /> Report configuration</CardTitle>
-            <CardDescription className="text-xs">Select the demo scope and content to include.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-muted-foreground" /> Report configuration</CardTitle>
+            <CardDescription>Select the demo scope and content to include.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-1.5">
@@ -174,12 +174,12 @@ export function ReportsWorkspace() {
 
             <div className="space-y-2">
               <Label>Included sections</Label>
-              <div className="space-y-0.5 rounded-sm border border-border p-1.5">
+              <div className="space-y-0.5 rounded-lg border border-border p-1.5">
                 {SECTIONS.map((section) => (
-                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-accent/60">
+                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60">
                     <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5" />
                     <span>
-                      <span className="block text-xs font-medium">{section.label}</span>
+                      <span className="block text-[12px] font-medium">{section.label}</span>
                       <span className="block text-[10px] text-muted-foreground">{section.description}</span>
                     </span>
                   </label>
@@ -187,7 +187,7 @@ export function ReportsWorkspace() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-sm bg-muted/30 px-2.5 py-2 text-[11px]">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px]">
               <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include schematic map snapshot in PDF
             </label>
 
@@ -201,8 +201,8 @@ export function ReportsWorkspace() {
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
               <div>
-                <CardTitle className="flex items-center gap-2 text-sm"><FileText className="h-4 w-4 text-brand-600" /> Report history</CardTitle>
-                <CardDescription className="mt-1 text-xs">Demo records plus reports generated in this session.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /> Report history</CardTitle>
+                <CardDescription className="mt-1">Demo records plus reports generated in this session.</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>

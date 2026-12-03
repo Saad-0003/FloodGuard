@@ -64,6 +64,21 @@ function asGeoJson(features: GeoJSONFeature[]): GeoJsonObject {
   return { type: "FeatureCollection", features } as unknown as GeoJsonObject;
 }
 
+/** Keep Leaflet in sync when the shell (sidebar, breakpoint) resizes the frame. */
+function ResizeBridge() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
 function MapBridge({
   mapApiRef, addMode, onMapClick, externalSelection,
 }: Pick<MapCanvasProps, "mapApiRef" | "addMode" | "onMapClick" | "externalSelection">) {
@@ -183,8 +198,8 @@ function OverlayButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded-sm border border-ops-600 bg-ops-800/95 text-slate-200 shadow-panel backdrop-blur-sm transition-colors hover:bg-ops-700",
-        active && "border-signal-green bg-signal-green/20 text-signal-green hover:bg-signal-green/25",
+        "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground",
+        active && "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20",
       )}
       style={{ zIndex: 900 }}
     >
@@ -248,7 +263,7 @@ export default function MapCanvas({
 
   const onExtentEach = useCallback((feature: GeoJSON.Feature, layer: L.Layer) => {
     const name = feature.properties?.name ?? "DEMO extent";
-    layer.bindPopup(`<div style="padding:10px 12px;font-size:12px"><strong>${String(name)}</strong><br/><span style="color:#7c3aed;font-size:11px">Illustrative overlay — not observed flood extent</span></div>`);
+    layer.bindPopup(`<div style="padding:10px 12px;font-size:12px"><strong>${String(name)}</strong><br/><span style="color:#C4B5FD;font-size:11px">Illustrative overlay — not observed flood extent</span></div>`);
   }, []);
 
   const polygonShapes = drawnShapes.filter((s) => s.geometry.type === "Polygon" || s.geometry.type === "MultiPolygon");
@@ -266,7 +281,11 @@ export default function MapCanvas({
   }
 
   return (
-    <div ref={wrapperRef} data-basemap={mapStyle} className={cn("relative h-full w-full overflow-hidden bg-ops-900", compact && "rounded-sm border border-border")}>
+    <div
+      ref={wrapperRef}
+      data-basemap={mapStyle}
+      className={cn("fg-map-frame relative h-full w-full overflow-hidden bg-surface-2", compact && "rounded-xl border border-border")}
+    >
       <MapContainer
         center={initialCenter}
         zoom={initialZoom}
@@ -285,6 +304,7 @@ export default function MapCanvas({
           detectRetina={false}
         />
 
+        <ResizeBridge />
         <MapBridge mapApiRef={mapApiRef} addMode={addMode} onMapClick={onMapClick} externalSelection={externalSelection} />
         <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
         <ScaleControl position="bottomleft" metric imperial={false} />
@@ -365,7 +385,7 @@ export default function MapCanvas({
                 notes: "Demo infrastructure point — no verified location or status.", source: "infrastructure",
               }),
             }}>
-              <Popup><div className="p-2 text-xs"><strong>{String(feature.properties.name)}</strong><br /><span className="text-slate-500">Illustrative infrastructure marker</span></div></Popup>
+              <Popup><div className="p-2 text-xs"><strong>{String(feature.properties.name)}</strong><br /><span className="text-muted-foreground">Illustrative infrastructure marker</span></div></Popup>
             </Marker>
           );
         })}
@@ -410,12 +430,12 @@ export default function MapCanvas({
             >
               <Popup>
                 <div className="p-3 text-xs">
-                  <p className="font-semibold text-slate-900">{marker.name}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{marker.category} · {marker.province}</p>
-                  <p className="mt-2 text-[11px] text-slate-600">{marker.notes || "No notes added."}</p>
+                  <p className="font-semibold text-foreground">{marker.name}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{marker.category} · {marker.province}</p>
+                  <p className="mt-2 text-[11px] text-muted-foreground">{marker.notes || "No notes added."}</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-brand-600 px-2 py-1 text-[11px] font-medium text-white">Edit</button>
-                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700">Delete</button>
+                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground">Edit</button>
+                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-medium text-foreground">Delete</button>
                   </div>
                 </div>
               </Popup>
@@ -436,9 +456,9 @@ export default function MapCanvas({
           >
             <Popup>
               <div className="p-3 text-xs">
-                <p className="font-semibold text-slate-900">{externalSelection.name}</p>
-                <p className="mt-0.5 text-[11px] text-slate-500">Selected search result · demo marker</p>
-                <p className="mt-2 text-[11px] text-slate-500">{externalSelection.notes ?? "Illustrative value — not an official risk rating."}</p>
+                <p className="font-semibold text-foreground">{externalSelection.name}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Selected search result · demo marker</p>
+                <p className="mt-2 text-[11px] text-muted-foreground">{externalSelection.notes ?? "Illustrative value — not an official risk rating."}</p>
               </div>
             </Popup>
           </Marker>
@@ -474,15 +494,15 @@ export default function MapCanvas({
       {/* Map overlay controls */}
       {!compact && (
         <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2">
-          <div className="flex overflow-hidden rounded-sm border border-ops-600 bg-ops-800/95 p-0.5 shadow-panel backdrop-blur-sm">
+          <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2/95 p-0.5 shadow-float backdrop-blur-sm">
             {(["standard", "terrain", "dark"] as MapStyle[]).map((style) => (
               <button
                 key={style}
                 type="button"
                 onClick={() => onStyleChange(style)}
                 className={cn(
-                  "px-2 py-1.5 font-mono text-[9px] uppercase tracking-tech transition-colors",
-                  mapStyle === style ? "bg-signal-green/20 text-signal-green" : "text-slate-400 hover:bg-ops-700 hover:text-slate-100",
+                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150",
+                  mapStyle === style ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
                 )}
                 title={`${MAP_STYLE_LABELS[style]} basemap`}
               >
@@ -491,7 +511,7 @@ export default function MapCanvas({
             ))}
           </div>
           {(addMode || drawMode) && (
-            <div className="rounded-sm border border-signal-amber/40 bg-ops-800/95 px-2 py-1.5 font-mono text-[9px] uppercase tracking-tech text-signal-amber shadow-panel">
+            <div className="rounded-lg border border-primary/35 bg-surface-2/95 px-2.5 py-1.5 text-[11px] font-medium text-primary shadow-float backdrop-blur-sm">
               {addMode ? "Click the map to place a demo marker" : `Click to draw a demo ${drawMode}`}
             </div>
           )}
@@ -510,8 +530,8 @@ export default function MapCanvas({
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-sm border border-ops-600 bg-ops-800/90 px-2 py-1 font-mono text-[9px] uppercase tracking-tech text-slate-400 backdrop-blur-sm">
-        <CircleIcon className="h-3 w-3 text-signal-amber" /> Schematic overlays · demo
+      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
+        <CircleIcon className="h-3 w-3 text-primary" /> Schematic overlays · demo
       </div>
 
       {(addMode || drawMode) && <div className="fg-map-crosshair pointer-events-none absolute inset-0 z-[600]" aria-hidden />}

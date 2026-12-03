@@ -97,7 +97,7 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
         <DemoDataBanner compact message="This annotation is your own demo note — not an official flood boundary or verified risk rating." />
 
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 text-brand-600" />
+          <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="font-mono">
             {coordinates[0].toFixed(5)}, {coordinates[1].toFixed(5)}
           </span>

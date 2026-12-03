@@ -21,6 +21,7 @@ import { MapLayerControl } from "@/components/map/map-layer-control";
 import { CustomMarkerForm } from "@/components/map/custom-marker-form";
 import { LocationSearch } from "@/components/map/location-search";
 import { RiskBadge } from "@/components/common/risk-badge";
+import { RiskLegend } from "@/components/common/risk-legend";
 import { FOCUS_AREAS } from "@/data/focusAreas";
 import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locations";
 import { useAppStore } from "@/lib/store/app-store";
@@ -225,7 +226,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   /* --------------------------- Preview variant --------------------------- */
   if (variant === "preview") {
     return (
-      <div className={cn("relative overflow-hidden rounded-sm border border-border bg-card", heightClassName, className)}>
+      <div className={cn("fg-map-frame relative overflow-hidden bg-card", heightClassName, className)}>
         <MapCanvas
           {...layerProps}
           compact
@@ -235,7 +236,18 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             else router.push(`/risk-map?loc=${item.id}&lat=${item.latitude}&lng=${item.longitude}&name=${encodeURIComponent(item.name)}&province=${encodeURIComponent(item.province)}`);
           }}
         />
-        <div className="pointer-events-none absolute bottom-8 left-3 z-[900] rounded-md border border-border bg-card/90 px-2 py-1 text-[10px] font-medium text-muted-foreground">
+        <div className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-4.5rem)] rounded-lg border border-border bg-surface-2/90 px-3 py-2 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-[10px] font-medium text-muted-foreground">Risk</span>
+            {RISK_ORDER.map((risk) => (
+              <span key={risk} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-sm" style={{ backgroundColor: RISK_COLORS[risk] }} aria-hidden />
+                {risk}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="pointer-events-none absolute bottom-8 left-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2.5 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
           Click a marker to open the full demo map
         </div>
       </div>
@@ -244,39 +256,38 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
 
   /* ----------------------------- Full variant ---------------------------- */
   return (
-    <div className={cn("flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 lg:px-4">
+    <div className={cn("fg-map-frame flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 lg:px-5">
         <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
-            <h1 className="text-[13px] font-semibold tracking-tight text-foreground">RISK MAP / OPERATIONS</h1>
-            <span className="font-mono text-[9px] uppercase tracking-tech text-signal-amber">DEMO LAYERS</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">Risk map</h1>
           </div>
-          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
-            CENTER 30.3753N 69.3451E · SCHEMATIC OVERLAYS · NOT LIVE DATA
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            Pakistan · schematic overlays · not live data
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="h-7 font-mono text-[9px] uppercase tracking-tech lg:hidden">
-            <SlidersHorizontal className="h-3 w-3" /> Controls
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="lg:hidden">
+            <SlidersHorizontal className="h-3.5 w-3.5" /> Controls
           </Button>
-          <Button variant={addMode ? "brand" : "outline"} size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <Plus className="h-3 w-3" /> {addMode ? "Click map" : "Add marker"}
+          <Button variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : undefined}>
+            <Plus className="h-3.5 w-3.5" /> {addMode ? "Click map" : "Add marker"}
           </Button>
-          <Button variant={drawMode === "circle" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <Circle className="h-3 w-3" /> Circle
+          <Button variant={drawMode === "circle" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); }}>
+            <Circle className="h-3.5 w-3.5" /> Circle
           </Button>
-          <Button variant={drawMode === "polygon" ? "brand" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); }} className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <Crosshair className="h-3 w-3" /> Polygon
+          <Button variant={drawMode === "polygon" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); }}>
+            <Crosshair className="h-3.5 w-3.5" /> Polygon
           </Button>
-          <Button variant={highlightMode ? "brand" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer" className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <Sparkles className="h-3 w-3" /> <span className="hidden sm:inline">Highlight</span>
+          <Button variant={highlightMode ? "default" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer">
+            <Sparkles className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Highlight</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()} className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <MapPin className="h-3 w-3" /> <span className="hidden sm:inline">Fit Pakistan</span>
+          <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()}>
+            <MapPin className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Fit Pakistan</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={clearSelection} disabled={!selection} className="h-7 font-mono text-[9px] uppercase tracking-tech">
-            <X className="h-3 w-3" /> <span className="hidden sm:inline">Clear selection</span>
+          <Button variant="outline" size="sm" onClick={clearSelection} disabled={!selection}>
+            <X className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Clear</span>
           </Button>
         </div>
       </div>
@@ -324,60 +335,60 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </div>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full border-l border-ops-700 bg-ops-800 text-slate-200 sm:max-w-md">
-          <SheetHeader className="border-b border-ops-700">
-            <SheetTitle className="font-mono text-[10px] uppercase tracking-tech text-slate-100">Location dossier</SheetTitle>
-            <p className="font-mono text-[9px] text-slate-500">DEMO ANNOTATION · {selection?.source.toUpperCase() ?? "—"}</p>
+        <SheetContent side="right" className="w-full sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle>Location dossier</SheetTitle>
+            <p className="text-[11px] text-muted-foreground">Demo annotation · {selection?.source ?? "—"}</p>
           </SheetHeader>
           {selection && (
-            <div className="fg-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5">
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-semibold tracking-tight text-slate-100">{selection.name}</h3>
-                    <p className="mt-0.5 font-mono text-[9px] uppercase tracking-tech text-slate-500">{selection.province}</p>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-lg font-semibold tracking-tight text-foreground">{selection.name}</h3>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{selection.province}</p>
                   </div>
                   <RiskBadge risk={selection.demoRisk} />
                 </div>
-                <p className="mt-2 font-mono text-[10px] text-signal-green" data-telemetry>
+                <p className="mt-2 font-mono text-[11px] text-muted-foreground" data-telemetry>
                   {selection.latitude.toFixed(5)}°N / {selection.longitude.toFixed(5)}°E
                 </p>
               </div>
 
-              <div className="border border-ops-600 bg-ops-700/40 p-3">
-                <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className="uppercase tracking-tech text-slate-500">Demo susceptibility</span>
-                  <span className="text-slate-100" data-telemetry>{selection.demoScore}/100</span>
+              <div className="rounded-lg border border-border bg-surface-3 p-3">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted-foreground">Demo susceptibility</span>
+                  <span className="font-semibold tabular text-foreground" data-telemetry>{selection.demoScore}/100</span>
                 </div>
                 <div className="mt-2 grid grid-cols-10 gap-0.5">
                   {Array.from({ length: 10 }, (_, i) => (
-                    <span key={i} className={cn("h-1.5", i < Math.round(selection.demoScore / 10) ? "bg-signal-green" : "bg-ops-600")} />
+                    <span key={i} className={cn("h-1.5 rounded-sm", i < Math.round(selection.demoScore / 10) ? "bg-primary" : "bg-surface-4")} />
                   ))}
                 </div>
-                <p className="mt-2 font-mono text-[9px] leading-relaxed text-slate-500">
-                  {selection.source === "custom" ? "USER-ASSIGNED DEMO VALUE" : "ILLUSTRATIVE VALUE — NOT A MODEL OUTPUT"}
+                <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+                  {selection.source === "custom" ? "User-assigned demo value" : "Illustrative value — not a model output"}
                 </p>
               </div>
 
               {selection.notes && (
-                <div className="border border-ops-600 bg-ops-700/30 p-3 text-[11px] leading-relaxed text-slate-300">{selection.notes}</div>
+                <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">{selection.notes}</div>
               )}
 
               <div className="space-y-1.5">
                 <p className="fg-label">Assessment actions</p>
-                <Button variant="brand" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
+                <Button className="w-full justify-start" onClick={() => {
                   router.push(`/ai-prediction?lat=${selection.latitude}&lng=${selection.longitude}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
-                  Analyze in AI Prediction
+                  Analyze in AI prediction
                 </Button>
-                <Button variant="outline" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
+                <Button variant="outline" className="w-full justify-start" onClick={() => {
                   router.push(`/property-exposure?loc=${selection.id}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
                   Assess property exposure
                 </Button>
-                <Button variant="outline" className="h-8 w-full justify-start font-mono text-[10px] uppercase tracking-tech" onClick={() => {
+                <Button variant="outline" className="w-full justify-start" onClick={() => {
                   mapApiRef.current?.flyTo(selection.latitude, selection.longitude, 9);
                 }}>
                   Zoom to location
@@ -465,19 +476,27 @@ function MapSidebarContent({
   const visibleMarkers = customMarkers.filter((m) => m.name.toLowerCase().includes(markerQuery.toLowerCase()));
 
   return (
-    <div className="space-y-4 p-3">
+    <div className="space-y-4 p-4">
       <div>
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Search className="h-3.5 w-3.5" /> Search location
         </div>
         <LocationSearch onSelect={onSearchSelect} placeholder="Find a city…" compact showOnlineOption />
       </div>
 
-      <div className="space-y-3 border border-border bg-muted/20 p-2.5">
+      <div className="rounded-lg border border-border bg-surface-3 px-3 py-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Filters</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Risk bands</p>
+          <span className="text-[10px] text-muted-foreground">Demo</span>
+        </div>
+        <RiskLegend compact className="mt-2" />
+      </div>
+
+      <div className="space-y-3 rounded-lg border border-border bg-surface-3 p-3">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-medium text-muted-foreground">Filters</p>
           {!showAll && (
-            <button type="button" className="text-[11px] font-medium text-brand-700 hover:underline dark:text-brand-300" onClick={() => { setProvince(ALL_PROVINCES); setDistrict(ALL_DISTRICTS); setRisk(ALL_RISKS); }}>
+            <button type="button" className="text-[11px] font-medium text-primary hover:underline" onClick={() => { setProvince(ALL_PROVINCES); setDistrict(ALL_DISTRICTS); setRisk(ALL_RISKS); }}>
               Reset
             </button>
           )}
@@ -516,7 +535,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-sm bg-card px-2 py-1.5 text-[11px]">
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px]">
           <span>Show all focus areas</span>
           <Switch
             checked={showAll}
@@ -534,7 +553,7 @@ function MapSidebarContent({
 
       <div className="border-t border-border pt-5">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Focus areas ({filteredFocusAreas.length})</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Focus areas ({filteredFocusAreas.length})</p>
         </div>
         {filteredFocusAreas.length > 0 ? (
           <div className="space-y-1">
@@ -543,14 +562,14 @@ function MapSidebarContent({
                 key={area.id}
                 type="button"
                 onClick={() => onFocusArea(area)}
-                className="flex w-full items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent/60"
+                className="flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent/60"
               >
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: RISK_COLORS[area.demoRisk] }} />
+                <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[area.demoRisk] }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-medium">{area.name}</span>
+                  <span className="block truncate text-[12px] font-medium">{area.name}</span>
                   <span className="block truncate text-[10px] text-muted-foreground">{area.province}</span>
                 </span>
-                <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{area.demoSusceptibility}</span>
+                <span className="shrink-0 text-[11px] font-semibold tabular text-muted-foreground">{area.demoSusceptibility}</span>
               </button>
             ))}
           </div>
@@ -561,26 +580,26 @@ function MapSidebarContent({
 
       <div className="border-t border-border pt-5">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">My demo annotations</p>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold">{customMarkers.length}</span>
+          <p className="text-[11px] font-medium text-muted-foreground">My demo annotations</p>
+          <span className="rounded-md border border-border bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium">{customMarkers.length}</span>
         </div>
         <Input value={markerQuery} onChange={(e) => setMarkerQuery(e.target.value)} placeholder="Filter annotations" className="mb-2 h-8 text-xs" />
         {visibleMarkers.length > 0 ? (
           <div className="space-y-1.5">
             {visibleMarkers.map((marker) => (
-              <div key={marker.id} className="flex items-center gap-2 rounded-sm border border-border bg-card px-2 py-1.5">
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: RISK_COLORS[marker.demoRisk] }} />
+              <div key={marker.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2">
+                <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[marker.demoRisk] }} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium">{marker.name}</p>
+                  <p className="truncate text-[12px] font-medium">{marker.name}</p>
                   <p className="truncate text-[10px] text-muted-foreground">{marker.category} · {marker.province}</p>
                 </div>
-                <button type="button" onClick={() => onEditMarker(marker)} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" title="Edit marker"><Pencil className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => onDeleteMarker(marker.id)} className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40" title="Delete marker"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => onEditMarker(marker)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" title="Edit marker"><Pencil className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => onDeleteMarker(marker.id)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive" title="Delete marker"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             ))}
           </div>
         ) : (
-          <p className="rounded-sm border border-dashed border-border px-3 py-4 text-center font-mono text-[9px] text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[11px] text-muted-foreground">
             No custom markers yet. Use “Add marker” then click the map.
           </p>
         )}
@@ -588,15 +607,15 @@ function MapSidebarContent({
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <span>Drawn shapes: <strong className="text-foreground">{drawnCount}</strong></span>
             {drawnCount > 0 && (
-              <button type="button" onClick={onClearShapes} className="text-brand-700 hover:underline dark:text-brand-300">
+              <button type="button" onClick={onClearShapes} className="text-primary hover:underline">
                 Clear all
               </button>
             )}
           </div>
           {drawnShapes.map((shape) => (
-            <div key={shape.id ?? String(shape.properties.label)} className="flex items-center justify-between rounded-md bg-muted/50 px-2 py-1 text-[11px]">
+            <div key={shape.id ?? String(shape.properties.label)} className="flex items-center justify-between rounded-lg border border-border bg-surface-3 px-2.5 py-1.5 text-[11px]">
               <span className="truncate text-foreground">{String(shape.properties.label ?? "Demo annotation")}</span>
-              <button type="button" onClick={() => shape.id && onDeleteShape(shape.id)} className="rounded p-0.5 text-muted-foreground hover:text-red-600" title="Delete shape">
+              <button type="button" onClick={() => shape.id && onDeleteShape(shape.id)} className="rounded-md p-0.5 text-muted-foreground transition-colors hover:text-destructive" title="Delete shape">
                 <Trash2 className="h-3 w-3" />
               </button>
             </div>

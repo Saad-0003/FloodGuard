@@ -71,42 +71,50 @@ export function HistoricalWorkspace() {
   return (
     <div className="fg-page">
       <div className="fg-page-header">
-        <div>
-          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">HISTORICAL INCIDENT ARCHIVE</h1>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
-            RECORDS: SAMPLE · VERIFICATION: NONE · MAP VIEWS: SCHEMATIC
+        <div className="min-w-0">
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Incident archive · verification: none · map views are schematic
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-7 w-28 font-mono text-[9px] uppercase"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-28 text-[12px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {EVENT_YEARS.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-7 w-44 font-mono text-[9px] uppercase"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-44 text-[12px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={resetFilters}><RotateCcw className="h-3 w-3" /> Reset</Button>
+          <Button variant="outline" size="sm" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
         </div>
       </div>
 
-      <div className="grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Sample events" value={String(totals.events)} subtitle="Matching current filters" icon={CalendarDays} tone="brand" />
-        <StatCard title="Affected people" value={formatCompact(totals.people)} subtitle="Illustrative sample figures" icon={Users} tone="rose" />
-        <StatCard title="Houses damaged" value={formatCompact(totals.houses)} subtitle="Illustrative sample figures" icon={MapPinned} tone="amber" />
-        <StatCard title="Districts referenced" value={String(totals.districts)} subtitle="Across matching events" icon={MapPinned} tone="sky" />
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-panel lg:grid-cols-4">
+        <div className="bg-card">
+          <StatCard title="Sample events" value={String(totals.events)} subtitle="Matching current filters" icon={CalendarDays} />
+        </div>
+        <div className="bg-card">
+          <StatCard title="Affected people" value={formatCompact(totals.people)} subtitle="Illustrative sample figures" icon={Users} />
+        </div>
+        <div className="bg-card">
+          <StatCard title="Houses damaged" value={formatCompact(totals.houses)} subtitle="Illustrative sample figures" icon={MapPinned} />
+        </div>
+        <div className="bg-card">
+          <StatCard title="Districts referenced" value={String(totals.districts)} subtitle="Across matching events" icon={MapPinned} />
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Event cards</h2>
+            <h2 className="fg-section-title">Event archive</h2>
             <span className="text-[11px] text-muted-foreground">{events.length} shown</span>
           </div>
           {events.length > 0 ? (
@@ -122,20 +130,20 @@ export function HistoricalWorkspace() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Event timeline</CardTitle>
-            <CardDescription className="text-xs">Sample records in chronological order.</CardDescription>
+            <CardTitle>Event timeline</CardTitle>
+            <CardDescription>Sample records in chronological order.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative space-y-5 pl-5">
               <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
               {HISTORICAL_EVENTS.map((event) => (
                 <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left">
-                  <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-background" style={{ backgroundColor: event.color }} />
+                  <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">{event.year}</p>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary">{event.year}</p>
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <p className="text-xs text-foreground">{event.name}</p>
+                  <p className="text-[12px] text-foreground">{event.name}</p>
                   <p className="text-[11px] text-muted-foreground">{event.province}</p>
                 </button>
               ))}
@@ -147,8 +155,8 @@ export function HistoricalWorkspace() {
       <Card className="mt-6">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
-            <CardTitle className="text-sm">Map comparison view</CardTitle>
-            <CardDescription className="mt-1 text-xs">Schematic sample views — the highlighted area is an illustrative overlay, not observed extent.</CardDescription>
+            <CardTitle>Map comparison view</CardTitle>
+            <CardDescription className="mt-1">Schematic sample views — the highlighted area is an illustrative overlay, not observed extent.</CardDescription>
           </div>
           <Select value={compareEvent.id} onValueChange={(id) => {
             const event = HISTORICAL_EVENTS.find((e) => e.id === id);
@@ -166,36 +174,36 @@ export function HistoricalWorkspace() {
       </Card>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full border-l border-ops-700 bg-ops-800 text-slate-200 sm:max-w-lg">
-          <SheetHeader className="border-b border-ops-700">
-            <SheetTitle className="font-mono text-[10px] uppercase tracking-tech text-slate-100">{activeEvent ? `${activeEvent.year} event` : "Event details"}</SheetTitle>
-            <p className="font-mono text-[9px] text-slate-500">SAMPLE ARCHIVE RECORD</p>
+        <SheetContent side="right" className="w-full sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle>{activeEvent ? `${activeEvent.year} event` : "Event details"}</SheetTitle>
+            <p className="text-[11px] text-muted-foreground">Sample archive record</p>
           </SheetHeader>
           {activeEvent && (
-            <div className="fg-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5">
               <div>
-                <Badge style={{ backgroundColor: `${activeEvent.color}20`, color: activeEvent.color, borderColor: `${activeEvent.color}55` }} variant="outline">SAMPLE RECORD</Badge>
-                <h3 className="mt-3 text-xl font-semibold">{activeEvent.name}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{activeEvent.province} · {activeEvent.year}</p>
+                <Badge variant="brand">Sample record</Badge>
+                <h3 className="mt-3 text-xl font-semibold tracking-tight">{activeEvent.name}</h3>
+                <p className="mt-1 text-[12px] text-muted-foreground">{activeEvent.province} · {activeEvent.year}</p>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">{activeEvent.description}</p>
+              <p className="text-[12px] leading-relaxed text-muted-foreground">{activeEvent.description}</p>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-border p-3">
+                <div className="rounded-lg border border-border bg-surface-3 p-3">
                   <p className="text-[11px] text-muted-foreground">Affected people (sample)</p>
-                  <p className="mt-1 text-base font-semibold">{formatNumber(activeEvent.estimatedAffectedPeople)}</p>
+                  <p className="mt-1 text-base font-semibold tabular">{formatNumber(activeEvent.estimatedAffectedPeople)}</p>
                 </div>
-                <div className="rounded-lg border border-border p-3">
+                <div className="rounded-lg border border-border bg-surface-3 p-3">
                   <p className="text-[11px] text-muted-foreground">Houses damaged (sample)</p>
-                  <p className="mt-1 text-base font-semibold">{formatNumber(activeEvent.estimatedHousesDamaged)}</p>
+                  <p className="mt-1 text-base font-semibold tabular">{formatNumber(activeEvent.estimatedHousesDamaged)}</p>
                 </div>
               </div>
               <div>
-                <p className="text-xs font-semibold">Districts referenced</p>
+                <p className="text-[12px] font-semibold">Districts referenced</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeEvent.affectedDistricts.map((d) => <Badge key={d} variant="secondary" className="text-[10px]">{d}</Badge>)}
                 </div>
               </div>
-              <div className="rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+              <div className="rounded-lg border border-border bg-surface-3 p-3 text-[12px] leading-relaxed text-muted-foreground">
                 <p className="font-semibold text-foreground">River note</p>
                 <p className="mt-1">{activeEvent.peakRiverLevelNote}</p>
               </div>

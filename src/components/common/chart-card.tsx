@@ -12,15 +12,15 @@ interface ChartCardProps {
 
 export function ChartCard({ title, description, action, className, bodyClassName, children }: ChartCardProps) {
   return (
-    <Card className={cn("flex h-full min-w-0 flex-col", className)}>
-      <div className="fg-panel-head">
+    <Card className={cn("flex h-full min-w-0 flex-col overflow-hidden", className)}>
+      <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-4">
         <div className="min-w-0">
-          <p className="fg-label truncate">{title}</p>
-          {description && <p className="mt-1 truncate text-[10px] text-muted-foreground">{description}</p>}
+          <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">{title}</p>
+          {description && <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{description}</p>}
         </div>
         {action}
       </div>
-      <div className={cn("min-h-0 flex-1 px-2 pb-2 pt-3", bodyClassName)}>{children}</div>
+      <div className={cn("min-h-0 flex-1 px-2 pb-3 pt-1", bodyClassName)}>{children}</div>
     </Card>
   );
 }

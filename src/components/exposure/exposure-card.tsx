@@ -3,57 +3,59 @@
 import { Building2, GraduationCap, HeartPulse } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { RiskBadge } from "@/components/common/risk-badge";
-import { formatNumber } from "@/lib/utils";
+import { RISK_COLORS, formatNumber } from "@/lib/utils";
 import type { PropertyExposure } from "@/lib/types";
 
 export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Card className="overflow-hidden">
-        <div className="h-0.5 w-full bg-signal-green" />
-        <div className="fg-panel-head">
+        <div className="h-0.5 w-full" style={{ backgroundColor: RISK_COLORS[exposure.classification] }} />
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
           <div className="min-w-0">
             <p className="fg-label">Exposure classification</p>
-            <p className="mt-1 truncate text-[11px] font-medium text-foreground">{exposure.propertyCategory} · {exposure.buildingType}</p>
+            <p className="mt-1 truncate text-[15px] font-semibold tracking-tight text-foreground">
+              {exposure.propertyCategory} · {exposure.buildingType}
+            </p>
           </div>
           <RiskBadge risk={exposure.classification} />
         </div>
-        <div className="grid gap-px bg-border sm:grid-cols-3">
-          <div className="bg-card p-3">
+        <div className="grid gap-px border-t border-border bg-border sm:grid-cols-3">
+          <div className="bg-card px-5 py-4">
             <p className="fg-label">Location</p>
-            <p className="mt-1 truncate text-[11px] font-medium text-foreground">{exposure.locationName}</p>
+            <p className="mt-1 truncate text-[12px] font-medium text-foreground">{exposure.locationName}</p>
           </div>
-          <div className="bg-card p-3">
+          <div className="bg-card px-5 py-4">
             <p className="fg-label">Adjusted score</p>
-            <p className="mt-1 font-mono text-sm text-foreground" data-telemetry>{exposure.susceptibilityScore}/100</p>
+            <p className="mt-1 text-[15px] font-semibold tabular text-foreground" data-telemetry>{exposure.susceptibilityScore}/100</p>
           </div>
-          <div className="bg-card p-3">
+          <div className="bg-card px-5 py-4">
             <p className="fg-label">Input density</p>
-            <p className="mt-1 font-mono text-sm text-foreground" data-telemetry>{formatNumber(exposure.populationDensity)}/km²</p>
+            <p className="mt-1 text-[15px] font-semibold tabular text-foreground" data-telemetry>{formatNumber(exposure.populationDensity)}/km²</p>
           </div>
         </div>
       </Card>
 
-      <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
-        <div className="bg-card p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Card className="p-4">
           <div className="flex items-center gap-2">
-            <Building2 className="h-3.5 w-3.5 text-signal-amber" />
+            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
             <p className="fg-label">Exposed buildings</p>
           </div>
-          <p className="mt-2 font-mono text-xl leading-none text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedBuildings)}</p>
-          <p className="mt-1.5 font-mono text-[8px] uppercase text-muted-foreground">ILLUSTRATIVE ESTIMATE</p>
-        </div>
-        <div className="bg-card p-3">
+          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedBuildings)}</p>
+          <p className="mt-2 text-[10px] font-medium text-muted-foreground">Illustrative estimate</p>
+        </Card>
+        <Card className="p-4">
           <div className="flex items-center gap-2">
-            <HeartPulse className="h-3.5 w-3.5 text-signal-red" />
+            <HeartPulse className="h-3.5 w-3.5 text-muted-foreground" />
             <p className="fg-label">Exposed population</p>
           </div>
-          <p className="mt-2 font-mono text-xl leading-none text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedPopulation)}</p>
-          <p className="mt-1.5 font-mono text-[8px] uppercase text-muted-foreground">ILLUSTRATIVE ESTIMATE</p>
-        </div>
+          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedPopulation)}</p>
+          <p className="mt-2 text-[10px] font-medium text-muted-foreground">Illustrative estimate</p>
+        </Card>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <div className="fg-panel-head"><p className="fg-label">Property information</p></div>
         <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
           {[
@@ -64,29 +66,29 @@ export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
             ["Building type", exposure.buildingType],
             ["Category", exposure.propertyCategory],
           ].map(([label, value]) => (
-            <div key={label} className="bg-card p-2.5">
-              <p className="font-mono text-[8px] uppercase tracking-tech text-muted-foreground">{label}</p>
-              <p className="mt-1 truncate text-[10px] font-medium text-foreground" data-telemetry={label === "Floors" ? true : undefined}>{value}</p>
+            <div key={label} className="bg-card px-4 py-3">
+              <p className="text-[10px] font-medium text-muted-foreground">{label}</p>
+              <p className="mt-1 truncate text-[12px] font-medium text-foreground" data-telemetry={label === "Floors" ? true : undefined}>{value}</p>
             </div>
           ))}
         </div>
       </Card>
 
-      <Card>
+      <Card className="overflow-hidden">
         <div className="fg-panel-head">
-          <p className="fg-label flex items-center gap-1.5"><GraduationCap className="h-3 w-3 text-signal-blue" /> Critical services (demo counts)</p>
+          <p className="fg-label flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5 text-muted-foreground" /> Critical services (demo counts)</p>
         </div>
         <div className="divide-y divide-border">
-          <div className="flex items-center justify-between px-3 py-2">
-            <span className="text-[10px] text-muted-foreground">Hospitals within assessment area</span>
-            <span className="font-mono text-[11px] text-foreground" data-telemetry>{exposure.nearbyHospitals}</span>
+          <div className="flex items-center justify-between px-5 py-3">
+            <span className="text-[12px] text-muted-foreground">Hospitals within assessment area</span>
+            <span className="text-[12px] font-medium tabular text-foreground" data-telemetry>{exposure.nearbyHospitals}</span>
           </div>
-          <div className="flex items-center justify-between px-3 py-2">
-            <span className="text-[10px] text-muted-foreground">Schools within assessment area</span>
-            <span className="font-mono text-[11px] text-foreground" data-telemetry>{exposure.nearbySchools}</span>
+          <div className="flex items-center justify-between px-5 py-3">
+            <span className="text-[12px] text-muted-foreground">Schools within assessment area</span>
+            <span className="text-[12px] font-medium tabular text-foreground" data-telemetry>{exposure.nearbySchools}</span>
           </div>
         </div>
-        <p className="border-t border-border px-3 py-2 font-mono text-[8px] uppercase leading-relaxed text-muted-foreground">
+        <p className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
           {exposure.summary}
         </p>
       </Card>

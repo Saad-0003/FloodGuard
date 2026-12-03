@@ -26,12 +26,16 @@ export function formatDate(value: string, pattern = "dd MMM yyyy"): string {
   }
 }
 
+/**
+ * The single source of truth for risk colour. Map markers, map legend,
+ * charts and badges all read from here so a band never changes meaning.
+ */
 export const RISK_COLORS: Record<RiskLevel, string> = {
-  "Very Low": "#16a34a",
-  Low: "#84cc16",
-  Moderate: "#eab308",
-  High: "#f97316",
-  "Very High": "#dc2626",
+  "Very Low": "#4EAE8C",
+  Low: "#9ACB5E",
+  Moderate: "#E5B94E",
+  High: "#E8834A",
+  "Very High": "#DE5B5B",
 };
 
 export const RISK_HEX: Record<RiskLevel, string> = RISK_COLORS;

@@ -36,7 +36,7 @@ Used locally in a browser for project demonstrations and evaluation. Map tiles c
 
 ## Brand Commitments
 
-Name: FloodGuard AI. Tagline: AI-Powered Flood Intelligence for Pakistan. Mark: water waves combined with a shield. Project framing: academic CCA, frontend-only. The user has pinned a visual direction: a sophisticated geospatial intelligence and environmental surveillance operations center (military/SOC/geospatial monitoring references), executed with technical precision and disciplined color.
+Name: FloodGuard AI. Tagline: AI-Powered Flood Intelligence for Pakistan. Mark: water waves combined with a shield. Project framing: academic CCA, frontend-only. The user has re-pinned the visual direction: a professional, minimal, rich-feeling geospatial intelligence product — dark layered neutral surfaces, one restrained accent, clean sans-serif UI with tabular figures, and risk colour reserved strictly for risk meaning. The previous terminal/operations-console look is an explicit anti-reference.
 
 ## Evidence on Hand
 

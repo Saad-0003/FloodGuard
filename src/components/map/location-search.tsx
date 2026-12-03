@@ -136,7 +136,7 @@ export function LocationSearch({
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setOnlineError(false); }}
@@ -146,17 +146,17 @@ export function LocationSearch({
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={placeholder}
-          className={cn("border-ops-600 bg-ops-700/60 pl-8 font-mono text-[11px] text-slate-100 placeholder:text-slate-500 focus-visible:border-signal-green", compact ? "h-8" : "")}
+          className={cn("border-line-strong bg-surface-2 pl-8 text-[12px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring", compact ? "h-8" : "")}
           aria-label="Search locations"
         />
       </div>
 
       {open && query.trim().length > 0 && (
-        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-[1200] overflow-hidden rounded-sm border border-ops-600 bg-ops-800 shadow-float">
-          <div className="flex items-center justify-between border-b border-ops-700 px-2.5 py-1.5">
-            <span className="fg-label">Local city dataset</span>
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-[1200] overflow-hidden rounded-xl border border-border bg-popover shadow-float">
+          <div className="flex items-center justify-between border-b border-border px-3 py-2">
+            <span className="text-[11px] font-medium text-muted-foreground">Local city dataset</span>
             {showOnlineOption && (
-              <label className="flex cursor-pointer items-center gap-1.5 font-mono text-[9px] uppercase tracking-tech text-slate-500">
+              <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground">
                 <Globe2 className="h-3 w-3" /> Web
                 <Switch
                   checked={onlineEnabled}
@@ -175,24 +175,24 @@ export function LocationSearch({
                   key={`${result.source}-${result.id}`}
                   type="button"
                   onClick={() => handlePick(result)}
-                  className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-ops-700"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-surface-3"
                 >
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-signal-green" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[11px] font-medium text-slate-100">{result.name}</div>
-                    <div className="truncate font-mono text-[9px] text-slate-500">
+                    <div className="truncate text-[12px] font-medium text-foreground">{result.name}</div>
+                    <div className="truncate text-[11px] text-muted-foreground">
                       {result.province}{result.district ? ` · ${result.district}` : ""}
                     </div>
                   </div>
                   {result.source === "local" ? (
-                    <span className="shrink-0 rounded-sm bg-ops-700 px-1 py-0.5 font-mono text-[8px] uppercase text-slate-500">LOCAL</span>
+                    <span className="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">Local</span>
                   ) : (
-                    <span className="shrink-0 rounded-sm bg-signal-blue/15 px-1 py-0.5 font-mono text-[8px] uppercase text-signal-blue">OSM</span>
+                    <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-[9px] font-medium text-primary">OSM</span>
                   )}
                 </button>
               ))
             ) : (
-              <div className="px-3 py-4 text-center font-mono text-[10px] text-slate-500">
+              <div className="px-3 py-4 text-center text-[11px] text-muted-foreground">
                 {onlineLoading ? (
                   <span className="inline-flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching…</span>
                 ) : (
@@ -201,7 +201,7 @@ export function LocationSearch({
               </div>
             )}
             {onlineError && (
-              <div className="mx-1 mb-1 flex items-center gap-2 rounded-sm border border-signal-amber/30 bg-signal-amber/10 px-2 py-1.5 font-mono text-[9px] text-signal-amber">
+              <div className="mx-1 mb-1 flex items-center gap-2 rounded-md border border-border bg-surface-3 px-2 py-1.5 text-[10px] text-muted-foreground">
                 <WifiOff className="h-3 w-3 shrink-0" /> Online lookup unavailable — local cities still work.
               </div>
             )}

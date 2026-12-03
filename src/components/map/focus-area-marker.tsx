@@ -17,12 +17,12 @@ interface FocusAreaMarkerProps {
 export function FocusAreaMarker({ location, variant = "focus", selected = false, onClick }: FocusAreaMarkerProps) {
   const icon = useMemo(() => {
     const color = RISK_COLORS[location.demoRisk];
-    const label = variant === "focus" ? location.demoSusceptibility : "";
+    const label = variant === "focus" ? location.demoSusceptibility : location.name.slice(0, 1).toUpperCase();
     return L.divIcon({
       className: "",
       html: `<div class="fg-marker fg-marker--${variant}${selected ? " fg-marker--selected" : ""}" style="background:${color}">${label}</div>`,
-      iconSize: variant === "focus" ? [24, 24] : [16, 16],
-      iconAnchor: variant === "focus" ? [12, 12] : [8, 8],
+      iconSize: variant === "focus" ? [22, 22] : [16, 16],
+      iconAnchor: variant === "focus" ? [11, 11] : [8, 8],
     });
   }, [location.demoRisk, location.demoSusceptibility, variant, selected]);
 
@@ -34,25 +34,25 @@ export function FocusAreaMarker({ location, variant = "focus", selected = false,
       zIndexOffset={selected ? 1000 : 0}
     >
       <Popup>
-        <div className="p-2.5">
+        <div className="p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[12px] font-semibold text-slate-100">{location.name}</p>
-              <p className="mt-0.5 font-mono text-[9px] uppercase text-slate-500">{location.province}</p>
+              <p className="text-[12px] font-semibold text-foreground">{location.name}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{location.province}</p>
             </div>
             <RiskBadge risk={location.demoRisk} />
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-px bg-ops-700">
-            <div className="bg-ops-800 p-2">
-              <p className="fg-label">Demo score</p>
-              <p className="mt-0.5 font-mono text-[12px] text-slate-100">{location.demoSusceptibility}/100</p>
+          <div className="mt-2.5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
+            <div className="bg-surface-2 p-2">
+              <p className="text-[10px] text-muted-foreground">Demo score</p>
+              <p className="mt-0.5 text-[12px] font-medium tabular text-foreground">{location.demoSusceptibility}/100</p>
             </div>
-            <div className="bg-ops-800 p-2">
-              <p className="fg-label">Demo buildings</p>
-              <p className="mt-0.5 font-mono text-[12px] text-slate-100">{location.buildings.toLocaleString()}</p>
+            <div className="bg-surface-2 p-2">
+              <p className="text-[10px] text-muted-foreground">Demo buildings</p>
+              <p className="mt-0.5 text-[12px] font-medium tabular text-foreground">{location.buildings.toLocaleString()}</p>
             </div>
           </div>
-          <p className="mt-2 font-mono text-[9px] leading-relaxed text-slate-500">
+          <p className="mt-2 text-[10px] text-muted-foreground">
             {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} · demo value
           </p>
         </div>

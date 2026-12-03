@@ -2,64 +2,80 @@
 
 <!-- impeccable:design-schema 1 -->
 
-Direction seed `d1584d52`. Mode: **Operate**. The user pinned a geospatial intelligence / environmental surveillance operations center; that decision outranks the seed roll. The seed's orienteering-cartography discipline is raised into the design as a ranked symbol legend, a fixed terrain language beneath schematic overlays, and numbered control-style markers.
+Direction: **Night Survey**. A calm geospatial intelligence product for an academic demonstration platform. The previous terminal / operations-console world (square instrument panels, tracked uppercase mono labels, signal-green ticks) is the explicit anti-reference; geography and clarity replace it.
 
 ## Thesis
 
-An operations console for a *demonstration* platform. Geography owns the frame. The interface reads as instrument panels — compact, square, hairline-bordered, monospaced where values matter — without pretending to monitor real floods.
+The map is the product. Every page is built around a large, quiet map or a map-derived result, framed by layered graphite surfaces, fine hairlines and one restrained water-blue accent. Risk colour is reserved strictly for risk meaning and never used as decoration. The interface should read as a modern survey tool after dark — precise, generous with space, honest about demo data.
 
-## Color tokens
+## Colour tokens
 
 | Role | Value |
 | --- | --- |
-| Deep ground | `#101820` |
-| Shell / nav | `#121E2B` |
-| Elevated surface | `#182532` |
-| Raised surface | `#202F3D` |
-| Hairline | `hsl(205 22% 25%)` in dark, `hsl(156 10% 81%)` in light |
-| Primary | `#24734F` |
-| Signal green | `#39B879` |
-| Amber / orange / red / blue | `#E5A23B` / `#EA762F` / `#E34D4D` / `#4B9DCC` |
-| Light analytical surfaces | `#F2F4F3`, `#E3E8E6` |
+| Ground | `hsl(206 26% 5%)` (`--background`, dark) |
+| Surface 1 (shell) | `hsl(205 26% 8%)` |
+| Surface 2 (card) | `hsl(205 28% 10%)` |
+| Surface 3 (raised) | `hsl(203 27% 13%)` |
+| Surface 4 (hover / inset) | `hsl(203 25% 16%)` |
+| Hairline | `hsl(201 24% 15.5%)`; strong `hsl(203 22% 21%)` |
+| Accent (water blue) | `#6FA9C9` (`hsl(201 46% 61%)`) |
+| Text | `hsl(198 26% 93%)`; muted `hsl(197 12% 54%)` |
+| Light mode ground | `hsl(195 22% 96%)`, white cards, slate text |
 
-Severity is disciplined: green = low, amber = elevated, orange = high, red = critical, blue = neutral information. Color never carries a claim; demo provenance is stated once in the header status chip and its popover.
+### Risk ramp — single source of truth in `src/lib/utils.ts`
 
-Light mode is a daylight analysis variant of the same system, not a separate identity. The sidebar and top bar remain graphite in both themes.
+| Level | Hex |
+| --- | --- |
+| Very low | `#4EAE8C` |
+| Low | `#9ACB5E` |
+| Moderate | `#E5B94E` |
+| High | `#E8834A` |
+| Very high | `#DE5B5B` |
+
+The five levels must stay distinguishable on the dark map, in charts and in badges. Colour is never the only signal: every risk value carries a text label and the legend is always present next to the map. Markers keep their numeric susceptibility readout and the same interaction behaviour as before; only the risk colour values changed.
+
+Light mode is a daylight variant of the same system, not a separate identity. The sidebar stays graphite in both themes.
 
 ## Typography
 
-- **Inter** for text; **IBM Plex Mono** for coordinates, IDs, scores, timestamps, table numerals and metadata.
-- Compact page titles (15px, semibold, tracking-tight), medium-weight section titles, 10px uppercase technical labels with `0.14em` tracking, 10–12px body copy.
-- `font-variant-numeric: tabular-nums` on telemetry and table cells.
-- No display-face hero, no gradient text.
+- **Geist** for all UI text; **Geist Mono** only for coordinates, IDs and small telemetry values.
+- Page title 20px semibold, tracking-tight, with a 12px muted subtitle that states scope and demo status.
+- Section titles 13px semibold; body and labels 11–13px. Almost no uppercase, no tracked technical labels.
+- `font-variant-numeric: tabular-nums` on KPI values, table numerals and telemetry.
+- No display face, no gradient text.
 
-## Surfaces and radius
+## Spacing, radius, depth
 
-Cards are square (`2px`) panels with 1px borders and a low-offset shadow. Dense sibling panels are separated by single hairlines rather than gaps. Radius is reserved for controls and toggles; no pill-shaped badges, no large rounded white containers. Shadows have an offset and soft blur.
+- Spacing follows a 4px base scale (`4 / 8 / 12 / 16 / 20 / 24 / 32`).
+- Radius is one system: `10px` cards and panels (`--radius`), `8px` controls, `6px` chips and inner rows.
+- Depth is soft and low-contrast: `shadow-card` (inset top highlight + 1px ambient), `shadow-float` only for floating map chrome, dialogs and drawers. No glow, no neon, no heavy glass.
+- Surfaces are layered, not outlined everywhere: a card sits on the ground, raised rows sit on the card, inset strips use Surface 4.
 
 ## Shell
 
-- Sidebar: graphite, 248px, collapsible with hover-to-reveal; active item uses a signal-green 2px tick, green text and a quiet green wash. Bottom status strip reports `DATA / BASEMAP / MODELS`.
-- Header: 56px, graphite, breadcrumbs `FG / <PAGE>`, global city search, `DATA: DEMO` provenance popover, activity log, profile avatar.
-- Main content is unconstrained on wide screens; the overview uses an asymmetric map-plus-analytics composition.
+- Sidebar: 248px graphite rail, title-case group labels, accent-tinted active item with a soft wash and a leading indicator. One collapse control only (bottom of the rail); hover-to-reveal strip when collapsed.
+- Header: 56px sticky bar, `z-index 50`, page context on the left, global city search, a neutral **Demo data** provenance chip, activity log and profile avatar on the right.
+- Main content is unconstrained on wide screens. Overview uses a compact header + four-cell KPI strip so the hero map occupies roughly 65–75% of the viewport height.
+- The map frame sets `isolation: isolate` and `z-index: 0` so Leaflet scale bar and attribution can never paint above the sticky header on scroll. Map behaviour is otherwise untouched.
 
 ## Components
 
-- **StatCard** — telemetry block: technical label, monospace readout, context line, no oversized number.
-- **RiskBadge / RiskLegend** — square status labels and a ranked band legend.
-- **ChartCard / Recharts** — muted dashed grids, small mono ticks, compact legends, square tooltips, no decorative fills.
-- **Map** — floating square toolbar on translucent graphite, compact layer switches, instrument markers, dark popups, selected state drawn as a double outline (no pulse or glow). Standard OSM tiles are tone-inverted in dark mode so the console stays in its night palette; CARTO dark remains available with a user key.
-- **Prediction result** — assessment header with coordinates, segmented risk scale, compact model panels, contribution rows, readable rule panel.
-- **Exposure / Historical / Reports / Settings** — same panel grammar; report preview uses a darker document-like surface.
+- **StatCard / KPI strip** — one bordered strip split into cells: small muted label, 20–24px tabular value, short context line.
+- **ChartCard / Recharts** — hairline grid, muted ticks, compact legend, no decorative fills; risk series use the unified ramp.
+- **RiskBadge / RiskLegend** — tinted chip with readable text label; ranked legend with labels beside every swatch.
+- **Map chrome** — floating rounded panels on Surface 3, icon buttons with tooltips, neutral layer toggles, dark popups, selected marker drawn with a ring (no pulse). Standard OSM tiles are tone-inverted in dark mode; CARTO dark remains available with a user key.
+- **Prediction result** — assessment header with coordinates, labelled risk scale, model panels, contribution rows, readable rule panel.
+- **Exposure / Historical / Reports / Settings** — same panel grammar. Report preview uses a darker document surface; historical comparison uses a neutral schematic rather than event-specific colours.
+- **States** — loading skeletons, empty states with a single outline action, inline errors, hover and `:focus-visible` rings on every interactive element.
 
 ## Motion
 
-One material transition: the sidebar's collapse/expand with hover reveal. Drawers and dialogs use short fades. Progress and chart changes use ease-out only. No pulsing, bouncing, glowing or staggered entrances.
+Transitions are 150–250ms on `cubic-bezier(0.2, 0, 0, 1)`. Only functional motion: sidebar collapse, drawer and dialog fades, chart and value changes. No pulsing, bouncing, glowing or staggered entrances. `prefers-reduced-motion: reduce` collapses animation and transition durations to near-zero.
 
 ## Interaction and accessibility
 
-Every original handler, route, form, filter, map layer, marker action and persistence key is preserved. Focus rings are 1px signal green with offset; selection, text and scrollbars are themed from the palette. Responsive behavior keeps the sidebar on large screens, a controls sheet on small screens, and wraps the map toolbar gracefully.
+Every original route, handler, form, filter, map layer, marker action, drawing tool and persistence key is preserved. Focus is a 2px accent ring with offset; contrast targets WCAG AA for text and controls in both themes. Responsive behaviour keeps the full sidebar on large screens, collapses it on tablet, and uses a sheet on mobile. Layouts are verified at 1440×900, 1024×768 and 390×560.
 
 ## Provenance
 
-No raster assets were generated or sourced. All visual output is CSS/SVG from the application itself. Captures live in `.impeccable/review/` and document the built world at the inspected 800px viewport plus a simulated expanded-shell desktop view.
+No raster assets were generated or sourced. All visual output is CSS/SVG from the application itself. Captures live in `.impeccable/review/` and document the built world at desktop, tablet and mobile frames.

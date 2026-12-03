@@ -8,12 +8,13 @@ export const DEMO_KPIS = {
   exposedPopulation: 4120000,
 };
 
+/** Colours mirror RISK_COLORS in src/lib/utils.ts — one ramp for map, charts and badges. */
 export const DEMO_SUSCEPTIBILITY_DISTRIBUTION = [
-  { band: "Very Low", count: 18, color: "#16a34a" },
-  { band: "Low", count: 31, color: "#84cc16" },
-  { band: "Moderate", count: 44, color: "#eab308" },
-  { band: "High", count: 26, color: "#f97316" },
-  { band: "Very High", count: 11, color: "#dc2626" },
+  { band: "Very Low", count: 18, color: "#4EAE8C" },
+  { band: "Low", count: 31, color: "#9ACB5E" },
+  { band: "Moderate", count: 44, color: "#E5B94E" },
+  { band: "High", count: 26, color: "#E8834A" },
+  { band: "Very High", count: 11, color: "#DE5B5B" },
 ];
 
 export const DEMO_PROVINCE_SUMMARY: ProvinceSummary[] = [

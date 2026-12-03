@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { Bell, ChevronRight, CircleHelp, Database, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings2, UserRound } from "lucide-react";
+import {
+  Bell, ChevronRight, CircleHelp, Database, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
+  Settings2, UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,7 +38,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   const meta = PAGE_META[pathname] ?? { title: "Workspace", description: "FloodGuard AI" };
 
   useEffect(() => {
-    setToday(format(new Date(), "EEE dd MMM yyyy"));
+    setToday(format(new Date(), "dd MMM yyyy"));
   }, []);
 
   function handleLocationSelect(result: SearchResult) {
@@ -49,10 +52,22 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-ops-700 bg-ops-800 px-3 text-slate-300 lg:px-4">
-      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-300 hover:bg-ops-700 hover:text-white lg:hidden" onClick={onMenuClick} aria-label="Open navigation">
+    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1/95 px-3 text-foreground backdrop-blur-md lg:px-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 lg:hidden"
+        onClick={onMenuClick}
+        aria-label="Open navigation"
+      >
         <Menu className="h-4 w-4" />
       </Button>
+
+      <Link href="/" className="flex items-center md:hidden">
+        <span className="text-[13px] font-semibold tracking-tight text-foreground">
+          FloodGuard <span className="text-primary">AI</span>
+        </span>
+      </Link>
 
       {onToggleSidebar && (
         <Tooltip>
@@ -60,7 +75,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
             <Button
               variant="ghost"
               size="icon"
-              className="hidden h-8 w-8 text-slate-300 hover:bg-ops-700 hover:text-white lg:inline-flex"
+              className="hidden h-8 w-8 lg:inline-flex"
               onClick={onToggleSidebar}
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
@@ -71,10 +86,12 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
         </Tooltip>
       )}
 
-      <div className="hidden min-w-0 shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-tight md:flex">
-        <Link href="/" className="text-slate-500 transition-colors hover:text-slate-200">FG/</Link>
-        <ChevronRight className="h-3 w-3 text-slate-600" />
-        <span className="truncate text-slate-100">{meta.title}</span>
+      <div className="hidden min-w-0 shrink-0 items-center gap-1.5 text-[12px] md:flex">
+        <Link href="/" className="text-muted-foreground transition-colors hover:text-foreground">
+          FloodGuard
+        </Link>
+        <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+        <span className="truncate font-medium text-foreground">{meta.title}</span>
       </div>
 
       <div className="mx-auto hidden w-full max-w-sm md:block lg:max-w-md">
@@ -86,64 +103,69 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="hidden items-center gap-2 rounded-sm border border-signal-amber/30 bg-signal-amber/10 px-2 py-1 font-mono text-[9px] uppercase tracking-tech text-signal-amber transition-colors hover:bg-signal-amber/15 sm:flex"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground sm:flex"
             >
-              <Database className="h-3 w-3" /> DATA: DEMO
+              <Database className="h-3 w-3" /> Demo data
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-ops-600 bg-ops-800 p-0 text-slate-200">
-            <div className="border-b border-ops-700 px-3 py-2.5">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-tech text-signal-amber">Data provenance</p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
-                This workspace runs on illustrative local demo data. No live monitoring, verified risk rankings, or trained model outputs are connected.
+          <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
+            <div className="border-b border-border px-4 py-3">
+              <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                This workspace runs on illustrative local demo data. No live monitoring, verified risk
+                rankings or trained model outputs are connected.
               </p>
             </div>
-            <div className="divide-y divide-ops-700 font-mono text-[10px]">
+            <div className="divide-y divide-border text-[11px]">
               {[
-                ["BASEMAP", "OpenStreetMap"],
-                ["DATASETS", "Local demo"],
-                ["MODELS", "Not connected"],
+                ["Basemap", "OpenStreetMap"],
+                ["Datasets", "Local demo"],
+                ["Models", "Not connected"],
                 ["API", "Demo adapter"],
               ].map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between px-3 py-2">
-                  <span className="text-slate-500">{key}</span>
-                  <span className="text-slate-200">{value}</span>
+                <div key={key} className="flex items-center justify-between px-4 py-2">
+                  <span className="text-muted-foreground">{key}</span>
+                  <span className="font-medium text-foreground">{value}</span>
                 </div>
               ))}
             </div>
           </PopoverContent>
         </Popover>
 
-        <div className="hidden font-mono text-[10px] text-slate-400 xl:block">
-          <span className="text-slate-100">{today || "—"}</span>
-          <span className="ml-2 text-slate-600">PKT</span>
+        <div className="hidden text-[11px] tabular text-muted-foreground xl:block">
+          <span className="text-foreground/80">{today || "—"}</span>
+          <span className="ml-1.5 text-muted-foreground/60">PKT</span>
         </div>
 
-        <div className="mx-1 hidden h-5 w-px bg-ops-700 sm:block" />
+        <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative h-8 w-8 text-slate-300 hover:bg-ops-700 hover:text-white" aria-label="Notifications">
+            <Button variant="ghost" size="icon" className="relative h-8 w-8" aria-label="Notifications">
               <Bell className="h-4 w-4" />
-              {unread > 0 && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-none bg-signal-orange" />}
+              {unread > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-ops-600 bg-ops-800 p-0 text-slate-200">
-            <div className="flex items-center justify-between border-b border-ops-700 px-3 py-2.5">
+          <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-tech text-slate-100">Activity log</p>
-                <p className="text-[10px] text-slate-500">Demo workspace events</p>
+                <p className="text-[12px] font-semibold text-foreground">Activity</p>
+                <p className="text-[11px] text-muted-foreground">Demo workspace events</p>
               </div>
-              {unread > 0 && <Button variant="link" className="h-auto p-0 font-mono text-[10px] text-signal-green" onClick={markNotificationsRead}>MARK READ</Button>}
+              {unread > 0 && (
+                <Button variant="link" className="h-auto p-0 text-[11px] text-primary" onClick={markNotificationsRead}>
+                  Mark read
+                </Button>
+              )}
             </div>
             <div className="max-h-80 overflow-y-auto">
               {notifications.map((n) => (
-                <div key={n.id} className="flex gap-2.5 border-b border-ops-700/60 px-3 py-2.5 last:border-0">
-                  <span className={`mt-1 h-1.5 w-1.5 shrink-0 ${n.read ? "bg-slate-600" : "bg-signal-green"}`} />
+                <div key={n.id} className="flex gap-2.5 border-b border-border/70 px-4 py-2.5 last:border-0">
+                  <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-surface-4" : "bg-primary"}`} />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-slate-100">{n.title}</p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed text-slate-400">{n.description}</p>
-                    <p className="mt-1 font-mono text-[9px] text-slate-600">{relativeTime(n.time)}</p>
+                    <p className="text-[12px] font-medium text-foreground">{n.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{n.description}</p>
+                    <p className="mt-1 text-[10px] text-muted-foreground/70">{relativeTime(n.time)}</p>
                   </div>
                 </div>
               ))}
@@ -153,22 +175,27 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="rounded-sm outline-none ring-offset-ops-800 focus-visible:ring-1 focus-visible:ring-signal-green" aria-label="User menu">
-              <Avatar className="h-7 w-7 rounded-sm border border-ops-600">
-                <AvatarFallback className="rounded-sm bg-ops-700 font-mono text-[9px] text-slate-200">FG</AvatarFallback>
+            <button className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="User menu">
+              <Avatar className="h-7 w-7 border border-border">
+                <AvatarFallback className="rounded-full bg-surface-3 text-[10px]">FG</AvatarFallback>
               </Avatar>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52 border-ops-600 bg-ops-800 text-slate-200">
-            <DropdownMenuLabel className="font-mono text-[10px] text-slate-400">
-              DEMO USER<br /><span className="font-sans text-[10px] font-normal normal-case text-slate-500">frontend@floodguard.demo</span>
+          <DropdownMenuContent align="end" className="w-56 border-border bg-popover">
+            <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground">
+              <span className="block text-[12px] font-medium text-foreground">Demo user</span>
+              frontend@floodguard.demo
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-ops-700" />
-            <DropdownMenuItem className="font-mono text-[10px] uppercase tracking-tight" onClick={() => router.push("/settings")}><UserRound /> Profile</DropdownMenuItem>
-            <DropdownMenuItem className="font-mono text-[10px] uppercase tracking-tight" onClick={() => router.push("/settings")}><Settings2 /> Preferences</DropdownMenuItem>
-            <DropdownMenuItem className="font-mono text-[10px] uppercase tracking-tight" onClick={() => router.push("/settings")}><CircleHelp /> About</DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-ops-700" />
-            <DropdownMenuItem className="font-mono text-[10px] uppercase tracking-tight" onSelect={() => toast.info("Demo mode", { description: "There is no account or sign-out in this frontend demo." })}>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push("/settings")}><UserRound /> Profile</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/settings")}><Settings2 /> Preferences</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/settings")}><CircleHelp /> About</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() =>
+                toast.info("Demo mode", { description: "There is no account or sign-out in this frontend demo." })
+              }
+            >
               <LogOut /> Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>

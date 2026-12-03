@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Database } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -16,40 +16,27 @@ interface AppSidebarProps {
   onToggle?: () => void;
 }
 
-export function AppSidebar({ onNavigate, className, collapsed = false, onToggle }: AppSidebarProps) {
+export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <div className={cn("flex h-full flex-col bg-ops-900 text-slate-300", className)}>
-      <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-ops-700 px-3">
+    <div className={cn("flex h-full flex-col bg-surface-1 text-foreground", className)}>
+      <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
         <Link href="/" onClick={onNavigate} aria-label="FloodGuard AI home">
           <Logo tone="light" compact />
         </Link>
-        {onToggle && (
-          <button
-            type="button"
-            onClick={onToggle}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="shrink-0 rounded-sm p-1.5 text-slate-500 transition-colors hover:bg-ops-700 hover:text-slate-100"
-          >
-            {collapsed ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
-          </button>
-        )}
       </div>
 
-      <div className="shrink-0 border-b border-ops-700 px-4 py-3">
-        <p className="font-mono text-[9px] uppercase leading-relaxed tracking-tech text-slate-500">
-          AI-Powered Flood Intelligence<br />for Pakistan
+      <div className="shrink-0 border-b border-border px-4 py-3">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Flood intelligence for Pakistan
         </p>
       </div>
 
-      <nav className="fg-scrollbar flex flex-1 flex-col space-y-4 overflow-y-auto px-2 py-4" aria-label="Main navigation">
+      <nav className="fg-scrollbar flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-4" aria-label="Main navigation">
         {GROUPS.map((group) => (
-          <div key={group} className={cn(group === "System" && "mt-auto pt-2")}>
-            <p className="mb-1.5 px-3 font-mono text-[9px] font-medium uppercase tracking-tech text-slate-600">
-              {group}
-            </p>
+          <div key={group} className={cn(group === "System" && "mt-auto")}>
+            <p className="mb-1.5 px-3 text-[11px] font-medium text-muted-foreground/70">{group}</p>
             <div className="space-y-0.5">
               {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
                 const active = pathname === item.href;
@@ -61,15 +48,17 @@ export function AppSidebar({ onNavigate, className, collapsed = false, onToggle 
                     onClick={onNavigate}
                     title={item.description}
                     className={cn(
-                      "relative flex items-center gap-2.5 rounded-sm px-3 py-2 text-[12px] font-medium transition-colors",
+                      "relative flex h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150",
                       active
-                        ? "bg-signal-green/10 text-signal-green"
-                        : "text-slate-400 hover:bg-ops-700/70 hover:text-slate-100",
+                        ? "bg-surface-3 text-foreground"
+                        : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
                     )}
                     aria-current={active ? "page" : undefined}
                   >
-                    {active && <span className="absolute bottom-1.5 left-0 top-1.5 w-[2px] bg-signal-green" aria-hidden />}
-                    <Icon className={cn("h-[15px] w-[15px] shrink-0", active ? "text-signal-green" : "text-slate-500")} />
+                    {active && (
+                      <span className="absolute left-0 top-2.5 h-5 w-[2px] rounded-full bg-primary" aria-hidden />
+                    )}
+                    <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground/80")} />
                     <span className="truncate">{item.label}</span>
                   </Link>
                 );
@@ -79,22 +68,22 @@ export function AppSidebar({ onNavigate, className, collapsed = false, onToggle 
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-ops-700 px-4 py-3">
-        <div className="space-y-1 font-mono text-[9px] tracking-tight text-slate-500">
+      <div className="shrink-0 border-t border-border px-4 py-3.5">
+        <div className="flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 py-1.5 text-[11px] text-muted-foreground">
+          <Database className="h-3 w-3 shrink-0" />
+          <span className="truncate">Demo data · Models offline</span>
+        </div>
+        <div className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
           <div className="flex items-center justify-between">
-            <span>DATA</span>
-            <span className="flex items-center gap-1.5 text-signal-amber"><i className="h-1 w-1 bg-signal-amber" />DEMO</span>
+            <span>Basemap</span>
+            <span className="text-foreground/80">OpenStreetMap</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>BASEMAP</span>
-            <span className="text-slate-300">OSM</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>MODELS</span>
-            <span className="flex items-center gap-1.5 text-slate-300"><i className="h-1 w-1 bg-slate-500" />OFFLINE</span>
+            <span>Data</span>
+            <span className="text-foreground/80">Local demo</span>
           </div>
         </div>
-        <p className="mt-2 border-t border-ops-700 pt-2 font-mono text-[8px] text-slate-600">FLOODGUARD AI · V0.1.0</p>
+        <p className="mt-3 border-t border-border pt-2.5 text-[10px] text-muted-foreground/70">FloodGuard AI · v0.1.0</p>
       </div>
     </div>
   );

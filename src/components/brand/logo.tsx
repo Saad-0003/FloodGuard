@@ -20,8 +20,8 @@ export function Logo({
     <div className={cn("flex items-center gap-2.5", className)}>
       <div
         className={cn(
-          "relative flex shrink-0 items-center justify-center rounded-sm",
-          tone === "light" ? "bg-white/10 ring-1 ring-white/15" : "bg-brand-700 shadow-sm",
+          "relative flex shrink-0 items-center justify-center rounded-lg",
+          tone === "light" ? "bg-surface-3 ring-1 ring-line-strong" : "bg-primary/15 ring-1 ring-primary/25",
           compact ? "h-8 w-8" : "h-10 w-10",
           iconClassName,
         )}
@@ -38,32 +38,32 @@ export function Logo({
             stroke="currentColor"
             strokeWidth="2.4"
             strokeLinejoin="round"
-            className={tone === "light" ? "text-white" : "text-white"}
+            className="text-foreground"
           />
           <path
             d="M10.5 21.8c2.2-2.3 4.3-2.3 6.5 0s4.3 2.3 6.5 0 4.3-2.3 6 0"
             stroke="currentColor"
             strokeWidth="2.3"
             strokeLinecap="round"
-            className="text-emerald-300"
+            className="text-primary"
           />
           <path
             d="M10.5 27c2.2-2.3 4.3-2.3 6.5 0s4.3 2.3 6.5 0 4.3-2.3 6 0"
             stroke="currentColor"
             strokeWidth="2.3"
             strokeLinecap="round"
-            className="text-sky-300"
+            className="text-primary/70"
           />
         </svg>
       </div>
       {showText && (
         <div className="leading-tight">
-          <div className={cn("font-semibold tracking-tight", compact ? "text-sm" : "text-base", tone === "light" ? "text-white" : "text-slate-900 dark:text-foreground")}>
-            FloodGuard <span className={tone === "light" ? "text-emerald-300" : "text-brand-600"}>AI</span>
+          <div className={cn("font-semibold tracking-tight", compact ? "text-[14px]" : "text-base", tone === "light" ? "text-foreground" : "text-foreground")}>
+            FloodGuard <span className="text-primary">AI</span>
           </div>
           {!compact && (
-            <div className={cn("text-[10px] font-medium tracking-wide", tone === "light" ? "text-slate-400" : "text-muted-foreground")}>
-              FLOOD INTELLIGENCE
+            <div className="mt-0.5 text-[10px] font-medium text-muted-foreground">
+              Flood intelligence
             </div>
           )}
         </div>

@@ -147,26 +147,26 @@ export function PredictionWorkspace() {
   return (
     <div className="fg-page">
       <div className="fg-page-header">
-        <div>
-          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">LOCATION ASSESSMENT</h1>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-tech text-muted-foreground">
-            INPUTS: MANUAL / PRESET / MAP · OUTPUT: DEMO HEURISTIC · MODELS: NOT CONNECTED
+        <div className="min-w-0">
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI prediction</h1>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Location assessment · demo heuristic · models not connected
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={() => setMapOpen(true)}><MapPinned className="h-3 w-3" /> Pick on map</Button>
-          <Button variant="outline" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" onClick={clearForm}><Eraser className="h-3 w-3" /> Clear form</Button>
-          <Button variant="brand" size="sm" className="h-7 font-mono text-[9px] uppercase tracking-tech" form="prediction-form" type="submit" disabled={loading}>
-            <Play className="h-3 w-3" /> {loading ? "Analysing…" : "Analyze location"}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setMapOpen(true)}><MapPinned className="h-3.5 w-3.5" /> Pick on map</Button>
+          <Button variant="outline" size="sm" onClick={clearForm}><Eraser className="h-3.5 w-3.5" /> Clear form</Button>
+          <Button size="sm" form="prediction-form" type="submit" disabled={loading}>
+            <Play className="h-3.5 w-3.5" /> {loading ? "Analysing…" : "Analyze location"}
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-5">
+      <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm"><Activity className="h-4 w-4 text-brand-600" /> Environmental inputs</CardTitle>
-            <CardDescription className="text-xs">Values are editable demo samples, not live sensor readings.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Activity className="h-4 w-4 text-muted-foreground" /> Environmental inputs</CardTitle>
+            <CardDescription>Values are editable demo samples, not live sensor readings.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="mb-5 space-y-1.5">
@@ -182,7 +182,7 @@ export function PredictionWorkspace() {
             <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-6">
               {FIELD_GROUPS.map((group, index) => (
                 <div key={index}>
-                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-3 text-[12px] font-semibold text-foreground">
                     {index === 0 ? "Location & terrain" : index === 1 ? "Hydrology & rainfall" : "Exposure"}
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -226,16 +226,16 @@ export function PredictionWorkspace() {
               ))}
             </form>
 
-            <div className="mt-6 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-[11px] leading-relaxed text-muted-foreground">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
-              When the FastAPI backend is connected, this form can post directly to <code className="font-mono">/api/predict</code> using the same typed payload.
+            <div className="mt-6 flex items-start gap-2 rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              When the FastAPI backend is connected, this form can post directly to <code className="font-mono text-[10px] text-foreground">/api/predict</code> using the same typed payload.
             </div>
           </CardContent>
         </Card>
 
         <div className="xl:col-span-3">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Result panel</h2>
+            <h2 className="fg-section-title">Assessment result</h2>
             {result && <span className="text-[11px] text-muted-foreground">Generated just now · demo</span>}
           </div>
           {loading ? (
@@ -252,7 +252,7 @@ export function PredictionWorkspace() {
                 icon={Activity}
                 title="No demo analysis yet"
                 description="Fill in the environmental inputs and choose Analyze location to preview a simulated result."
-                action={<Button variant="brand" form="prediction-form" type="submit"><Play className="h-4 w-4" /> Run demo analysis</Button>}
+                action={<Button variant="outline" form="prediction-form" type="submit"><Play className="h-4 w-4" /> Run demo analysis</Button>}
               />
             </Card>
           )}

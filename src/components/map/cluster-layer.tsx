@@ -40,7 +40,7 @@ export function ClusterLayer({ items, selectedId, onSelect }: ClusterLayerProps)
         });
         const marker = L.marker([item.latitude, item.longitude], { icon });
         marker.bindPopup(
-          `<div style="padding:10px 12px;font-family:inherit"><strong style="font-size:13px">${item.name}</strong><br/><span style="font-size:11px;color:#64748b">${item.province}</span><br/><span style="font-size:11px;margin-top:6px;display:inline-block">DEMO score ${item.demoSusceptibility}/100 · ${item.demoRisk}</span></div>`,
+          `<div style="padding:10px 12px;font-family:inherit"><strong style="font-size:13px">${item.name}</strong><br/><span style="font-size:11px;color:#A4B4BC">${item.province}</span><br/><span style="font-size:11px;margin-top:6px;display:inline-block">Demo score ${item.demoSusceptibility}/100 · ${item.demoRisk}</span></div>`,
         );
         marker.on("click", () => selectRef.current(item));
         group?.addLayer(marker);
