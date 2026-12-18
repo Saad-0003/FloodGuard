@@ -1,0 +1,24 @@
+{
+    "target": "high_frequency_flood",
+    "target_classes": {
+        "0": "Lower observed flood frequency (0-2 years)",
+        "1": "Higher observed flood frequency (3-4 years)"
+    },
+    "predictors": [
+        "aspect_sin_mean",
+        "aspect_cos_mean",
+        "aspect_flat_percentage",
+        "curvature_mean",
+        "distance_drainage_mean",
+        "distance_rivers_mean",
+        "distance_roads_mean",
+        "elevation_mean",
+        "ndvi_mean",
+        "rainfall_frequency_10mm_mean",
+        "rainfall_frequency_50mm_mean",
+        "maximum_rainfall_mean",
+        "slope_mean",
+        "twi_mean"
+    ],
+    "feature_count": 14
+}

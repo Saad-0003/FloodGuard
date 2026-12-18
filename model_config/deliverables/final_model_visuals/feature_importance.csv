@@ -1,0 +1,15 @@
+Feature,Importance
+aspect_flat_percentage,0.7691418325005557
+rainfall_frequency_10mm_mean,0.05913014054349899
+curvature_mean,0.043692481344738986
+distance_roads_mean,0.043581530295751986
+twi_mean,0.03174731832430578
+elevation_mean,0.031413126308411796
+ndvi_mean,0.021293570682736795
+rainfall_frequency_50mm_mean,3.5220910729383756e-17
+maximum_rainfall_mean,0.0
+slope_mean,0.0
+aspect_cos_mean,0.0
+aspect_sin_mean,0.0
+distance_drainage_mean,0.0
+distance_rivers_mean,0.0
