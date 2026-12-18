@@ -201,7 +201,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-4" aria-hidden="true">
             <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.round(score * 100)}%` }} />
           </div>
-          <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">{prediction.scoreInterpretation}</p>
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">Model-estimated class probability</p>
         </div>
       </Card>
 
