@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned, ShieldAlert } from "lucide-react";
@@ -54,6 +54,58 @@ function formatFeatureValue(value: number): string {
     return value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
   }
   return value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+function CollapsibleCard({
+  trigger,
+  meta,
+  className,
+  divider = false,
+  children,
+}: {
+  trigger: ReactNode;
+  meta?: ReactNode;
+  className?: string;
+  divider?: boolean;
+  children: ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Card className="overflow-hidden">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={cn(
+          "flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-surface-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          isOpen && divider && "border-b border-border",
+          className,
+        )}
+      >
+        {trigger}
+        <span className="flex shrink-0 items-center gap-2">
+          {meta}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "h-3.5 w-3.5 text-muted-foreground transition-transform duration-300 ease-out",
+              isOpen && "rotate-180",
+            )}
+          />
+        </span>
+      </button>
+      <div
+        aria-hidden={!isOpen}
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 ease-out",
+          isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">{children}</div>
+      </div>
+    </Card>
+  );
 }
 
 export function PredictionResult({ assessment }: { assessment: FloodAssessment }) {
@@ -293,32 +345,37 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
         </div>
       </Card>
 
-      {/* 6. Scope & limitations — always visible */}
-      <Card className="overflow-hidden">
-        <div className="p-5">
-          <div className="flex items-start gap-2.5 rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3.5">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-signal-amber" />
-            <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-signal-amber">Scope &amp; limitations</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-signal-amber">{assessment.scopeWarning}</p>
-              <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-signal-amber">
-                <li>Tehsil-level result — not property-level or point-level.</li>
-                <li>Historical observed flood frequency, not real-time or current flooding.</li>
-                <li>Not for emergency decisions.</li>
-              </ul>
-            </div>
+      {/* 6. Scope & limitations */}
+      <CollapsibleCard
+        trigger={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-signal-amber" />
+            <span className="text-[12px] font-semibold text-signal-amber">Scope &amp; limitations</span>
+          </span>
+        }
+      >
+        <div className="px-5 pb-5">
+          <div className="rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3.5">
+            <p className="text-[12px] leading-relaxed text-signal-amber">{assessment.scopeWarning}</p>
+            <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-signal-amber">
+              <li>Tehsil-level result — not property-level or point-level.</li>
+              <li>Historical observed flood frequency, not real-time or current flooding.</li>
+              <li>Not for emergency decisions.</li>
+            </ul>
           </div>
         </div>
-      </Card>
+      </CollapsibleCard>
 
       {/* Model info */}
-      <Card className="overflow-hidden">
-        <div className="fg-panel-head">
-          <p className="fg-label flex items-center gap-1.5">
+      <CollapsibleCard
+        divider
+        trigger={
+          <span className="fg-label flex items-center gap-1.5">
             <GitBranch className="h-3.5 w-3.5 text-muted-foreground" /> Model info
-          </p>
-          <span className="text-[10px] text-muted-foreground">Single model</span>
-        </div>
+          </span>
+        }
+        meta={<span className="text-[10px] text-muted-foreground">Single model</span>}
+      >
         <div className="space-y-4 p-5">
           <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
             <div className="bg-card px-4 py-3">
@@ -355,7 +412,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
           <p className={cn("text-[10px] leading-relaxed text-muted-foreground")}>{MODEL_INFO.splitNote}</p>
         </div>
-      </Card>
+      </CollapsibleCard>
     </div>
   );
 }
