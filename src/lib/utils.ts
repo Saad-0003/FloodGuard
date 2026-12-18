@@ -85,3 +85,9 @@ export function relativeTime(value: string): string {
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
+
+export function formatCoordinatePair(latitude: number, longitude: number): string {
+  const lat = `${Math.abs(latitude).toFixed(4)}°${latitude >= 0 ? "N" : "S"}`;
+  const lng = `${Math.abs(longitude).toFixed(4)}°${longitude >= 0 ? "E" : "W"}`;
+  return `${lat} / ${lng}`;
+}

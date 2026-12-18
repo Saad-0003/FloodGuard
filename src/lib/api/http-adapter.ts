@@ -1,10 +1,10 @@
 import type {
+  AssessmentOutcome,
+  AssessmentRequest,
   FocusArea,
   HistoricalEvent,
   Location,
-  PredictionInputs,
   PropertyExposure,
-  RiskPrediction,
   RiskReport,
 } from "@/lib/types";
 import type {
@@ -15,7 +15,7 @@ import type {
 import { fetchJson } from "@/lib/api/client";
 
 /**
- * Placeholder FastAPI adapter. It is intentionally unused while demo mode is
+ * Placeholder Flask API adapter. It is intentionally unused while demo mode is
  * active. Wire real endpoint paths here when the backend is ready.
  */
 export const httpApi: FloodGuardApi = {
@@ -23,10 +23,10 @@ export const httpApi: FloodGuardApi = {
   listFocusAreas: () => fetchJson<FocusArea[]>("/api/focus-areas"),
   listHistoricalEvents: () => fetchJson<HistoricalEvent[]>("/api/historical-events"),
   listReports: () => fetchJson<RiskReport[]>("/api/reports"),
-  predict: (inputs: PredictionInputs) =>
-    fetchJson<RiskPrediction>("/api/predict", {
+  assess: (req: AssessmentRequest) =>
+    fetchJson<AssessmentOutcome>("/api/v1/floodguard/assess", {
       method: "POST",
-      body: JSON.stringify(inputs),
+      body: JSON.stringify(req),
     }),
   assessExposure: (input: PropertyExposureRequest) =>
     fetchJson<PropertyExposure>("/api/exposure", {

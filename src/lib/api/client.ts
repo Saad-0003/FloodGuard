@@ -1,20 +1,20 @@
 import type {
+  AssessmentOutcome,
+  AssessmentRequest,
   FocusArea,
   HistoricalEvent,
   Location,
-  PredictionInputs,
   PropertyExposure,
-  RiskPrediction,
   RiskReport,
 } from "@/lib/types";
 
-/** Public contract shared by the mock adapter and a future FastAPI adapter. */
+/** Public contract shared by the mock adapter and the future Flask API adapter. */
 export interface FloodGuardApi {
   listLocations(): Promise<Location[]>;
   listFocusAreas(): Promise<FocusArea[]>;
   listHistoricalEvents(): Promise<HistoricalEvent[]>;
   listReports(): Promise<RiskReport[]>;
-  predict(inputs: PredictionInputs): Promise<RiskPrediction>;
+  assess(req: AssessmentRequest): Promise<AssessmentOutcome>;
   assessExposure(input: PropertyExposureRequest): Promise<PropertyExposure>;
   generateReport(input: ReportRequest): Promise<RiskReport>;
 }
@@ -44,7 +44,7 @@ export const API_BASE_URL =
 export const IS_DEMO_MODE =
   (process.env.NEXT_PUBLIC_DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
 
-/** Low-level fetch helper for the future backend. Never called in demo mode. */
+/** Low-level fetch helper for the future Flask API backend. Never called in demo mode. */
 export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL.replace(/\/$/, "")}${path}`, {
     ...init,

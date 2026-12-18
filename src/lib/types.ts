@@ -248,3 +248,60 @@ export interface ProvinceSummary {
   veryHigh: number;
   total: number;
 }
+
+/* ------------------------------------------------------------------ */
+/* Level 1 tehsil-level flood-frequency assessment contract            */
+/* ------------------------------------------------------------------ */
+
+export type FloodFrequencyClass = 0 | 1;
+
+export interface TehsilLocation {
+  tehsilCode: string;
+  tehsilName: string;
+  district: string;
+  province: "Punjab" | "Sindh" | "Khyber Pakhtunkhwa" | "Balochistan";
+}
+
+export interface AssessmentRequest {
+  latitude: number;
+  longitude: number;
+}
+
+export interface FloodAssessment {
+  status: "success";
+  assessmentLevel: "tehsil";
+  location: TehsilLocation;
+  prediction: {
+    predictedClass: FloodFrequencyClass;
+    /** "Higher observed flood frequency" | "Lower observed flood frequency" */
+    predictedCategory: string;
+    /** 0..1 Decision Tree class probability. Not a calibrated flood probability. */
+    modelScoreHighFrequency: number;
+    scoreInterpretation: string;
+  };
+  /** The 14 real predictor values (may be absent in mock responses). */
+  tehsilFeatures?: Record<string, number>;
+  scopeWarning: string;
+  query: { latitude: number; longitude: number };
+  meta: {
+    observationPeriod: string;
+    modelName: string;
+    isMock: boolean;
+    requestId?: string;
+  };
+}
+
+export interface OutsideCoverage {
+  status: "outside_coverage";
+  message: string;
+  query: { latitude: number; longitude: number };
+}
+
+export type AssessmentOutcome = FloodAssessment | OutsideCoverage;
+
+export class ApiError extends Error {
+  constructor(public code: string, message: string, public httpStatus?: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
