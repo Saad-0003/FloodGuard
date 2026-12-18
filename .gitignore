@@ -6,3 +6,9 @@ out
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
+
+# Python / Flask backend
+.venv/
+__pycache__/
+*.pyc
+backend/.pytest_cache/
