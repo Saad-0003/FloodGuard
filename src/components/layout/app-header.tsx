@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
-  Bell, Check, ChevronDown, ChevronRight, CircleHelp, Copy, Database, LogOut, Menu,
+  Bell, ChevronDown, ChevronRight, CircleHelp, Database, ExternalLink, LogOut, Menu,
   PanelLeftClose, PanelLeftOpen, Settings2, UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -35,12 +35,16 @@ const PROVENANCE_DATASETS = [
     fullTitle:
       "A Multi-Resolution Geospatial Dataset of Monsoon Flood Extent and Spatial Clustering for Pakistan (2022–2025)",
     role: "Primary",
+    href: "https://zenodo.org/records/20100773",
+    ariaLabel: "Open Monsoon Flood & Spatial Clustering dataset on Zenodo",
   },
   {
     id: "raster",
     label: "Pakistan Geospatial Raster (Source)",
     fullTitle: "Geospatial raster dataset for Pakistan (source dataset)",
     role: "Source",
+    href: "https://pakistangis.org/raster-datasets/",
+    ariaLabel: "Open Pakistan Geospatial Raster dataset",
   },
 ] as const;
 
@@ -56,8 +60,6 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   const { notifications, markNotificationsRead } = useAppStore();
   const [today, setToday] = useState("");
   const [datasetsOpen, setDatasetsOpen] = useState(false);
-  const [copiedDataset, setCopiedDataset] = useState<string | null>(null);
-  const copyResetTimerRef = useRef<number | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(IS_DEMO_MODE ? "demo" : "checking");
   const lastHealthCheckRef = useRef(0);
   const healthInFlightRef = useRef(false);
@@ -66,36 +68,6 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
 
   useEffect(() => {
     setToday(format(new Date(), "dd MMM yyyy"));
-  }, []);
-
-  useEffect(
-    () => () => {
-      if (copyResetTimerRef.current) window.clearTimeout(copyResetTimerRef.current);
-    },
-    [],
-  );
-
-  const copyDatasetCitation = useCallback(async (id: string, citation: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(citation);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = citation;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      setCopiedDataset(id);
-      if (copyResetTimerRef.current) window.clearTimeout(copyResetTimerRef.current);
-      copyResetTimerRef.current = window.setTimeout(() => setCopiedDataset(null), 1600);
-    } catch {
-      // Clipboard access can be blocked by permissions; keep the list usable either way.
-    }
   }, []);
 
   const checkHealth = useCallback(async (force = false) => {
@@ -269,45 +241,39 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
                 >
                   <div className="min-h-0 overflow-hidden">
                     <ul className="space-y-2 px-4 pb-3 pt-1">
-                      {PROVENANCE_DATASETS.map((dataset) => {
-                        const isCopied = copiedDataset === dataset.id;
-                        return (
-                          <li
-                            key={dataset.id}
-                            className="min-w-0 rounded-md border border-border bg-surface-3/60 p-2.5"
+                      {PROVENANCE_DATASETS.map((dataset) => (
+                        <li
+                          key={dataset.id}
+                          className="min-w-0 rounded-md border border-border bg-surface-3/60 p-2.5"
+                          title={dataset.fullTitle}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="min-w-0 break-words text-[11px] font-medium leading-snug text-foreground">
+                              {dataset.label}
+                              <span className="ml-1.5 inline-block rounded-sm border border-border bg-surface-2 px-1 py-0.5 align-middle text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                                {dataset.role}
+                              </span>
+                            </p>
+                            <a
+                              href={dataset.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={`Open: ${dataset.fullTitle}`}
+                              aria-label={dataset.ariaLabel}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              <span>Open</span>
+                            </a>
+                          </div>
+                          <p
+                            className="mt-1 break-words text-[10px] leading-relaxed text-muted-foreground"
                             title={dataset.fullTitle}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="min-w-0 break-words text-[11px] font-medium leading-snug text-foreground">
-                                {dataset.label}
-                                <span className="ml-1.5 inline-block rounded-sm border border-border bg-surface-2 px-1 py-0.5 align-middle text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-                                  {dataset.role}
-                                </span>
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => void copyDatasetCitation(dataset.id, dataset.fullTitle)}
-                                title={`Copy citation: ${dataset.fullTitle}`}
-                                aria-label={isCopied ? "Citation copied" : `Copy citation for ${dataset.label}`}
-                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                              >
-                                {isCopied ? (
-                                  <Check className="h-3 w-3 text-primary" aria-hidden="true" />
-                                ) : (
-                                  <Copy className="h-3 w-3" aria-hidden="true" />
-                                )}
-                                <span aria-live="polite">{isCopied ? "Copied" : "Copy"}</span>
-                              </button>
-                            </div>
-                            <p
-                              className="mt-1 break-words text-[10px] leading-relaxed text-muted-foreground"
-                              title={dataset.fullTitle}
-                            >
-                              {dataset.fullTitle}
-                            </p>
-                          </li>
-                        );
-                      })}
+                            {dataset.fullTitle}
+                          </p>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
