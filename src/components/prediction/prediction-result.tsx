@@ -1,120 +1,298 @@
 "use client";
 
-import { GitBranch, Leaf, ListChecks, ShieldAlert } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
+import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { RiskBadge } from "@/components/common/risk-badge";
-import { ModelComparisonCard } from "@/components/prediction/model-comparison-card";
-import { RISK_COLORS, RISK_ORDER, cn } from "@/lib/utils";
-import type { RiskPrediction } from "@/lib/types";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { FloodFrequencyBadge } from "@/components/common/flood-frequency-badge";
+import {
+  FEATURE_IMPORTANCES,
+  MODEL_INFO,
+  MODEL_TEST_METRICS,
+  REMAINING_FEATURES_NOTE,
+  getFeatureMeta,
+} from "@/data/modelInfo";
+import { RISK_COLORS, cn, formatCoordinatePair } from "@/lib/utils";
+import type { FloodAssessment } from "@/lib/types";
 
-export function PredictionResult({ prediction }: { prediction: RiskPrediction }) {
-  const activeIndex = RISK_ORDER.indexOf(prediction.predictedClass);
+const axisTick = { fontSize: 10, fill: "hsl(var(--muted-foreground))", fontFamily: "var(--font-geist-sans)" };
+const tooltipStyle = {
+  borderRadius: 8,
+  border: "1px solid hsl(var(--line-strong))",
+  background: "hsl(var(--surface-3))",
+  color: "hsl(var(--foreground))",
+  fontSize: 12,
+  fontFamily: "var(--font-geist-sans)",
+  boxShadow: "0 16px 40px -16px rgba(0,0,0,0.65)",
+  padding: "8px 10px",
+};
+
+function formatFeatureValue(value: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  const abs = Math.abs(value);
+  if (abs === 0) return "0";
+  if (abs >= 1000) {
+    return value.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  }
+  if (abs >= 100) {
+    return value.toFixed(1).replace(/\.0$/, "");
+  }
+  if (abs >= 1) {
+    return value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  }
+  return value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+export function PredictionResult({ assessment }: { assessment: FloodAssessment }) {
+  const { location, prediction, meta, query } = assessment;
+  const isHigher = prediction.predictedClass === 1;
+  const score = Math.min(1, Math.max(0, prediction.modelScoreHighFrequency));
+  const featureEntries = assessment.tehsilFeatures
+    ? Object.entries(assessment.tehsilFeatures).filter(([, value]) => typeof value === "number")
+    : [];
 
   return (
     <div className="space-y-4">
+      {/* 1. Tehsil header */}
       <Card className="overflow-hidden">
-        <div className="h-0.5 w-full" style={{ backgroundColor: RISK_COLORS[prediction.predictedClass] }} />
+        <div
+          className="h-0.5 w-full"
+          style={{ backgroundColor: isHigher ? RISK_COLORS.High : "hsl(var(--line-strong))" }}
+        />
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
           <div className="min-w-0">
-            <p className="fg-label">Location assessment</p>
-            <p className="mt-1 truncate text-[15px] font-semibold tracking-tight text-foreground">{prediction.locationName}</p>
-            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground" data-telemetry>
-              {prediction.latitude.toFixed(4)}°N / {prediction.longitude.toFixed(4)}°E
+            <p className="fg-label">Tehsil-level assessment</p>
+            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground">{location.tehsilName}</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              {location.district} · {location.province}
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground" data-telemetry>
+              Queried {formatCoordinatePair(query.latitude, query.longitude)}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <RiskBadge risk={prediction.predictedClass} />
-            <span className="text-[10px] font-medium text-muted-foreground">Demo output</span>
+            <FloodFrequencyBadge predictedClass={prediction.predictedClass} />
+            <span className="text-[10px] font-medium text-muted-foreground">
+              {meta.isMock ? "Demo output" : `${meta.observationPeriod} observations`}
+            </span>
           </div>
         </div>
+      </Card>
 
-        <div className="grid gap-px border-t border-border bg-border sm:grid-cols-3">
-          <div className="bg-card px-5 py-4">
-            <p className="fg-label">Susceptibility</p>
-            <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular text-foreground">
-              {prediction.susceptibilityScore}<span className="ml-1 text-[12px] font-normal text-muted-foreground">/100</span>
-            </p>
+      {/* 2. Model score */}
+      <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4">
+          <div className="flex items-center gap-1.5">
+            <p className="fg-label">Model score (high-frequency class)</p>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="About the model score"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Class probability output by the Decision Tree; not calibrated to real-world flood probability.
+              </TooltipContent>
+            </Tooltip>
           </div>
-          <div className="bg-card px-5 py-4 sm:col-span-2">
-            <p className="fg-label">Demo risk scale</p>
-            <div className="mt-3 flex gap-1">
-              {RISK_ORDER.map((risk, i) => (
-                <div key={risk} className="min-w-0 flex-1">
-                  <div
-                    className={cn("h-1.5 rounded-sm transition-opacity", i === activeIndex ? "opacity-100" : "opacity-25")}
-                    style={{ backgroundColor: RISK_COLORS[risk] }}
-                  />
-                  <p className={cn("mt-1.5 truncate text-[10px]", i === activeIndex ? "font-medium text-foreground" : "text-muted-foreground")}>
-                    {risk}
+          <span className="text-[10px] text-muted-foreground">{meta.modelName}</span>
+        </div>
+        <div className="px-5 pb-4">
+          <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>
+            {score.toFixed(2)}
+            <span className="ml-2 text-[12px] font-normal text-muted-foreground">
+              {Math.round(score * 100)} / 100
+            </span>
+          </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-4" aria-hidden="true">
+            <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.round(score * 100)}%` }} />
+          </div>
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">{prediction.scoreInterpretation}</p>
+        </div>
+      </Card>
+
+      {/* 3. Meaning strip */}
+      <Card className="overflow-hidden">
+        <div className="flex items-start gap-2.5 px-5 py-3.5 text-[12px] leading-relaxed text-muted-foreground">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <p>
+            <span className="font-medium text-foreground">Higher</span> = flood detected in 3–4 of the 4 observed
+            years ({meta.observationPeriod}). <span className="font-medium text-foreground">Lower</span> = 0–2 of 4.
+          </p>
+        </div>
+      </Card>
+
+      {/* 4. Tehsil features panel (only when supplied by the adapter) */}
+      {featureEntries.length > 0 && (
+        <Card className="overflow-hidden">
+          <details open className="group">
+            <summary className="fg-panel-head cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <span className="fg-label flex items-center gap-1.5">
+                <ListChecks className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil features
+              </span>
+              <span className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                {featureEntries.length} stored predictor values
+                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[280px] text-left text-[11px]">
+                <thead className="border-b border-border bg-surface-3/60">
+                  <tr>
+                    <th scope="col" className="px-5 py-2 font-medium text-muted-foreground">Feature</th>
+                    <th scope="col" className="px-5 py-2 text-right font-medium text-muted-foreground">Value</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {featureEntries.map(([key, value]) => {
+                    const info = getFeatureMeta(key);
+                    return (
+                      <tr key={key}>
+                        <td className="px-5 py-2 text-foreground">{info.label}</td>
+                        <td className="px-5 py-2 text-right tabular text-foreground" data-telemetry>
+                          {formatFeatureValue(value)}
+                          {info.unit && (
+                            <span className="ml-1 text-[10px] text-muted-foreground">{info.unit}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </Card>
+      )}
+
+      {/* 5. Global feature importance */}
+      <Card className="overflow-hidden">
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5">
+            <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" /> Global feature importance
+          </p>
+          <span className="text-[10px] text-muted-foreground">Decision Tree</span>
+        </div>
+        <div className="px-3 pb-4 pt-4">
+          <div className="h-[220px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={FEATURE_IMPORTANCES}
+                layout="vertical"
+                margin={{ top: 0, right: 16, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="2 4"
+                  horizontal={false}
+                  stroke="hsl(var(--border))"
+                  strokeOpacity={0.6}
+                />
+                <XAxis
+                  type="number"
+                  domain={[0, 0.8]}
+                  tick={axisTick}
+                  axisLine={false}
+                  tickLine={false}
+                  width={36}
+                  tickFormatter={(value: number) => value.toFixed(1)}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  tick={{ ...axisTick, fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={132}
+                />
+                <RechartsTooltip
+                  cursor={{ fill: "hsl(var(--surface-3) / 0.55)" }}
+                  contentStyle={tooltipStyle}
+                />
+                <Bar
+                  dataKey="importance"
+                  name="Importance"
+                  fill="#6FA9C9"
+                  barSize={10}
+                  radius={[0, 2, 2, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="space-y-1 px-2 pt-2">
+            <p className="text-[10px] leading-relaxed text-muted-foreground">
+              Importance across the whole trained tree, not specific to this tehsil.
+            </p>
+            <p className="text-[10px] text-muted-foreground">{REMAINING_FEATURES_NOTE}</p>
+          </div>
+        </div>
+      </Card>
+
+      {/* 6. Scope & limitations — always visible */}
+      <Card className="overflow-hidden">
+        <div className="p-5">
+          <div className="flex items-start gap-2.5 rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3.5">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-signal-amber" />
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold text-signal-amber">Scope &amp; limitations</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-signal-amber">{assessment.scopeWarning}</p>
+              <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-signal-amber">
+                <li>Tehsil-level result — not property-level or point-level.</li>
+                <li>Historical observed flood frequency, not real-time or current flooding.</li>
+                <li>Not for emergency decisions.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Model info */}
+      <Card className="overflow-hidden">
+        <div className="fg-panel-head">
+          <p className="fg-label flex items-center gap-1.5">
+            <GitBranch className="h-3.5 w-3.5 text-muted-foreground" /> Model info
+          </p>
+          <span className="text-[10px] text-muted-foreground">Single model</span>
+        </div>
+        <div className="space-y-4 p-5">
+          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
+            <div className="bg-card px-4 py-3">
+              <p className="text-[10px] text-muted-foreground">Model</p>
+              <p className="mt-0.5 text-[13px] font-semibold text-foreground">{MODEL_INFO.name}</p>
+            </div>
+            <div className="bg-card px-4 py-3">
+              <p className="text-[10px] text-muted-foreground">Training tehsils</p>
+              <p className="mt-0.5 text-[13px] font-semibold tabular text-foreground" data-telemetry>
+                {MODEL_INFO.trainingTehsils}
+              </p>
+            </div>
+            <div className="bg-card px-4 py-3">
+              <p className="text-[10px] text-muted-foreground">Predictors</p>
+              <p className="mt-0.5 text-[13px] font-semibold tabular text-foreground" data-telemetry>
+                {MODEL_INFO.predictorCount}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-medium text-muted-foreground">Held-out test metrics</p>
+            <div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+              {MODEL_TEST_METRICS.map((entry) => (
+                <div key={entry.metric} className="bg-card px-3 py-2">
+                  <p className="text-[10px] text-muted-foreground">{entry.metric}</p>
+                  <p className="mt-0.5 text-[13px] font-semibold tabular text-foreground" data-telemetry>
+                    {entry.value.toFixed(2)}%
                   </p>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {prediction.models.map((model) => (
-          <Card key={model.model} className="p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <GitBranch className="h-3.5 w-3.5 text-muted-foreground" />
-                <p className="text-[12px] font-semibold text-foreground">{model.model}</p>
-              </div>
-              <RiskBadge risk={model.predictedClass} />
-            </div>
-            <div className="mt-4 flex items-end justify-between gap-2">
-              <p className="text-[11px] text-muted-foreground">Confidence</p>
-              <p className="text-[13px] font-semibold tabular text-foreground" data-telemetry>{Math.round(model.confidence * 100)}%</p>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-4">
-              <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.round(model.confidence * 100)}%` }} />
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      <ModelComparisonCard />
-
-      <Card className="overflow-hidden">
-        <div className="fg-panel-head">
-          <p className="fg-label flex items-center gap-1.5"><ListChecks className="h-3.5 w-3.5 text-muted-foreground" /> Feature contributions</p>
-          <span className="text-[10px] text-muted-foreground">Demo weights</span>
-        </div>
-        <div className="divide-y divide-border">
-          {prediction.featureContributions.map((feature) => (
-            <div key={feature.feature} className="grid grid-cols-[130px_1fr_42px] items-center gap-3 px-5 py-2.5">
-              <span className="truncate text-[11px] font-medium text-foreground">{feature.feature}</span>
-              <div className="h-1.5 overflow-hidden rounded-full bg-surface-4">
-                <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.min(100, feature.contribution * 2.2)}%` }} />
-              </div>
-              <span className="text-right text-[11px] tabular text-muted-foreground" data-telemetry>{feature.contribution.toFixed(1)}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      <Card className="overflow-hidden">
-        <div className="fg-panel-head">
-          <p className="fg-label flex items-center gap-1.5"><GitBranch className="h-3.5 w-3.5 text-muted-foreground" /> Decision rule</p>
-          <span className="text-[10px] text-muted-foreground">Readable demo logic</span>
-        </div>
-        <p className="px-5 py-4 font-mono text-[11px] leading-relaxed text-muted-foreground">{prediction.decisionRule}</p>
-      </Card>
-
-      <Card className="overflow-hidden">
-        <div className="fg-panel-head">
-          <p className="fg-label flex items-center gap-1.5"><Leaf className="h-3.5 w-3.5 text-muted-foreground" /> Environmental factors</p>
-        </div>
-        <div className="p-5">
-          <p className="text-[12px] leading-relaxed text-muted-foreground">{prediction.environmentalSummary}</p>
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3">
-            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal-amber" />
-            <p className="text-[11px] font-medium leading-relaxed text-signal-amber">
-              Do not use demo output for emergency decisions.
-            </p>
-          </div>
+          <p className={cn("text-[10px] leading-relaxed text-muted-foreground")}>{MODEL_INFO.splitNote}</p>
         </div>
       </Card>
     </div>

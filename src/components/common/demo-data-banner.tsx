@@ -3,17 +3,27 @@
 import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type DemoDataBannerVariant = "default" | "model-output";
+
 interface DemoDataBannerProps {
   compact?: boolean;
   className?: string;
+  variant?: DemoDataBannerVariant;
   message?: string;
 }
+
+const DEFAULT_MESSAGES: Record<DemoDataBannerVariant, string> = {
+  default: "Illustrative demo data — not live measurements, official risk rankings or model predictions.",
+  "model-output":
+    "Demo data — simulated tehsil-level result from the local mock adapter, not a real model prediction.",
+};
 
 /** Prominent, reusable disclosure that all values in the workspace are demo data. */
 export function DemoDataBanner({
   compact = false,
   className,
-  message = "Illustrative demo data — not live measurements, official risk rankings or model predictions.",
+  variant = "default",
+  message = DEFAULT_MESSAGES[variant],
 }: DemoDataBannerProps) {
   return (
     <div

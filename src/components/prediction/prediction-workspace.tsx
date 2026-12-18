@@ -1,11 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity, Eraser, MapPinned, Play, Sparkles } from "lucide-react";
+import { Activity, AlertCircle, Eraser, LocateFixed, MapPin, MapPinned, Play, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,260 +13,517 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DemoDataBanner } from "@/components/common/demo-data-banner";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { PakistanMap } from "@/components/map/pakistan-map";
+import { OutsideCoverageCard } from "@/components/prediction/outside-coverage-card";
 import { PredictionResult } from "@/components/prediction/prediction-result";
 import { DEMO_LOCATIONS, PREDICTION_PRESETS } from "@/data/locations";
-import { SAMPLE_PREDICTION_INPUTS } from "@/data/mockPredictions";
-import { api } from "@/lib/api";
-import type { ActiveSelection, PredictionInputs, RiskPrediction } from "@/lib/types";
+import { api, IS_DEMO_MODE } from "@/lib/api";
+import { ApiError, type ActiveSelection, type AssessmentOutcome, type AssessmentRequest } from "@/lib/types";
+import { formatCoordinatePair } from "@/lib/utils";
 
-const LAND_COVERS = ["Urban", "Agriculture", "Barren land", "Forest", "Water"] as const;
+const coordinateField = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required.`)
+    .refine((value) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) && parsed >= min && parsed <= max;
+    }, `${label} must be a number between ${min} and ${max}.`);
 
 const schema = z.object({
-  latitude: z.coerce.number().min(-90).max(90),
-  longitude: z.coerce.number().min(-180).max(180),
-  elevation: z.coerce.number().min(0).max(8000),
-  slope: z.coerce.number().min(0).max(90),
-  rainfall3d: z.coerce.number().min(0).max(2000),
-  rainfall7d: z.coerce.number().min(0).max(3000),
-  distanceFromRiver: z.coerce.number().min(0).max(100),
-  flowAccumulation: z.coerce.number().min(0).max(100000),
-  landCover: z.enum(LAND_COVERS),
-  populationDensity: z.coerce.number().min(0).max(100000),
+  latitude: coordinateField("Latitude", -90, 90),
+  longitude: coordinateField("Longitude", -180, 180),
 });
 
 type FormValues = z.infer<typeof schema>;
 
-const DEFAULT_VALUES: FormValues = {
-  latitude: 27.7052,
-  longitude: 68.8574,
-  elevation: 45,
-  slope: 2.4,
-  rainfall3d: 92,
-  rainfall7d: 188,
-  distanceFromRiver: 1.2,
-  flowAccumulation: 420,
-  landCover: "Agriculture",
-  populationDensity: 5400,
-};
+const EMPTY_VALUES: FormValues = { latitude: "", longitude: "" };
 
-const FIELD_GROUPS: Array<Array<{
-  name: keyof FormValues;
-  label: string;
-  unit?: string;
-  step?: string;
-  help?: string;
-}>> = [
-  [
-    { name: "latitude", label: "Latitude", step: "0.0001", help: "From the demo location dataset" },
-    { name: "longitude", label: "Longitude", step: "0.0001" },
-    { name: "elevation", label: "Elevation", unit: "m" },
-    { name: "slope", label: "Slope", unit: "°", step: "0.1" },
-  ],
-  [
-    { name: "rainfall3d", label: "Rainfall (3-day)", unit: "mm" },
-    { name: "rainfall7d", label: "Rainfall (7-day)", unit: "mm" },
-    { name: "distanceFromRiver", label: "Distance from river", unit: "km", step: "0.1" },
-    { name: "flowAccumulation", label: "Flow accumulation", help: "Demo proxy value" },
-  ],
-  [
-    { name: "populationDensity", label: "Population density", unit: "people/km²" },
-  ],
-];
+interface AssessmentFailure {
+  title: string;
+  message: string;
+}
+
+function parseFinite(value: string | undefined | null): number | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseCoordinateParam(raw: string | null, min: number, max: number): number | null {
+  const parsed = parseFinite(raw);
+  if (parsed === null || parsed < min || parsed > max) return null;
+  return parsed;
+}
+
+function classifyFailure(error: unknown): AssessmentFailure {
+  if (error instanceof ApiError) {
+    const code = error.code.toLowerCase();
+    if (code === "network" || code === "offline" || code === "timeout" || code === "econnrefused") {
+      return {
+        title: "Network error",
+        message: error.message || "Could not reach the assessment service. Check your connection and try again.",
+      };
+    }
+    if (code === "validation" || error.httpStatus === 400 || error.httpStatus === 422) {
+      return {
+        title: "Invalid coordinates",
+        message:
+          error.message ||
+          "The coordinates were rejected as invalid. Use latitude between -90 and 90 and longitude between -180 and 180.",
+      };
+    }
+    return {
+      title: "Server error",
+      message:
+        error.message ||
+        (error.httpStatus
+          ? `The assessment service returned an error (${error.httpStatus}). Try again in a moment.`
+          : "The assessment service returned an error. Try again in a moment."),
+    };
+  }
+  if (error instanceof TypeError) {
+    return {
+      title: "Network error",
+      message: "Could not reach the assessment service. Check your connection and try again.",
+    };
+  }
+  return {
+    title: "Assessment failed",
+    message: error instanceof Error ? error.message : "Something went wrong while running the assessment.",
+  };
+}
 
 export function PredictionWorkspace() {
   const searchParams = useSearchParams();
-  const [result, setResult] = useState<RiskPrediction | null>(null);
+  const [outcome, setOutcome] = useState<AssessmentOutcome | null>(null);
+  const [error, setError] = useState<AssessmentFailure | null>(null);
   const [loading, setLoading] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
-  const [preset, setPreset] = useState(PREDICTION_PRESETS[0].id);
+  const [preset, setPreset] = useState("");
+
+  const mapButtonRef = useRef<HTMLButtonElement>(null);
+  const activeRequestRef = useRef(0);
+  const inFlightRef = useRef(false);
+  const lastRequestRef = useRef<AssessmentRequest | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: EMPTY_VALUES,
   });
 
+  const latitudeRaw = form.watch("latitude");
+  const longitudeRaw = form.watch("longitude");
+  const latNumber = parseFinite(latitudeRaw);
+  const lngNumber = parseFinite(longitudeRaw);
+
+  const outsidePakistanHint =
+    latNumber !== null &&
+    lngNumber !== null &&
+    (latNumber < 23 || latNumber > 37.5 || lngNumber < 60 || lngNumber > 77.5);
+  const swappedHint = latNumber !== null && lngNumber !== null && latNumber > 60 && lngNumber < 40;
+  const hasCoordinateHints = outsidePakistanHint || swappedHint;
+
+  const latitudeError = form.formState.errors.latitude?.message;
+  const longitudeError = form.formState.errors.longitude?.message;
+  const latitudeDescribedBy =
+    [latitudeError ? "latitude-error" : null, hasCoordinateHints ? "coordinate-hints" : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const longitudeDescribedBy =
+    [longitudeError ? "longitude-error" : null, hasCoordinateHints ? "coordinate-hints" : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   useEffect(() => {
-    const lat = Number(searchParams.get("lat"));
-    const lng = Number(searchParams.get("lng"));
-    if (Number.isFinite(lat) && Number.isFinite(lng) && searchParams.has("lat")) {
-      form.setValue("latitude", lat);
-      form.setValue("longitude", lng);
-      toast.info("Location loaded from map", { description: "Review the demo inputs before analysing." });
-    }
+    const lat = parseCoordinateParam(searchParams.get("lat"), -90, 90);
+    const lng = parseCoordinateParam(searchParams.get("lng"), -180, 180);
+    if (lat === null || lng === null) return;
+    form.setValue("latitude", String(lat), { shouldValidate: true });
+    form.setValue("longitude", String(lng), { shouldValidate: true });
+    setPreset("");
+    toast.info("Location loaded from map", {
+      description: "Coordinates loaded. Choose Analyze location to run the assessment.",
+    });
   }, [searchParams, form]);
+
+  function cancelPending() {
+    activeRequestRef.current += 1;
+    inFlightRef.current = false;
+    setLoading(false);
+  }
+
+  async function runAssessment(req: AssessmentRequest) {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    const requestId = activeRequestRef.current + 1;
+    activeRequestRef.current = requestId;
+    lastRequestRef.current = req;
+    setLoading(true);
+    setOutcome(null);
+    setError(null);
+    try {
+      const result = await api.assess(req);
+      if (requestId !== activeRequestRef.current) return;
+      setOutcome(result);
+      if (result.status === "success") {
+        toast.success(result.meta.isMock ? "Demo assessment complete" : "Assessment complete", {
+          description: `${result.location.tehsilName} · tehsil-level historical flood frequency.`,
+        });
+      } else {
+        toast.info("Outside current coverage", {
+          description: "This point is not inside a covered tehsil.",
+        });
+      }
+    } catch (err) {
+      if (requestId !== activeRequestRef.current) return;
+      setError(classifyFailure(err));
+      toast.error("Assessment failed", { description: "See the result panel for details." });
+    } finally {
+      if (requestId === activeRequestRef.current) {
+        inFlightRef.current = false;
+        setLoading(false);
+      }
+    }
+  }
+
+  async function submit(values: FormValues) {
+    const latitude = Number(values.latitude);
+    const longitude = Number(values.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+    await runAssessment({ latitude, longitude });
+  }
+
+  function retry() {
+    if (lastRequestRef.current) void runAssessment(lastRequestRef.current);
+  }
 
   function applyPreset(id: string) {
     setPreset(id);
     const presetItem = PREDICTION_PRESETS.find((p) => p.id === id);
     const location = DEMO_LOCATIONS.find((l) => l.id === presetItem?.locationId);
     if (!location) return;
-    form.setValue("latitude", location.latitude);
-    form.setValue("longitude", location.longitude);
-    form.setValue("elevation", SAMPLE_PREDICTION_INPUTS.elevation);
-    form.setValue("slope", SAMPLE_PREDICTION_INPUTS.slope);
-    form.setValue("rainfall3d", SAMPLE_PREDICTION_INPUTS.rainfall3d);
-    form.setValue("rainfall7d", SAMPLE_PREDICTION_INPUTS.rainfall7d);
-    form.setValue("distanceFromRiver", SAMPLE_PREDICTION_INPUTS.distanceFromRiver);
-    form.setValue("flowAccumulation", SAMPLE_PREDICTION_INPUTS.flowAccumulation);
-    form.setValue("landCover", SAMPLE_PREDICTION_INPUTS.landCover as FormValues["landCover"]);
-    form.setValue("populationDensity", location.population > 5000000 ? 12000 : 5400);
-    toast.success(`${location.name} preset loaded`, { description: "Environmental values are demo samples." });
+    form.setValue("latitude", String(location.latitude), { shouldValidate: true });
+    form.setValue("longitude", String(location.longitude), { shouldValidate: true });
+    toast.success(`${location.name} sample point loaded`, {
+      description: "Sample points only fill latitude and longitude.",
+    });
   }
 
-  async function submit(values: FormValues) {
-    setLoading(true);
-    setResult(null);
+  function trySampleLocation() {
+    const presetItem = PREDICTION_PRESETS[0];
+    const location = DEMO_LOCATIONS.find((l) => l.id === presetItem.locationId);
+    if (!location) return;
+    setPreset(presetItem.id);
+    form.setValue("latitude", String(location.latitude), { shouldValidate: true });
+    form.setValue("longitude", String(location.longitude), { shouldValidate: true });
+    void runAssessment({ latitude: location.latitude, longitude: location.longitude });
+  }
+
+  function useMyLocation() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("Location not supported", {
+        description: "This browser does not support geolocation. Enter coordinates or pick on the map.",
+      });
+      return;
+    }
+    if (typeof window !== "undefined" && !window.isSecureContext) {
+      toast.error("Location unavailable", {
+        description: "Geolocation requires a secure (HTTPS) connection or localhost.",
+      });
+      return;
+    }
     try {
-      const prediction = await api.predict(values as PredictionInputs);
-      setResult(prediction);
-      toast.success("Demo analysis complete", { description: "Result generated by the frontend placeholder." });
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          form.setValue("latitude", latitude.toFixed(5), { shouldValidate: true });
+          form.setValue("longitude", longitude.toFixed(5), { shouldValidate: true });
+          setPreset("");
+          toast.success("Coordinates set from your device");
+        },
+        (geoError) => {
+          if (geoError.code === 1) {
+            toast.error("Location permission denied", {
+              description: "Allow location access in your browser, or enter coordinates manually.",
+            });
+          } else if (geoError.code === 3) {
+            toast.error("Location request timed out", {
+              description: "Try again, or enter coordinates manually.",
+            });
+          } else if (geoError.code === 2) {
+            toast.error("Location unavailable", {
+              description: "Your position could not be determined. Enter coordinates manually.",
+            });
+          } else {
+            toast.error("Location unavailable", {
+              description: "Could not read your location. Enter coordinates manually.",
+            });
+          }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      );
     } catch {
-      toast.error("Demo analysis failed", { description: "The local adapter could not produce a result." });
-    } finally {
-      setLoading(false);
+      toast.error("Location unavailable", {
+        description: "Could not read your location in this browser. Enter coordinates manually.",
+      });
     }
   }
 
   function clearForm() {
-    form.reset(DEFAULT_VALUES);
-    setResult(null);
-    setPreset(PREDICTION_PRESETS[0].id);
+    cancelPending();
+    form.reset(EMPTY_VALUES);
+    setOutcome(null);
+    setError(null);
+    setPreset("");
+    lastRequestRef.current = null;
     toast.info("Form cleared");
   }
 
   function pickFromMap(item: ActiveSelection) {
-    form.setValue("latitude", Number(item.latitude.toFixed(4)));
-    form.setValue("longitude", Number(item.longitude.toFixed(4)));
+    form.setValue("latitude", item.latitude.toFixed(5), { shouldValidate: true });
+    form.setValue("longitude", item.longitude.toFixed(5), { shouldValidate: true });
+    setPreset("");
     setMapOpen(false);
-    toast.success("Coordinates set from demo map", { description: `${item.name} selected.` });
+    toast.success("Coordinates set from map", {
+      description: `${item.name} selected (${formatCoordinatePair(item.latitude, item.longitude)}).`,
+    });
   }
+
+  function pickFromPoint(coords: { latitude: number; longitude: number }) {
+    form.setValue("latitude", coords.latitude.toFixed(5), { shouldValidate: true });
+    form.setValue("longitude", coords.longitude.toFixed(5), { shouldValidate: true });
+    setPreset("");
+    setMapOpen(false);
+    toast.success("Coordinates set from map", {
+      description: formatCoordinatePair(coords.latitude, coords.longitude),
+    });
+  }
+
+  const isMockData = outcome?.status === "success" ? outcome.meta.isMock : IS_DEMO_MODE;
+  const subtitle = isMockData
+    ? "Tehsil-level assessment · demo data"
+    : "Tehsil-level historical flood-frequency assessment";
 
   return (
     <div className="fg-page">
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI prediction</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            Location assessment · demo heuristic · models not connected
-          </p>
+          <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setMapOpen(true)}><MapPinned className="h-3.5 w-3.5" /> Pick on map</Button>
-          <Button variant="outline" size="sm" onClick={clearForm}><Eraser className="h-3.5 w-3.5" /> Clear form</Button>
+          <Button
+            ref={mapButtonRef}
+            variant="outline"
+            size="sm"
+            onClick={() => setMapOpen(true)}
+          >
+            <MapPinned className="h-3.5 w-3.5" /> Pick on map
+          </Button>
+          <Button variant="outline" size="sm" onClick={useMyLocation}>
+            <LocateFixed className="h-3.5 w-3.5" /> Use my location
+          </Button>
+          <Button variant="outline" size="sm" onClick={clearForm}>
+            <Eraser className="h-3.5 w-3.5" /> Clear form
+          </Button>
           <Button size="sm" form="prediction-form" type="submit" disabled={loading}>
-            <Play className="h-3.5 w-3.5" /> {loading ? "Analysing…" : "Analyze location"}
+            <Play className="h-3.5 w-3.5" /> {loading ? "Assessing…" : "Analyze location"}
           </Button>
         </div>
       </div>
 
+      {isMockData && <DemoDataBanner compact variant="model-output" className="mb-3" />}
+
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Activity className="h-4 w-4 text-muted-foreground" /> Environmental inputs</CardTitle>
-            <CardDescription>Values are editable demo samples, not live sensor readings.</CardDescription>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-muted-foreground" /> GPS point
+            </CardTitle>
+            <CardDescription>
+              Enter a latitude and longitude. The containing tehsil is looked up automatically — no
+              environmental values are entered here.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="mb-5 space-y-1.5">
-              <Label className="text-[11px] text-muted-foreground">Sample location preset</Label>
+              <Label className="text-[11px] text-muted-foreground">Sample point</Label>
               <Select value={preset} onValueChange={applyPreset}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a sample point" />
+                </SelectTrigger>
                 <SelectContent>
-                  {PREDICTION_PRESETS.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                  {PREDICTION_PRESETS.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              <p className="text-[10px] text-muted-foreground">
+                Sample points only fill latitude and longitude.
+              </p>
             </div>
 
-            <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-6">
-              {FIELD_GROUPS.map((group, index) => (
-                <div key={index}>
-                  <p className="mb-3 text-[12px] font-semibold text-foreground">
-                    {index === 0 ? "Location & terrain" : index === 1 ? "Hydrology & rainfall" : "Exposure"}
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {group.map((field) => (
-                      <div key={field.name} className="space-y-1.5">
-                        <Label htmlFor={`field-${field.name}`} className="text-xs">
-                          {field.label}{field.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({field.unit})</span>}
-                        </Label>
-                        <Input
-                          id={`field-${field.name}`}
-                          type="number"
-                          step={field.step ?? "1"}
-                          {...form.register(field.name)}
-                          className="h-9"
-                        />
-                        {field.help && <p className="text-[10px] text-muted-foreground">{field.help}</p>}
-                        {form.formState.errors[field.name] && (
-                          <p className="text-[10px] text-destructive">Enter a valid {field.label.toLowerCase()} value.</p>
-                        )}
-                      </div>
-                    ))}
-                    {index === 2 && (
-                      <div className="space-y-1.5">
-                        <Label className="text-xs">Land cover</Label>
-                        <Controller
-                          control={form.control}
-                          name="landCover"
-                          render={({ field }) => (
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                {LAND_COVERS.map((cover) => <SelectItem key={cover} value={cover}>{cover}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          )}
-                        />
-                      </div>
-                    )}
-                  </div>
+            <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-4" noValidate>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="field-latitude" className="text-xs">
+                    Latitude
+                  </Label>
+                  <Input
+                    id="field-latitude"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="e.g. 27.7052"
+                    aria-invalid={Boolean(latitudeError)}
+                    aria-describedby={latitudeDescribedBy}
+                    {...form.register("latitude")}
+                    className="h-9 font-mono text-[12px]"
+                  />
+                  {latitudeError && (
+                    <p id="latitude-error" className="text-[10px] text-destructive">
+                      {latitudeError}
+                    </p>
+                  )}
                 </div>
-              ))}
+                <div className="space-y-1.5">
+                  <Label htmlFor="field-longitude" className="text-xs">
+                    Longitude
+                  </Label>
+                  <Input
+                    id="field-longitude"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="e.g. 68.8574"
+                    aria-invalid={Boolean(longitudeError)}
+                    aria-describedby={longitudeDescribedBy}
+                    {...form.register("longitude")}
+                    className="h-9 font-mono text-[12px]"
+                  />
+                  {longitudeError && (
+                    <p id="longitude-error" className="text-[10px] text-destructive">
+                      {longitudeError}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {hasCoordinateHints && (
+                <div id="coordinate-hints" className="space-y-1">
+                  {outsidePakistanHint && (
+                    <p className="text-[11px] font-medium text-signal-amber">
+                      This point looks outside Pakistan.
+                    </p>
+                  )}
+                  {swappedHint && (
+                    <p className="text-[11px] font-medium text-signal-amber">
+                      Latitude and longitude may be swapped.
+                    </p>
+                  )}
+                </div>
+              )}
             </form>
 
-            <div className="mt-6 flex items-start gap-2 rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-              When the FastAPI backend is connected, this form can post directly to <code className="font-mono text-[10px] text-foreground">/api/predict</code> using the same typed payload.
+            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5">
+              <p className="text-[11px] font-semibold text-foreground">How this works</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground">
+                <li>You give a GPS point (latitude and longitude).</li>
+                <li>FloodGuard finds the tehsil that contains it.</li>
+                <li>
+                  The Decision Tree classifies that tehsil from 14 stored terrain, rainfall and vegetation
+                  features.
+                </li>
+              </ol>
             </div>
           </CardContent>
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="fg-section-title">Assessment result</h2>
-            {result && <span className="text-[11px] text-muted-foreground">Generated just now · demo</span>}
+            {outcome?.status === "success" && (
+              <span className="text-[11px] text-muted-foreground">
+                {outcome.meta.isMock ? "Demo result" : "Tehsil-level result"} · {outcome.meta.observationPeriod}
+              </span>
+            )}
           </div>
-          {loading ? (
-            <div className="space-y-4">
-              <LoadingSkeleton variant="card" className="h-48" />
-              <LoadingSkeleton variant="card" className="h-32" />
-              <LoadingSkeleton variant="table" />
-            </div>
-          ) : result ? (
-            <PredictionResult prediction={result} />
-          ) : (
-            <Card className="min-h-[420px]">
-              <EmptyState
-                icon={Activity}
-                title="No demo analysis yet"
-                description="Fill in the environmental inputs and choose Analyze location to preview a simulated result."
-                action={<Button variant="outline" form="prediction-form" type="submit"><Play className="h-4 w-4" /> Run demo analysis</Button>}
+          <div aria-live="polite" aria-busy={loading}>
+            {loading ? (
+              <div className="space-y-4">
+                <LoadingSkeleton variant="card" className="h-48" />
+                <LoadingSkeleton variant="card" className="h-32" />
+                <LoadingSkeleton variant="table" />
+              </div>
+            ) : error ? (
+              <Card className="p-5">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-semibold text-foreground">{error.title}</p>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{error.message}</p>
+                    <Button variant="outline" size="sm" className="mt-4" onClick={retry} disabled={loading}>
+                      <RotateCcw className="h-3.5 w-3.5" /> Retry
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ) : outcome?.status === "success" ? (
+              <PredictionResult assessment={outcome} />
+            ) : outcome?.status === "outside_coverage" ? (
+              <OutsideCoverageCard
+                outcome={outcome}
+                onPickAnother={() => setMapOpen(true)}
+                onTrySample={trySampleLocation}
               />
-            </Card>
-          )}
+            ) : (
+              <Card className="min-h-[420px]">
+                <EmptyState
+                  icon={Activity}
+                  title="No assessment yet"
+                  description="Enter latitude and longitude, pick a point on the map, or choose a sample point, then choose Analyze location."
+                  action={
+                    <Button variant="outline" form="prediction-form" type="submit">
+                      <Play className="h-4 w-4" /> Analyze location
+                    </Button>
+                  }
+                />
+              </Card>
+            )}
+          </div>
         </div>
       </div>
 
       <Dialog open={mapOpen} onOpenChange={setMapOpen}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent
+          className="max-w-4xl"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            mapButtonRef.current?.focus();
+          }}
+        >
           <DialogHeader>
-            <DialogTitle>Pick a location on the demo map</DialogTitle>
-            <DialogDescription>Click any demo marker to copy its coordinates into the form.</DialogDescription>
+            <DialogTitle>Pick a location on the map</DialogTitle>
+            <DialogDescription>
+              Click anywhere on the map to use that point, or click a marker to copy its coordinates.
+            </DialogDescription>
           </DialogHeader>
           <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px]" />}>
-            <PakistanMap variant="preview" heightClassName="h-[420px]" onPreviewSelect={pickFromMap} />
+            <PakistanMap
+              variant="preview"
+              heightClassName="h-[420px]"
+              onPreviewSelect={pickFromMap}
+              onMapClick={pickFromPoint}
+            />
           </Suspense>
         </DialogContent>
       </Dialog>

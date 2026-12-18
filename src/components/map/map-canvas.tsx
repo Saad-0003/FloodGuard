@@ -52,6 +52,8 @@ interface MapCanvasProps {
   initialZoom?: number;
   externalSelection?: ActiveSelection | null;
   mapApiRef: React.MutableRefObject<MapApi | null>;
+  /** When true (preview picker), plain map clicks call onMapClick without addMode. */
+  pickOnClick?: boolean;
   onMapClick: (latlng: { lat: number; lng: number }) => void;
   onSelect: (item: ActiveSelection) => void;
   onShapeCreated: (feature: GeoJSONFeature) => void;
@@ -80,17 +82,19 @@ function ResizeBridge() {
 }
 
 function MapBridge({
-  mapApiRef, addMode, onMapClick, externalSelection,
-}: Pick<MapCanvasProps, "mapApiRef" | "addMode" | "onMapClick" | "externalSelection">) {
+  mapApiRef, addMode, pickOnClick = false, onMapClick, externalSelection,
+}: Pick<MapCanvasProps, "mapApiRef" | "addMode" | "pickOnClick" | "onMapClick" | "externalSelection">) {
   const map = useMap();
   const addModeRef = useRef(addMode);
+  const pickOnClickRef = useRef(pickOnClick);
   const clickRef = useRef(onMapClick);
   addModeRef.current = addMode;
+  pickOnClickRef.current = pickOnClick;
   clickRef.current = onMapClick;
 
   useMapEvents({
     click(event) {
-      if (addModeRef.current) {
+      if (addModeRef.current || pickOnClickRef.current) {
         clickRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
       }
     },
@@ -210,7 +214,7 @@ function OverlayButton({
 
 export default function MapCanvas({
   mapStyle, cartoApiKey, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
-  selectedId, addMode, drawMode, cluster, onClusterChange, compact = false,
+  selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
   initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
   mapApiRef, onMapClick, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
@@ -305,7 +309,7 @@ export default function MapCanvas({
         />
 
         <ResizeBridge />
-        <MapBridge mapApiRef={mapApiRef} addMode={addMode} onMapClick={onMapClick} externalSelection={externalSelection} />
+        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} externalSelection={externalSelection} />
         <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
         <ScaleControl position="bottomleft" metric imperial={false} />
 

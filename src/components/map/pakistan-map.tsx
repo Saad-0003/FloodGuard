@@ -42,13 +42,15 @@ interface PakistanMapProps {
   heightClassName?: string;
   /** Optional preview override: called instead of navigating to the full map. */
   onPreviewSelect?: (item: ActiveSelection) => void;
+  /** Preview-only click-to-pick handler. Ignored by the full map. */
+  onMapClick?: (coords: { latitude: number; longitude: number }) => void;
 }
 
 const ALL_RISKS = "All levels";
 const ALL_PROVINCES = "All provinces";
 const ALL_DISTRICTS = "All districts";
 
-export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect }: PakistanMapProps) {
+export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick }: PakistanMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -231,6 +233,10 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           {...layerProps}
           compact
           focusAreas={FOCUS_AREAS}
+          pickOnClick={Boolean(onMapClick)}
+          onMapClick={(latlng) => {
+            if (onMapClick) onMapClick({ latitude: latlng.lat, longitude: latlng.lng });
+          }}
           onSelect={(item) => {
             if (onPreviewSelect) onPreviewSelect(item);
             else router.push(`/risk-map?loc=${item.id}&lat=${item.latitude}&lng=${item.longitude}&name=${encodeURIComponent(item.name)}&province=${encodeURIComponent(item.province)}`);
@@ -248,7 +254,9 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-8 left-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2.5 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
-          Click a marker to open the full demo map
+          {onMapClick || onPreviewSelect
+            ? "Click the map to pick a point, or click a marker"
+            : "Click a marker to open the full demo map"}
         </div>
       </div>
     );
