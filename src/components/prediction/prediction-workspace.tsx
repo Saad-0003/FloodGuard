@@ -20,7 +20,7 @@ import { PakistanMap } from "@/components/map/pakistan-map";
 import { OutsideCoverageCard } from "@/components/prediction/outside-coverage-card";
 import { PredictionResult } from "@/components/prediction/prediction-result";
 import { DEMO_LOCATIONS, PREDICTION_PRESETS } from "@/data/locations";
-import { api, IS_DEMO_MODE } from "@/lib/api";
+import { api, API_BASE_URL, IS_DEMO_MODE } from "@/lib/api";
 import { ApiError, type ActiveSelection, type AssessmentOutcome, type AssessmentRequest } from "@/lib/types";
 import { formatCoordinatePair } from "@/lib/utils";
 
@@ -62,21 +62,59 @@ function parseCoordinateParam(raw: string | null, min: number, max: number): num
   return parsed;
 }
 
+function backendUnreachableMessage(): string {
+  return `The FloodGuard backend isn't reachable. Make sure it is running on ${API_BASE_URL}.`;
+}
+
 function classifyFailure(error: unknown): AssessmentFailure {
   if (error instanceof ApiError) {
-    const code = error.code.toLowerCase();
-    if (code === "network" || code === "offline" || code === "timeout" || code === "econnrefused") {
+    const code = error.code.toUpperCase();
+    if (code === "TIMEOUT") {
       return {
-        title: "Network error",
-        message: error.message || "Could not reach the assessment service. Check your connection and try again.",
+        title: "Request timed out",
+        message: backendUnreachableMessage(),
       };
     }
-    if (code === "validation" || error.httpStatus === 400 || error.httpStatus === 422) {
+    if (code === "NETWORK_ERROR") {
+      return {
+        title: "Network error",
+        message: backendUnreachableMessage(),
+      };
+    }
+    if (code === "MODEL_UNAVAILABLE") {
+      return {
+        title: "Model unavailable",
+        message: `${backendUnreachableMessage()} The model service reported that its assets are unavailable.`,
+      };
+    }
+    if (code === "RATE_LIMITED" || error.httpStatus === 429) {
+      return {
+        title: "Too many requests",
+        message: "Too many requests, try again in a moment.",
+      };
+    }
+    if (code === "BAD_RESPONSE") {
+      return {
+        title: "Unexpected response",
+        message:
+          error.message ||
+          "The backend returned a response FloodGuard AI could not read. Try again.",
+      };
+    }
+    if (error.httpStatus === 400 || error.httpStatus === 422) {
       return {
         title: "Invalid coordinates",
         message:
           error.message ||
           "The coordinates were rejected as invalid. Use latitude between -90 and 90 and longitude between -180 and 180.",
+      };
+    }
+    if (code === "INTERNAL_ERROR" || (error.httpStatus ?? 0) >= 500) {
+      return {
+        title: "Backend error",
+        message:
+          error.message ||
+          `The assessment service returned an error (${error.httpStatus ?? 500}). Try again in a moment.`,
       };
     }
     return {
@@ -91,7 +129,7 @@ function classifyFailure(error: unknown): AssessmentFailure {
   if (error instanceof TypeError) {
     return {
       title: "Network error",
-      message: "Could not reach the assessment service. Check your connection and try again.",
+      message: backendUnreachableMessage(),
     };
   }
   return {
@@ -168,6 +206,7 @@ export function PredictionWorkspace() {
     setLoading(true);
     setOutcome(null);
     setError(null);
+    form.clearErrors(["latitude", "longitude"]);
     try {
       const result = await api.assess(req);
       if (requestId !== activeRequestRef.current) return;
@@ -183,8 +222,18 @@ export function PredictionWorkspace() {
       }
     } catch (err) {
       if (requestId !== activeRequestRef.current) return;
-      setError(classifyFailure(err));
-      toast.error("Assessment failed", { description: "See the result panel for details." });
+      if (
+        err instanceof ApiError &&
+        (err.field === "latitude" || err.field === "longitude") &&
+        (err.httpStatus === 400 || err.httpStatus === 422)
+      ) {
+        form.setError(err.field, { type: "server", message: err.message });
+        setError({ title: "Invalid coordinates", message: err.message });
+        toast.error("Invalid coordinates", { description: err.message });
+      } else {
+        setError(classifyFailure(err));
+        toast.error("Assessment failed", { description: "See the result panel for details." });
+      }
     } finally {
       if (requestId === activeRequestRef.current) {
         inFlightRef.current = false;

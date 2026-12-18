@@ -12,7 +12,7 @@ export const MODEL_INFO = {
   trainingTehsils: 442,
   predictorCount: 14,
   holdoutTehsils: 78,
-  splitNote: "Evaluated on 78 held-out tehsils; random (not geographic) split.",
+  splitNote: "Earlier 364/78 split of the evaluation model (not the final 442-tehsil retrain); random, not geographic.",
   observationPeriod: "2022–2025",
   coverageTehsils: 520,
   coverageProvinces: ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan"],
@@ -32,6 +32,20 @@ export const FLOOD_FREQUENCY_CATEGORIES: Record<FloodFrequencyClass, string> = {
   1: "Higher observed flood frequency",
 };
 
+/** Two-state palette shared by the map layer, dashboard and report previews. */
+export const FLOOD_CLASS_COLORS: Record<FloodFrequencyClass, string> = {
+  0: "#4EAE8C",
+  1: "#E8834A",
+};
+
+export const FLOOD_CLASS_LABELS: Record<FloodFrequencyClass, string> = {
+  0: "Lower observed frequency",
+  1: "Higher observed frequency",
+};
+
+export const TEHSIL_LAYER_SCOPE_WARNING =
+  "This assessment represents the entire containing tehsil, not an individual property or exact GPS point. It uses historical flood-frequency labels and does not represent current flood conditions.";
+
 export interface FeatureImportance {
   feature: string;
   label: string;
@@ -50,6 +64,36 @@ export const FEATURE_IMPORTANCES: FeatureImportance[] = [
 ];
 
 export const REMAINING_FEATURES_NOTE = "All other 7 features ≈ 0";
+
+export const MODEL_METRICS_NOTE =
+  "Held-out metrics are from an earlier 364/78 train-test split of the evaluation model — not a new evaluation of the final production model retrained on 442 tehsils. The split was a random tehsil-level holdout, not a geographic-block split.";
+
+export const MODEL_ATTRIBUTION = {
+  floodLabels: {
+    title: "Flood labels (VIIRS flood extent, 2022–2025)",
+    citation:
+      "Umer, A. (2026). A Multi-Resolution Geospatial Dataset of Monsoon Flood Extent and Spatial Clustering for Pakistan (2022–2025), Version 1. Zenodo.",
+    doi: "10.5281/zenodo.20100773",
+    url: "https://doi.org/10.5281/zenodo.20100773",
+  },
+  rasterFeatures: {
+    title: "Raster terrain and environmental features",
+    citation: "Waleed, M. (2026). Pakistan geospatial raster feature dataset. Zenodo.",
+    doi: "10.5281/zenodo.20200726",
+    url: "https://doi.org/10.5281/zenodo.20200726",
+  },
+  note: "Refer to the original dataset records for licensing and attribution requirements.",
+} as const;
+
+export const MODEL_LIMITATIONS = [
+  "Tehsil-level result — not property-level or point-level.",
+  "Historical observed flood frequency (2022–2025), not real-time or current flooding.",
+  "The model score is a Decision Tree class probability, not a calibrated real-world flood probability.",
+  "442 training tehsils are in-sample for the final model; the 78-tehsil held-out metrics come from an earlier 364/78 split.",
+  "The evaluation split was random, not geographic-block; adjacent tehsils may appear in different partitions.",
+  "~43% of tehsils receive a score of exactly 1.0 and 313/520 are classed higher; the dataset has geographic and provincial class imbalance.",
+  "aspect_flat_percentage carries ~77% of the tree's global feature importance.",
+] as const;
 
 const KNOWN_FEATURE_META: Record<string, { label: string; unit?: string }> = {
   aspect_flat_percentage: { label: "Flat aspect percentage", unit: "%" },

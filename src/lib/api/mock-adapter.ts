@@ -3,17 +3,31 @@ import { FOCUS_AREAS } from "@/data/focusAreas";
 import { HISTORICAL_EVENTS } from "@/data/historicalEvents";
 import { DEMO_REPORTS } from "@/data/mockReports";
 import { MOCK_TEHSILS } from "@/data/mockTehsils";
-import { FLOOD_FREQUENCY_CATEGORIES, MODEL_INFO } from "@/data/modelInfo";
+import {
+  FEATURE_IMPORTANCES,
+  FLOOD_FREQUENCY_CATEGORIES,
+  MODEL_ATTRIBUTION,
+  MODEL_INFO,
+  MODEL_LIMITATIONS,
+  MODEL_METRICS_NOTE,
+  MODEL_TEST_METRICS,
+} from "@/data/modelInfo";
 import type {
   AssessmentOutcome,
   AssessmentRequest,
+  BackendHealth,
   FloodAssessment,
   FloodFrequencyClass,
+  GeoJSONFeature,
+  ModelInfoResult,
   OutsideCoverage,
   PropertyExposure,
   RiskReport,
   TehsilLocation,
+  TehsilSummariesResult,
+  TehsilSummary,
 } from "@/lib/types";
+import { ApiError } from "@/lib/types";
 import type {
   FloodGuardApi,
   PropertyExposureRequest,
@@ -219,6 +233,130 @@ export const mockApi: FloodGuardApi = {
       sections: input.sections as RiskReport["sections"],
       demoPrediction: "High",
       demoScore: 72,
+    };
+  },
+  async getHealth(): Promise<BackendHealth> {
+    await delay(60);
+    return {
+      status: "ok",
+      modelLoaded: true,
+      tehsilCount: 0,
+      isMock: true,
+    };
+  },
+  async getModelInfo(): Promise<ModelInfoResult> {
+    await delay(80);
+    const metric = (name: string) =>
+      (MODEL_TEST_METRICS.find((entry) => entry.metric === name)?.value ?? 0) / 100;
+    const provinceCounts = new Map<CoveredProvince, number>();
+    for (const tehsil of MOCK_TEHSILS) {
+      provinceCounts.set(tehsil.province, (provinceCounts.get(tehsil.province) ?? 0) + 1);
+    }
+    return {
+      isMock: true,
+      modelName: `${MODEL_INFO.name} (Level 1 demo mock)`,
+      assessmentLevel: "tehsil",
+      assessmentLevelLabel: "Tehsil-level",
+      observationPeriod: MODEL_INFO.observationPeriod,
+      trainingRecords: MODEL_INFO.trainingTehsils,
+      testRecords: MODEL_INFO.holdoutTehsils,
+      predictorCount: MODEL_INFO.predictorCount,
+      predictors: [],
+      featureImportance: FEATURE_IMPORTANCES.map((entry) => ({
+        feature: entry.feature,
+        importance: entry.importance,
+      })),
+      testMetrics: {
+        accuracy: metric("Accuracy"),
+        precision: metric("Precision"),
+        recall: metric("Recall"),
+        f1: metric("F1"),
+        rocAuc: metric("ROC-AUC"),
+        prAuc: metric("PR-AUC"),
+      },
+      testMetricsNote: MODEL_METRICS_NOTE,
+      coverage: {
+        provinces: (Object.keys(provinceCounts) as CoveredProvince[]).map((province) => ({
+          name: province,
+          tehsilCount: provinceCounts.get(province) ?? 0,
+        })),
+        tehsilCount: MOCK_TEHSILS.length,
+        excludedAreas: [
+          "Islamabad Capital Territory",
+          "Azad Jammu & Kashmir",
+          "Gilgit-Baltistan",
+          "Anywhere outside Pakistan",
+        ],
+      },
+      attribution: {
+        floodLabels: { ...MODEL_ATTRIBUTION.floodLabels },
+        rasterFeatures: { ...MODEL_ATTRIBUTION.rasterFeatures },
+        note: MODEL_ATTRIBUTION.note,
+      },
+      limitations: [...MODEL_LIMITATIONS],
+    };
+  },
+  async getTehsilSummaries(): Promise<TehsilSummariesResult> {
+    await delay(120);
+    const tehsils: TehsilSummary[] = MOCK_TEHSILS.map((tehsil) => {
+      const predictedClass: FloodFrequencyClass = tehsil.baseScore >= 0.5 ? 1 : 0;
+      return {
+        tehsilCode: tehsil.tehsilCode,
+        tehsilName: tehsil.tehsilName,
+        district: tehsil.district,
+        province: tehsil.province,
+        latitude: tehsil.latitude,
+        longitude: tehsil.longitude,
+        predictedClass,
+        predictedCategory: FLOOD_FREQUENCY_CATEGORIES[predictedClass],
+        modelScoreHighFrequency: tehsil.baseScore,
+      };
+    });
+    return {
+      tehsils,
+      count: tehsils.length,
+      isMock: true,
+      observationPeriod: MODEL_INFO.observationPeriod,
+      modelName: `${MODEL_INFO.name} (Level 1 demo mock)`,
+      assessmentLevel: "tehsil",
+      includedGeometry: false,
+    };
+  },
+  async getTehsilGeometry(tehsilCode: string): Promise<GeoJSONFeature> {
+    await delay(80);
+    const tehsil = MOCK_TEHSILS.find((entry) => entry.tehsilCode === tehsilCode);
+    if (!tehsil) {
+      throw new ApiError("NOT_FOUND", "Mock tehsil code not found.", 404);
+    }
+    const delta = 0.12;
+    const west = tehsil.longitude - delta;
+    const east = tehsil.longitude + delta;
+    const south = tehsil.latitude - delta;
+    const north = tehsil.latitude + delta;
+    return {
+      type: "Feature",
+      id: tehsil.tehsilCode,
+      properties: {
+        tehsil_code: tehsil.tehsilCode,
+        tehsil_name: tehsil.tehsilName,
+        district: tehsil.district,
+        province: tehsil.province,
+        assessment_level: "tehsil",
+        is_mock: true,
+        note: "Clearly-mock demo square — not a real tehsil boundary.",
+      },
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [west, south],
+            [east, south],
+            [east, north],
+            [west, north],
+            [west, south],
+          ],
+        ],
+      },
     };
   },
 };

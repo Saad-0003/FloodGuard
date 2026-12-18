@@ -28,6 +28,9 @@ export function OutsideCoverageCard({ outcome, onPickAnother, onTrySample }: Out
             This location is outside FloodGuard AI&apos;s current coverage.
           </h2>
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{outcome.message}</p>
+          {outcome.hint && (
+            <p className="mt-2 text-[11px] font-medium text-signal-amber">{outcome.hint}</p>
+          )}
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
             Coverage is {MODEL_INFO.coverageTehsils} tehsils across Punjab, Sindh, Khyber Pakhtunkhwa and
             Balochistan. Islamabad Capital Territory, Azad Jammu &amp; Kashmir and Gilgit-Baltistan are not yet

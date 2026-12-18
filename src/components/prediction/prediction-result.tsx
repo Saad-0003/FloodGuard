@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
-import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, ShieldAlert } from "lucide-react";
+import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FloodFrequencyBadge } from "@/components/common/flood-frequency-badge";
@@ -12,8 +14,19 @@ import {
   REMAINING_FEATURES_NOTE,
   getFeatureMeta,
 } from "@/data/modelInfo";
+import { api } from "@/lib/api";
 import { RISK_COLORS, cn, formatCoordinatePair } from "@/lib/utils";
-import type { FloodAssessment } from "@/lib/types";
+import type { FloodAssessment, GeoJSONFeature } from "@/lib/types";
+
+const TehsilPreviewMap = dynamic(
+  () => import("@/components/prediction/tehsil-preview-map").then((mod) => mod.TehsilPreviewMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[220px] w-full animate-pulse rounded-lg border border-border bg-surface-3" />
+    ),
+  },
+);
 
 const axisTick = { fontSize: 10, fill: "hsl(var(--muted-foreground))", fontFamily: "var(--font-geist-sans)" };
 const tooltipStyle = {
@@ -46,10 +59,28 @@ function formatFeatureValue(value: number): string {
 export function PredictionResult({ assessment }: { assessment: FloodAssessment }) {
   const { location, prediction, meta, query } = assessment;
   const isHigher = prediction.predictedClass === 1;
-  const score = Math.min(1, Math.max(0, prediction.modelScoreHighFrequency));
+  const score = prediction.modelScoreHighFrequency;
   const featureEntries = assessment.tehsilFeatures
     ? Object.entries(assessment.tehsilFeatures).filter(([, value]) => typeof value === "number")
     : [];
+  const [tehsilGeometry, setTehsilGeometry] = useState<GeoJSONFeature | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setTehsilGeometry(null);
+    if (!location.tehsilCode) return;
+    api
+      .getTehsilGeometry(location.tehsilCode)
+      .then((feature) => {
+        if (!cancelled) setTehsilGeometry(feature);
+      })
+      .catch(() => {
+        // Geometry preview is optional; never fail the assessment because of it.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [location.tehsilCode, meta.requestId]);
 
   return (
     <div className="space-y-4">
@@ -69,6 +100,12 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
             <p className="mt-1 font-mono text-[11px] text-muted-foreground" data-telemetry>
               Queried {formatCoordinatePair(query.latitude, query.longitude)}
             </p>
+            {meta.boundaryMatch === "border" && (
+              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                This point lies on a shared tehsil boundary; it was assigned deterministically to the
+                lowest tehsil code.
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             <FloodFrequencyBadge predictedClass={prediction.predictedClass} />
@@ -114,6 +151,30 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">{prediction.scoreInterpretation}</p>
         </div>
       </Card>
+
+      {/* 2b. Tehsil boundary preview (best-effort; silently skipped on failure) */}
+      {tehsilGeometry && (
+        <Card className="overflow-hidden">
+          <div className="fg-panel-head">
+            <p className="fg-label flex items-center gap-1.5">
+              <MapPinned className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil boundary (assessment area)
+            </p>
+            <span className="text-[10px] text-muted-foreground">Simplified polygon</span>
+          </div>
+          <div className="p-3">
+            <TehsilPreviewMap
+              geometry={tehsilGeometry.geometry}
+              latitude={query.latitude}
+              longitude={query.longitude}
+              tehsilName={location.tehsilName}
+            />
+            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+              Highlighted boundary is simplified for display. The assessment applies to the entire
+              tehsil, not just the queried point.
+            </p>
+          </div>
+        </Card>
+      )}
 
       {/* 3. Meaning strip */}
       <Card className="overflow-hidden">

@@ -76,6 +76,7 @@ export interface GeoJSONLayer {
 }
 
 export type MapLayerId =
+  | "tehsilAssessment"
   | "susceptibility"
   | "historicalExtent"
   | "rivers"
@@ -194,6 +195,10 @@ export interface RiskReport {
   sections: ReportSection[];
   demoPrediction: RiskLevel;
   demoScore: number;
+  /** Real Level 1 assessment embedded when generated for a covered location. */
+  assessment?: FloodAssessment;
+  /** Note shown when no real assessment could be embedded (e.g. backend offline). */
+  assessmentNote?: string;
 }
 
 export interface ActiveSelection {
@@ -288,19 +293,121 @@ export interface FloodAssessment {
     modelName: string;
     isMock: boolean;
     requestId?: string;
+    boundaryMatch?: "within" | "border";
   };
+  explanation?: FloodAssessmentExplanation;
+}
+
+export interface FloodAssessmentExplanation {
+  path: Array<{
+    feature: string;
+    operator: "<=" | ">";
+    threshold: number;
+    value: number;
+  }>;
+  leafNodeId: number;
+  leafClassDistribution: Record<string, number>;
+  note: string;
 }
 
 export interface OutsideCoverage {
   status: "outside_coverage";
   message: string;
   query: { latitude: number; longitude: number };
+  hint?: string;
+  coverage?: { provinces: string[]; tehsilCount: number };
 }
 
 export type AssessmentOutcome = FloodAssessment | OutsideCoverage;
 
+export interface TehsilSummary {
+  tehsilCode: string;
+  tehsilName: string;
+  district: string;
+  province: TehsilLocation["province"];
+  latitude: number;
+  longitude: number;
+  predictedClass: FloodFrequencyClass;
+  predictedCategory: string;
+  modelScoreHighFrequency: number;
+  geometry?: GeoJSONGeometry;
+}
+
+export interface TehsilSummariesResult {
+  tehsils: TehsilSummary[];
+  count: number;
+  isMock: boolean;
+  observationPeriod: string;
+  modelName: string;
+  assessmentLevel: "tehsil";
+  includedGeometry: boolean;
+}
+
+export interface ModelFeatureImportance {
+  feature: string;
+  importance: number;
+}
+
+export interface ModelTestMetrics {
+  accuracy?: number;
+  precision?: number;
+  recall?: number;
+  f1?: number;
+  rocAuc?: number;
+  prAuc?: number;
+}
+
+export interface ModelAttributionEntry {
+  title: string;
+  citation: string;
+  doi: string;
+  url: string;
+}
+
+export interface ModelInfoResult {
+  isMock: boolean;
+  modelName: string;
+  assessmentLevel: string;
+  assessmentLevelLabel?: string;
+  observationPeriod: string;
+  trainingRecords: number;
+  testRecords: number;
+  predictorCount: number;
+  predictors: string[];
+  featureImportance: ModelFeatureImportance[];
+  testMetrics: ModelTestMetrics;
+  testMetricsNote?: string;
+  coverage: {
+    provinces: Array<{ name: string; tehsilCount: number }>;
+    tehsilCount: number;
+    excludedAreas?: string[];
+  };
+  attribution?: {
+    floodLabels?: ModelAttributionEntry;
+    rasterFeatures?: ModelAttributionEntry;
+    note?: string;
+  };
+  limitations: string[];
+  sklearnVersion?: string;
+  modelSha256Prefix?: string;
+}
+
+export interface BackendHealth {
+  status: "ok" | "unavailable";
+  modelLoaded: boolean;
+  tehsilCount: number;
+  sklearnVersion?: string;
+  modelSha256Prefix?: string;
+  isMock?: boolean;
+}
+
 export class ApiError extends Error {
-  constructor(public code: string, message: string, public httpStatus?: number) {
+  constructor(
+    public code: string,
+    message: string,
+    public httpStatus?: number,
+    public field?: string,
+  ) {
     super(message);
     this.name = "ApiError";
   }
