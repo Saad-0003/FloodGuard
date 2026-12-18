@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
-import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned, ShieldAlert } from "lucide-react";
+import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned, Maximize2, Minimize2, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FloodFrequencyBadge } from "@/components/common/flood-frequency-badge";
@@ -116,6 +116,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
     ? Object.entries(assessment.tehsilFeatures).filter(([, value]) => typeof value === "number")
     : [];
   const [tehsilGeometry, setTehsilGeometry] = useState<GeoJSONFeature | null>(null);
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -211,7 +212,20 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
             <p className="fg-label flex items-center gap-1.5">
               <MapPinned className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil boundary (assessment area)
             </p>
-            <span className="text-[10px] text-muted-foreground">Simplified polygon</span>
+            <button
+              type="button"
+              aria-expanded={isMapExpanded}
+              aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
+              title={isMapExpanded ? "Collapse map height" : "Expand map height"}
+              onClick={() => setIsMapExpanded((prev) => !prev)}
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {isMapExpanded ? (
+                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
           </div>
           <div className="p-3">
             <TehsilPreviewMap
@@ -219,6 +233,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               latitude={query.latitude}
               longitude={query.longitude}
               tehsilName={location.tehsilName}
+              isExpanded={isMapExpanded}
             />
             <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
               Highlighted boundary is simplified for display. The assessment applies to the entire

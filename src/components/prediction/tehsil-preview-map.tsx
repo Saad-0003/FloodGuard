@@ -6,6 +6,36 @@ import L from "leaflet";
 import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import { resolveTileProvider } from "@/lib/map-config";
 import type { GeoJSONGeometry } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+function InvalidateSizeOnResize({ isExpanded }: { isExpanded: boolean }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+    });
+    observer.observe(container);
+    const raf = window.requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(raf);
+    };
+  }, [map]);
+
+  useEffect(() => {
+    // Re-measure once the 200ms height transition settles so tiles and overlays fill the new box.
+    const timeout = window.setTimeout(() => map.invalidateSize({ animate: false }), 220);
+    const raf = window.requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    return () => {
+      window.clearTimeout(timeout);
+      window.cancelAnimationFrame(raf);
+    };
+  }, [map, isExpanded]);
+
+  return null;
+}
 
 function FitToGeometry({
   data,
@@ -36,6 +66,7 @@ interface TehsilPreviewMapProps {
   latitude: number;
   longitude: number;
   tehsilName: string;
+  isExpanded?: boolean;
 }
 
 /** Small Leaflet preview highlighting the assessed tehsil polygon and query point. */
@@ -44,6 +75,7 @@ export function TehsilPreviewMap({
   latitude,
   longitude,
   tehsilName,
+  isExpanded = false,
 }: TehsilPreviewMapProps) {
   const provider = useMemo(
     () => resolveTileProvider("standard", { cartoApiKey: "" }),
@@ -61,7 +93,12 @@ export function TehsilPreviewMap({
   const point = useMemo<[number, number]>(() => [latitude, longitude], [latitude, longitude]);
 
   return (
-    <div className="relative h-[220px] w-full overflow-hidden rounded-lg border border-border">
+    <div
+      className={cn(
+        "relative w-full overflow-hidden rounded-lg border border-border transition-[height] duration-200 ease-out",
+        isExpanded ? "h-[440px] max-h-[70vh]" : "h-[220px]",
+      )}
+    >
       <MapContainer
         center={point}
         zoom={9}
@@ -94,6 +131,7 @@ export function TehsilPreviewMap({
           <Popup>Queried point</Popup>
         </CircleMarker>
         <FitToGeometry data={data} point={point} />
+        <InvalidateSizeOnResize isExpanded={isExpanded} />
       </MapContainer>
       <div className="pointer-events-none absolute left-2 top-2 z-[500] max-w-[calc(100%-1rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
         Tehsil boundary (assessment area) · {tehsilName}
