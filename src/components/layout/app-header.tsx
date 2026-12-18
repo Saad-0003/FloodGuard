@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
-  Bell, ChevronRight, CircleHelp, Database, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
-  Settings2, UserRound,
+  Bell, Check, ChevronDown, ChevronRight, CircleHelp, Copy, Database, LogOut, Menu,
+  PanelLeftClose, PanelLeftOpen, Settings2, UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -22,11 +22,27 @@ import { api, IS_DEMO_MODE } from "@/lib/api";
 import { useAppStore } from "@/lib/store/app-store";
 import { PAGE_META } from "@/lib/navigation";
 import type { SearchResult } from "@/lib/types";
-import { relativeTime } from "@/lib/utils";
+import { cn, relativeTime } from "@/lib/utils";
 
 type BackendStatus = "demo" | "checking" | "online" | "offline";
 
 const HEALTH_MAX_AGE_MS = 5 * 60 * 1000;
+
+const PROVENANCE_DATASETS = [
+  {
+    id: "monsoon",
+    label: "Monsoon Flood & Spatial Clustering (2022–2025)",
+    fullTitle:
+      "A Multi-Resolution Geospatial Dataset of Monsoon Flood Extent and Spatial Clustering for Pakistan (2022–2025)",
+    role: "Primary",
+  },
+  {
+    id: "raster",
+    label: "Pakistan Geospatial Raster (Source)",
+    fullTitle: "Geospatial raster dataset for Pakistan (source dataset)",
+    role: "Source",
+  },
+] as const;
 
 interface AppHeaderProps {
   onMenuClick: () => void;
@@ -39,6 +55,9 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   const router = useRouter();
   const { notifications, markNotificationsRead } = useAppStore();
   const [today, setToday] = useState("");
+  const [datasetsOpen, setDatasetsOpen] = useState(false);
+  const [copiedDataset, setCopiedDataset] = useState<string | null>(null);
+  const copyResetTimerRef = useRef<number | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(IS_DEMO_MODE ? "demo" : "checking");
   const lastHealthCheckRef = useRef(0);
   const healthInFlightRef = useRef(false);
@@ -47,6 +66,36 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
 
   useEffect(() => {
     setToday(format(new Date(), "dd MMM yyyy"));
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (copyResetTimerRef.current) window.clearTimeout(copyResetTimerRef.current);
+    },
+    [],
+  );
+
+  const copyDatasetCitation = useCallback(async (id: string, citation: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(citation);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = citation;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopiedDataset(id);
+      if (copyResetTimerRef.current) window.clearTimeout(copyResetTimerRef.current);
+      copyResetTimerRef.current = window.setTimeout(() => setCopiedDataset(null), 1600);
+    } catch {
+      // Clipboard access can be blocked by permissions; keep the list usable either way.
+    }
   }, []);
 
   const checkHealth = useCallback(async (force = false) => {
@@ -183,25 +232,99 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
               </p>
             </div>
             <div className="divide-y divide-border text-[11px]">
-              {(IS_DEMO_MODE
-                ? [
-                    ["Basemap", "OpenStreetMap"],
-                    ["Datasets", "Local demo"],
-                    ["Models", "Level 1 Decision Tree (demo)"],
-                    ["API", "Demo adapter"],
-                  ]
-                : [
-                    ["Basemap", "OpenStreetMap"],
-                    ["Datasets", "Demo + shipped model_config"],
-                    ["Models", "Level 1 Decision Tree (Flask API)"],
-                    ["API", "Flask backend / local mock for demo flows"],
-                  ]
-              ).map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between gap-3 px-4 py-2">
-                  <span className="text-muted-foreground">{key}</span>
-                  <span className="text-right font-medium text-foreground">{value}</span>
+              <div className="flex items-center justify-between gap-3 px-4 py-2">
+                <span className="text-muted-foreground">Basemap</span>
+                <span className="text-right font-medium text-foreground">OpenStreetMap</span>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={datasetsOpen}
+                  aria-controls="provenance-datasets"
+                  onClick={() => setDatasetsOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-3/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <span className="text-muted-foreground">Datasets</span>
+                  <span className="flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-foreground">
+                    <span className="truncate">
+                      2 datasets <span className="font-normal text-muted-foreground">· Monsoon &amp; raster</span>
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200",
+                        datasetsOpen && "rotate-180",
+                      )}
+                    />
+                  </span>
+                </button>
+                <div
+                  id="provenance-datasets"
+                  aria-hidden={!datasetsOpen}
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-200 ease-out",
+                    datasetsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <ul className="space-y-2 px-4 pb-3 pt-1">
+                      {PROVENANCE_DATASETS.map((dataset) => {
+                        const isCopied = copiedDataset === dataset.id;
+                        return (
+                          <li
+                            key={dataset.id}
+                            className="min-w-0 rounded-md border border-border bg-surface-3/60 p-2.5"
+                            title={dataset.fullTitle}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="min-w-0 break-words text-[11px] font-medium leading-snug text-foreground">
+                                {dataset.label}
+                                <span className="ml-1.5 inline-block rounded-sm border border-border bg-surface-2 px-1 py-0.5 align-middle text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+                                  {dataset.role}
+                                </span>
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => void copyDatasetCitation(dataset.id, dataset.fullTitle)}
+                                title={`Copy citation: ${dataset.fullTitle}`}
+                                aria-label={isCopied ? "Citation copied" : `Copy citation for ${dataset.label}`}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              >
+                                {isCopied ? (
+                                  <Check className="h-3 w-3 text-primary" aria-hidden="true" />
+                                ) : (
+                                  <Copy className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                <span aria-live="polite">{isCopied ? "Copied" : "Copy"}</span>
+                              </button>
+                            </div>
+                            <p
+                              className="mt-1 break-words text-[10px] leading-relaxed text-muted-foreground"
+                              title={dataset.fullTitle}
+                            >
+                              {dataset.fullTitle}
+                            </p>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 px-4 py-2">
+                <span className="text-muted-foreground">Models</span>
+                <span className="text-right font-medium text-foreground">
+                  {IS_DEMO_MODE ? "Level 1 Decision Tree (demo)" : "Level 1 Decision Tree (Flask API)"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-4 py-2">
+                <span className="text-muted-foreground">API</span>
+                <span className="text-right font-medium text-foreground">
+                  {IS_DEMO_MODE ? "Demo adapter" : "Flask backend / local mock for demo flows"}
+                </span>
+              </div>
             </div>
           </PopoverContent>
         </Popover>
