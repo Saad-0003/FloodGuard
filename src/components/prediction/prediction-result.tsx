@@ -256,45 +256,47 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
       {/* 4. Tehsil features panel (only when supplied by the adapter) */}
       {featureEntries.length > 0 && (
-        <Card className="overflow-hidden">
-          <details open className="group">
-            <summary className="fg-panel-head cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-              <span className="fg-label flex items-center gap-1.5">
-                <ListChecks className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil features
-              </span>
-              <span className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                {featureEntries.length} stored predictor values
-                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
-              </span>
-            </summary>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[280px] text-left text-[11px]">
-                <thead className="border-b border-border bg-surface-3/60">
-                  <tr>
-                    <th scope="col" className="px-5 py-2 font-medium text-muted-foreground">Feature</th>
-                    <th scope="col" className="px-5 py-2 text-right font-medium text-muted-foreground">Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {featureEntries.map(([key, value]) => {
-                    const info = getFeatureMeta(key);
-                    return (
-                      <tr key={key}>
-                        <td className="px-5 py-2 text-foreground">{info.label}</td>
-                        <td className="px-5 py-2 text-right tabular text-foreground" data-telemetry>
-                          {formatFeatureValue(value)}
-                          {info.unit && (
-                            <span className="ml-1 text-[10px] text-muted-foreground">{info.unit}</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        </Card>
+        <CollapsibleCard
+          key={meta.requestId}
+          divider
+          trigger={
+            <span className="fg-label flex items-center gap-1.5">
+              <ListChecks className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil features
+            </span>
+          }
+          meta={
+            <span className="text-[10px] text-muted-foreground">
+              {featureEntries.length} stored predictor values
+            </span>
+          }
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[280px] text-left text-[11px]">
+              <thead className="border-b border-border bg-surface-3/60">
+                <tr>
+                  <th scope="col" className="px-5 py-2 font-medium text-muted-foreground">Feature</th>
+                  <th scope="col" className="px-5 py-2 text-right font-medium text-muted-foreground">Value</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {featureEntries.map(([key, value]) => {
+                  const info = getFeatureMeta(key);
+                  return (
+                    <tr key={key}>
+                      <td className="px-5 py-2 text-foreground">{info.label}</td>
+                      <td className="px-5 py-2 text-right tabular text-foreground" data-telemetry>
+                        {formatFeatureValue(value)}
+                        {info.unit && (
+                          <span className="ml-1 text-[10px] text-muted-foreground">{info.unit}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </CollapsibleCard>
       )}
 
       {/* 5. Global feature importance */}
