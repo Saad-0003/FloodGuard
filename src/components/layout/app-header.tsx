@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -18,10 +18,15 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LocationSearch } from "@/components/map/location-search";
+import { api, IS_DEMO_MODE } from "@/lib/api";
 import { useAppStore } from "@/lib/store/app-store";
 import { PAGE_META } from "@/lib/navigation";
 import type { SearchResult } from "@/lib/types";
 import { relativeTime } from "@/lib/utils";
+
+type BackendStatus = "demo" | "checking" | "online" | "offline";
+
+const HEALTH_MAX_AGE_MS = 5 * 60 * 1000;
 
 interface AppHeaderProps {
   onMenuClick: () => void;
@@ -34,12 +39,56 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   const router = useRouter();
   const { notifications, markNotificationsRead } = useAppStore();
   const [today, setToday] = useState("");
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>(IS_DEMO_MODE ? "demo" : "checking");
+  const lastHealthCheckRef = useRef(0);
+  const healthInFlightRef = useRef(false);
   const unread = notifications.filter((n) => !n.read).length;
   const meta = PAGE_META[pathname] ?? { title: "Workspace", description: "FloodGuard AI" };
 
   useEffect(() => {
     setToday(format(new Date(), "dd MMM yyyy"));
   }, []);
+
+  const checkHealth = useCallback(async (force = false) => {
+    if (IS_DEMO_MODE) {
+      setBackendStatus("demo");
+      return;
+    }
+    const now = Date.now();
+    if (!force && now - lastHealthCheckRef.current < HEALTH_MAX_AGE_MS) return;
+    if (healthInFlightRef.current) return;
+    healthInFlightRef.current = true;
+    setBackendStatus((prev) => (prev === "online" || prev === "offline" ? prev : "checking"));
+    try {
+      const health = await api.getHealth();
+      setBackendStatus(health.status === "ok" && health.modelLoaded ? "online" : "offline");
+    } catch {
+      setBackendStatus("offline");
+    } finally {
+      lastHealthCheckRef.current = Date.now();
+      healthInFlightRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (IS_DEMO_MODE) return;
+    void checkHealth(true);
+    const onFocus = () => void checkHealth();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [checkHealth]);
+
+  const statusColor =
+    backendStatus === "online" ? "#4EAE8C" : backendStatus === "offline" ? "#DE5B5B" : "#94A3B8";
+  const statusLabel =
+    backendStatus === "checking" ? "Model: checking…" : `Model: ${backendStatus}`;
+  const statusTitle = IS_DEMO_MODE
+    ? "Demo mode is on — predictions use the local mock adapter. Set NEXT_PUBLIC_DEMO_MODE=false to call the Flask backend."
+    : backendStatus === "online"
+      ? "Flask backend /health responded with the model loaded. Click to re-check."
+      : backendStatus === "offline"
+        ? "Flask backend /health is unreachable. Click to re-check."
+        : "Checking the Flask backend /health endpoint…";
 
   function handleLocationSelect(result: SearchResult) {
     const params = new URLSearchParams();
@@ -99,33 +148,58 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => void checkHealth(true)}
+          title={statusTitle}
+          aria-label={statusTitle}
+          className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground sm:inline-flex"
+          data-testid="backend-status-chip"
+        >
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: statusColor }}
+            aria-hidden
+          />
+          {statusLabel}
+        </button>
+
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
               className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground sm:flex"
             >
-              <Database className="h-3 w-3" /> Demo data
+              <Database className="h-3 w-3" /> {IS_DEMO_MODE ? "Demo data" : "Data & model"}
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
             <div className="border-b border-border px-4 py-3">
               <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                This workspace runs on illustrative local demo data. No live monitoring or verified risk
-                rankings. The prediction page uses a tehsil-level demo adapter aligned to the Level 1 model.
+                {IS_DEMO_MODE
+                  ? "This workspace runs on illustrative local demo data. No live monitoring or verified risk rankings. The prediction page uses a tehsil-level demo adapter aligned to the Level 1 model."
+                  : "Predictions come from the local Flask backend serving the shipped Level 1 Decision Tree (tehsil-level historical observed flood frequency, 2022–2025). Maps, focus areas, reports and other workspace content remain illustrative demo data."}
               </p>
             </div>
             <div className="divide-y divide-border text-[11px]">
-              {[
-                ["Basemap", "OpenStreetMap"],
-                ["Datasets", "Local demo"],
-                ["Models", "Level 1 Decision Tree (demo)"],
-                ["API", "Demo adapter"],
-              ].map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between px-4 py-2">
+              {(IS_DEMO_MODE
+                ? [
+                    ["Basemap", "OpenStreetMap"],
+                    ["Datasets", "Local demo"],
+                    ["Models", "Level 1 Decision Tree (demo)"],
+                    ["API", "Demo adapter"],
+                  ]
+                : [
+                    ["Basemap", "OpenStreetMap"],
+                    ["Datasets", "Demo + shipped model_config"],
+                    ["Models", "Level 1 Decision Tree (Flask API)"],
+                    ["API", "Flask backend / local mock for demo flows"],
+                  ]
+              ).map(([key, value]) => (
+                <div key={key} className="flex items-center justify-between gap-3 px-4 py-2">
                   <span className="text-muted-foreground">{key}</span>
-                  <span className="font-medium text-foreground">{value}</span>
+                  <span className="text-right font-medium text-foreground">{value}</span>
                 </div>
               ))}
             </div>

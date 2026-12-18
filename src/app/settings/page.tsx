@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Database, Info, KeyRound, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
+import { Database, ExternalLink, Info, KeyRound, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,16 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Logo } from "@/components/brand/logo";
 import { DEMO_LOCATIONS } from "@/data/locations";
+import {
+  FEATURE_IMPORTANCES, FLOOD_CLASS_LABELS, MODEL_ATTRIBUTION, MODEL_INFO, MODEL_LIMITATIONS,
+  MODEL_METRICS_NOTE, MODEL_TEST_METRICS, REMAINING_FEATURES_NOTE, getFeatureMeta,
+} from "@/data/modelInfo";
 import { MAP_STYLE_LABELS } from "@/lib/map-config";
-import { useAppStore, type ThemePreference } from "@/lib/store/app-store";
+import { DEFAULT_MAP_SETTINGS, useAppStore, type ThemePreference } from "@/lib/store/app-store";
 import type { MapLayerId, MapStyle } from "@/lib/types";
 
 const LAYER_LABELS: Array<{ id: MapLayerId; label: string }> = [
+  { id: "tehsilAssessment", label: "Tehsil assessment (Level 1)" },
   { id: "susceptibility", label: "Susceptibility heatmap (DEMO)" },
   { id: "historicalExtent", label: "Historical flood extent (DEMO)" },
   { id: "rivers", label: "River network (DEMO)" },
@@ -49,14 +54,14 @@ export default function SettingsPage() {
   function resetPreferences() {
     updateSettings({
       mapStyle: "standard",
-      defaultCenter: [30.3753, 69.3451],
-      defaultZoom: 5,
+      defaultCenter: DEFAULT_MAP_SETTINGS.defaultCenter,
+      defaultZoom: DEFAULT_MAP_SETTINGS.defaultZoom,
       cartoApiKey: "",
+      layerVisibility: { ...DEFAULT_MAP_SETTINGS.layerVisibility },
     });
     setApiKey("");
-    LAYER_LABELS.forEach((layer, index) => setLayerVisibility(layer.id, index === 3 || index === 4));
     setTheme("dark");
-    toast.success("Preferences reset to demo defaults");
+    toast.success("Preferences reset to default map settings");
   }
 
   return (
@@ -65,7 +70,7 @@ export default function SettingsPage() {
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Settings</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            Stored in this browser · no account · backend not connected
+            Stored in this browser · no account · Level 1 predictions call the local Flask backend when demo mode is off
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={resetPreferences}><RotateCcw className="h-3.5 w-3.5" /> Reset preferences</Button>
@@ -186,6 +191,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4 text-muted-foreground" /> About FloodGuard AI</CardTitle>
+            <CardDescription>Model facts, evaluation metrics, data attribution and limitations.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-surface-3 p-4">
@@ -194,26 +200,128 @@ export default function SettingsPage() {
             </div>
             <p className="text-[13px] font-medium text-foreground">AI-powered flood intelligence for Pakistan</p>
             <p className="text-[12px] leading-relaxed text-muted-foreground">
-              FloodGuard AI is a frontend demonstration of a geospatial flood intelligence workspace. The prediction page is being aligned to a Level 1 tehsil-level Decision Tree model, served later by a Flask API and trained separately by the team. Other flows use local demo data. This build has no live data and no operational predictions.
+              FloodGuard AI combines a geospatial workspace with a shipped Level 1 tehsil-level Decision Tree
+              model. When <code className="font-mono text-[11px]">NEXT_PUBLIC_DEMO_MODE=false</code>, the AI
+              prediction page sends a GPS point to a local Flask API that looks up the containing tehsil and
+              classifies it using historical observed flood frequency (2022–2025) from 14 stored terrain,
+              rainfall and vegetation features. Report layouts, exposure figures, map overlays and other
+              workspace flows remain illustrative demo content. The output is not a live flood warning.
             </p>
+            <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">
+              <span className="font-semibold text-foreground">Prediction output:</span>{" "}
+              {FLOOD_CLASS_LABELS[1]} (class 1) or {FLOOD_CLASS_LABELS[0]} (class 0) for the whole tehsil.
+              The model score is a Decision Tree class probability, not a calibrated real-world flood
+              probability, and an assessment covers the entire tehsil rather than a property or exact GPS point.
+            </div>
             <Separator />
+
+            <div>
+              <p className="flex items-center gap-2 text-[12px] font-semibold">
+                <Database className="h-4 w-4 text-muted-foreground" /> Level 1 Decision Tree model
+              </p>
+              <div className="mt-3 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+                {[
+                  ["Model", MODEL_INFO.name],
+                  ["Assessment level", MODEL_INFO.level],
+                  ["Observation period", MODEL_INFO.observationPeriod],
+                  ["Coverage", `${MODEL_INFO.coverageTehsils} tehsils · ${MODEL_INFO.coverageProvinces.join(", ")}`],
+                  ["Training records", `${MODEL_INFO.trainingTehsils} tehsils`],
+                  ["Evaluation holdout", `${MODEL_INFO.holdoutTehsils} tehsils`],
+                  ["Predictors", `${MODEL_INFO.predictorCount} features (in a fixed order)`],
+                  ["Scope", "Tehsil-level; excluded: Islamabad Capital Territory, Gilgit-Baltistan, Azad Jammu & Kashmir and areas outside Pakistan"],
+                ].map(([label, value]) => (
+                  <div key={label} className="bg-card px-3 py-2.5">
+                    <p className="text-[10px] text-muted-foreground">{label}</p>
+                    <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-foreground">{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{MODEL_INFO.splitNote}</p>
+            </div>
+
+            <div>
+              <p className="text-[12px] font-semibold">Held-out test metrics</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {MODEL_TEST_METRICS.map((entry) => (
+                  <div key={entry.metric} className="rounded-lg border border-border bg-card px-3 py-2">
+                    <p className="text-[10px] text-muted-foreground">{entry.metric}</p>
+                    <p className="mt-0.5 text-[13px] font-semibold tabular text-foreground">{entry.value.toFixed(2)}%</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{MODEL_METRICS_NOTE}</p>
+            </div>
+
+            <div>
+              <p className="text-[12px] font-semibold">Global feature importance</p>
+              <div className="mt-2 space-y-1.5">
+                {FEATURE_IMPORTANCES.map((entry) => {
+                  const meta = getFeatureMeta(entry.feature);
+                  return (
+                    <div key={entry.feature} className="flex items-center gap-3">
+                      <span className="w-44 shrink-0 truncate text-[11px] text-muted-foreground" title={entry.feature}>{meta.label}</span>
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-sm bg-surface-4">
+                        <span
+                          className="block h-full rounded-sm bg-primary"
+                          style={{ width: `${Math.max(2, entry.importance * 100)}%` }}
+                        />
+                      </span>
+                      <span className="w-12 shrink-0 text-right text-[11px] font-medium tabular text-foreground">
+                        {(entry.importance * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+                {REMAINING_FEATURES_NOTE}. Tree feature importance describes how this fitted Decision Tree uses
+                inputs; it is not evidence of causation.
+              </p>
+            </div>
+
+            <Separator />
+
             <div className="grid gap-4 text-[12px] sm:grid-cols-2">
               <div>
-                <p className="flex items-center gap-2 font-semibold"><Database className="h-4 w-4 text-muted-foreground" /> Data sources</p>
-                <ul className="mt-2 space-y-1 leading-relaxed text-muted-foreground">
-                  <li>· Basemap: © OpenStreetMap contributors.</li>
-                  <li>· Optional terrain: OpenTopoMap with OSM/SRTM attribution.</li>
-                  <li>· Optional dark: CARTO basemaps.</li>
-                  <li>· All overlays, scores and events: locally authored demo content.</li>
+                <p className="flex items-center gap-2 font-semibold"><Database className="h-4 w-4 text-muted-foreground" /> Data attribution</p>
+                <ul className="mt-2 space-y-2 leading-relaxed text-muted-foreground">
+                  <li>
+                    <span className="font-medium text-foreground">{MODEL_ATTRIBUTION.floodLabels.title}.</span>{" "}
+                    {MODEL_ATTRIBUTION.floodLabels.citation}{" "}
+                    <a
+                      href={MODEL_ATTRIBUTION.floodLabels.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                    >
+                      DOI {MODEL_ATTRIBUTION.floodLabels.doi} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </li>
+                  <li>
+                    <span className="font-medium text-foreground">{MODEL_ATTRIBUTION.rasterFeatures.title}.</span>{" "}
+                    {MODEL_ATTRIBUTION.rasterFeatures.citation}{" "}
+                    <a
+                      href={MODEL_ATTRIBUTION.rasterFeatures.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                    >
+                      DOI {MODEL_ATTRIBUTION.rasterFeatures.doi} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </li>
+                  <li className="text-[10px]">{MODEL_ATTRIBUTION.note}</li>
+                  <li>· Basemap: © OpenStreetMap contributors. Optional terrain: OpenTopoMap (OSM/SRTM). Optional dark: CARTO basemaps.</li>
+                  <li>· Other overlays, exposure figures and historical event cards: locally authored demo content.</li>
                 </ul>
               </div>
               <div>
-                <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Attribution & disclaimer</p>
-                <ul className="mt-2 space-y-1 leading-relaxed text-muted-foreground">
-                  <li>· No live disaster monitoring is provided.</li>
-                  <li>· No city is labelled as currently flooded.</li>
-                  <li>· Demo risk labels are not official rankings.</li>
-                  <li>· Verify any decision against official sources.</li>
+                <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Limitations & disclaimer</p>
+                <ul className="mt-2 space-y-1.5 leading-relaxed text-muted-foreground">
+                  {MODEL_LIMITATIONS.map((limitation) => (
+                    <li key={limitation}>· {limitation}</li>
+                  ))}
+                  <li>· No live disaster monitoring, sensor feed or official alert is provided.</li>
+                  <li>· No city is labelled as currently flooded; verify any decision against official sources.</li>
                 </ul>
               </div>
             </div>

@@ -13,6 +13,8 @@ import {
 import { toast } from "sonner";
 import { ClusterLayer } from "@/components/map/cluster-layer";
 import { FocusAreaMarker } from "@/components/map/focus-area-marker";
+import { TehsilAssessmentLayer } from "@/components/map/tehsil-assessment-layer";
+import { IS_DEMO_MODE } from "@/lib/api";
 import { DEMO_INFRASTRUCTURE, FOCUS_AREAS } from "@/data/focusAreas";
 import {
   DEMO_BUILDINGS_LAYER, DEMO_HISTORICAL_EXTENTS, DEMO_POPULATION_LAYER, DEMO_RIVER_LAYER,
@@ -55,6 +57,8 @@ interface MapCanvasProps {
   /** When true (preview picker), plain map clicks call onMapClick without addMode. */
   pickOnClick?: boolean;
   onMapClick: (latlng: { lat: number; lng: number }) => void;
+  /** Full map only: plain clicks (not add/draw/pick) report a point to inspect. */
+  onMapInspect?: (latlng: { lat: number; lng: number }) => void;
   onSelect: (item: ActiveSelection) => void;
   onShapeCreated: (feature: GeoJSONFeature) => void;
   onDrawComplete: () => void;
@@ -82,20 +86,29 @@ function ResizeBridge() {
 }
 
 function MapBridge({
-  mapApiRef, addMode, pickOnClick = false, onMapClick, externalSelection,
-}: Pick<MapCanvasProps, "mapApiRef" | "addMode" | "pickOnClick" | "onMapClick" | "externalSelection">) {
+  mapApiRef, addMode, pickOnClick = false, onMapClick, onMapInspect, drawMode, externalSelection,
+}: Pick<
+  MapCanvasProps,
+  "mapApiRef" | "addMode" | "pickOnClick" | "onMapClick" | "onMapInspect" | "drawMode" | "externalSelection"
+>) {
   const map = useMap();
   const addModeRef = useRef(addMode);
   const pickOnClickRef = useRef(pickOnClick);
+  const drawModeRef = useRef(drawMode);
   const clickRef = useRef(onMapClick);
+  const inspectRef = useRef(onMapInspect);
   addModeRef.current = addMode;
   pickOnClickRef.current = pickOnClick;
+  drawModeRef.current = drawMode;
   clickRef.current = onMapClick;
+  inspectRef.current = onMapInspect;
 
   useMapEvents({
     click(event) {
       if (addModeRef.current || pickOnClickRef.current) {
         clickRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
+      } else if (!drawModeRef.current && inspectRef.current) {
+        inspectRef.current({ lat: event.latlng.lat, lng: event.latlng.lng });
       }
     },
   });
@@ -216,7 +229,7 @@ export default function MapCanvas({
   mapStyle, cartoApiKey, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
   selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
   initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
-  mapApiRef, onMapClick, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
+  mapApiRef, onMapClick, onMapInspect, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const provider = useMemo(
@@ -309,11 +322,13 @@ export default function MapCanvas({
         />
 
         <ResizeBridge />
-        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} externalSelection={externalSelection} />
+        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} onMapInspect={onMapInspect} drawMode={drawMode} externalSelection={externalSelection} />
         <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
         <ScaleControl position="bottomleft" metric imperial={false} />
 
         <GeoJSON data={asGeoJson(SCHEMATIC_PROVINCE_BOUNDARIES.features)} style={boundaryStyle} onEachFeature={onBoundaryEach} />
+
+        {layers.tehsilAssessment && <TehsilAssessmentLayer />}
 
         {layers.susceptibility && (
           <>
@@ -535,7 +550,12 @@ export default function MapCanvas({
       </div>
 
       <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
-        <CircleIcon className="h-3 w-3 text-primary" /> Schematic overlays · demo
+        <CircleIcon className="h-3 w-3 text-primary" />
+        {layers.tehsilAssessment
+          ? IS_DEMO_MODE
+            ? "Tehsil layer · demo mock"
+            : "Tehsil layer: Level 1 model · other overlays demo"
+          : "Schematic overlays · demo"}
       </div>
 
       {(addMode || drawMode) && <div className="fg-map-crosshair pointer-events-none absolute inset-0 z-[600]" aria-hidden />}

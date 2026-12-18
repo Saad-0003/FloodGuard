@@ -1,12 +1,12 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer,
   Tooltip as ReTooltip, XAxis, YAxis,
 } from "recharts";
-import { ArrowUpRight, Building2, FileBarChart, MapPinned, Play, Users, Waves } from "lucide-react";
+import { ArrowUpRight, FileBarChart, Layers, MapPinned, Play, TrendingDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,18 +16,19 @@ import { RiskBadge } from "@/components/common/risk-badge";
 import { StatCard } from "@/components/common/stat-card";
 import { PakistanMap } from "@/components/map/pakistan-map";
 import {
-  DEMO_KPIS, DEMO_MONTHLY_TREND, DEMO_NOTIFICATIONS, DEMO_OBSERVATIONS,
-  DEMO_PROVINCE_SUMMARY, DEMO_SUSCEPTIBILITY_DISTRIBUTION, DEMO_TIMELINE,
+  DEMO_MONTHLY_TREND, DEMO_NOTIFICATIONS, DEMO_OBSERVATIONS, DEMO_TIMELINE,
 } from "@/data/analytics";
-import { RISK_COLORS, formatCompact, relativeTime } from "@/lib/utils";
+import { FLOOD_CLASS_COLORS } from "@/data/modelInfo";
+import { api } from "@/lib/api";
+import type { TehsilSummariesResult } from "@/lib/types";
+import { relativeTime } from "@/lib/utils";
 
-const RISK_STACK = [
-  { key: "veryLow", label: "Very low", color: RISK_COLORS["Very Low"] },
-  { key: "low", label: "Low", color: RISK_COLORS.Low },
-  { key: "moderate", label: "Moderate", color: RISK_COLORS.Moderate },
-  { key: "high", label: "High", color: RISK_COLORS.High },
-  { key: "veryHigh", label: "Very high", color: RISK_COLORS["Very High"] },
+const CLASS_STACK = [
+  { key: "lower", label: "Lower observed frequency", color: FLOOD_CLASS_COLORS[0] },
+  { key: "higher", label: "Higher observed frequency", color: FLOOD_CLASS_COLORS[1] },
 ] as const;
+
+const LEVEL1_LABEL = "Level 1 · tehsil-level · 2022–2025 observed frequency";
 
 const axisTick = { fontSize: 10, fill: "hsl(var(--muted-foreground))", fontFamily: "var(--font-geist-sans)" };
 const PROVINCE_SHORT: Record<string, string> = {
@@ -50,6 +51,74 @@ const tooltipStyle = {
 
 export default function OverviewPage() {
   const router = useRouter();
+  const [tehsilData, setTehsilData] = useState<TehsilSummariesResult | null>(null);
+  const [tehsilError, setTehsilError] = useState(false);
+  const [loadingTehsils, setLoadingTehsils] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getTehsilSummaries()
+      .then((data) => {
+        if (cancelled) return;
+        setTehsilData(data);
+        setTehsilError(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTehsilData(null);
+        setTehsilError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTehsils(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const summary = useMemo(() => {
+    const tehsils = tehsilData?.tehsils ?? [];
+    let higher = 0;
+    let lower = 0;
+    let scoreOne = 0;
+    const provinceMap = new Map<string, { province: string; higher: number; lower: number; total: number }>();
+    for (const tehsil of tehsils) {
+      if (tehsil.predictedClass === 1) higher += 1;
+      else lower += 1;
+      if (tehsil.modelScoreHighFrequency === 1) scoreOne += 1;
+      const entry = provinceMap.get(tehsil.province) ?? {
+        province: tehsil.province,
+        higher: 0,
+        lower: 0,
+        total: 0,
+      };
+      entry.total += 1;
+      if (tehsil.predictedClass === 1) entry.higher += 1;
+      else entry.lower += 1;
+      provinceMap.set(tehsil.province, entry);
+    }
+    const order = ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan"];
+    const provinces = [...provinceMap.values()].sort(
+      (a, b) => order.indexOf(a.province) - order.indexOf(b.province),
+    );
+    return {
+      total: tehsils.length,
+      higher,
+      lower,
+      scoreOne,
+      provinceCount: provinceMap.size,
+      provinces,
+      isMock: tehsilData?.isMock ?? false,
+    };
+  }, [tehsilData]);
+
+  const unavailable = loadingTehsils || tehsilError;
+  const countValue = (value: number) => (unavailable ? "—" : String(value));
+  const classBars = [
+    { band: "Higher", count: summary.higher, color: FLOOD_CLASS_COLORS[1] },
+    { band: "Lower", count: summary.lower, color: FLOOD_CLASS_COLORS[0] },
+  ];
 
   return (
     <div className="fg-page">
@@ -57,7 +126,7 @@ export default function OverviewPage() {
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Overview</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            Pakistan · 12 focus areas · local demo dataset · tehsil-level prediction demo
+            Pakistan · Level 1 tehsil-level Decision Tree · 2022–2025 observed flood frequency · other overlays demo
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -76,18 +145,31 @@ export default function OverviewPage() {
       {/* One instrument strip, not four separate cards. */}
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-panel lg:grid-cols-4">
         <div className="bg-card">
-          <StatCard title="Monitored locations" value={String(DEMO_KPIS.monitoredLocations)} subtitle="Demo focus areas" icon={MapPinned} />
+          <StatCard title="Tehsils assessed" value={countValue(summary.total)} subtitle="Covered tehsils" icon={MapPinned} />
         </div>
         <div className="bg-card">
-          <StatCard title="High-risk areas" value={String(DEMO_KPIS.highRiskAreas)} subtitle="High / very high labels" icon={Waves} tone="risk" />
+          <StatCard title="Higher observed frequency" value={countValue(summary.higher)} subtitle="Predicted class 1" icon={TrendingUp} tone="risk" />
         </div>
         <div className="bg-card">
-          <StatCard title="Exposed buildings" value={formatCompact(DEMO_KPIS.exposedBuildings)} subtitle="Illustrative estimate" icon={Building2} />
+          <StatCard title="Lower observed frequency" value={countValue(summary.lower)} subtitle="Predicted class 0" icon={TrendingDown} />
         </div>
         <div className="bg-card">
-          <StatCard title="Exposed population" value={formatCompact(DEMO_KPIS.exposedPopulation)} subtitle="Illustrative estimate" icon={Users} />
+          <StatCard title="Provinces covered" value={countValue(summary.provinceCount)} subtitle="Punjab · Sindh · KP · Balochistan" icon={Layers} />
         </div>
       </div>
+      <p className="mt-2 text-[10px] text-muted-foreground" data-testid="dashboard-level1-note">
+        {loadingTehsils ? (
+          "Loading Level 1 tehsil counts…"
+        ) : tehsilError ? (
+          <>Counts unavailable · {LEVEL1_LABEL} (backend not reachable)</>
+        ) : (
+          <>
+            {summary.isMock ? "Demo mock data · " : ""}
+            {LEVEL1_LABEL}
+            {summary.isMock ? " · clearly-mock tehsils" : ` · ${summary.scoreOne} tehsils at score 1.0`}
+          </>
+        )}
+      </p>
 
       <div className="mt-4 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="flex min-w-0 flex-col overflow-hidden">
@@ -114,16 +196,16 @@ export default function OverviewPage() {
         </Card>
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1 xl:grid-rows-3">
-          <ChartCard title="Susceptibility distribution" description="Demo counts by band">
+          <ChartCard title="Level 1 class distribution" description={LEVEL1_LABEL}>
             <div className="h-full min-h-[120px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={DEMO_SUSCEPTIBILITY_DISTRIBUTION} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <BarChart data={classBars} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
                   <XAxis dataKey="band" tick={{ ...axisTick, fontSize: 9 }} axisLine={false} tickLine={false} interval={0} tickMargin={6} />
                   <YAxis tick={axisTick} axisLine={false} tickLine={false} width={28} />
                   <ReTooltip cursor={{ fill: "hsl(var(--surface-3) / 0.55)" }} contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" radius={[3, 3, 0, 0]} maxBarSize={20} isAnimationActive={false}>
-                    {DEMO_SUSCEPTIBILITY_DISTRIBUTION.map((entry) => (
+                  <Bar dataKey="count" radius={[3, 3, 0, 0]} maxBarSize={36} isAnimationActive={false}>
+                    {classBars.map((entry) => (
                       <Cell key={entry.band} fill={entry.color} />
                     ))}
                   </Bar>
@@ -132,9 +214,9 @@ export default function OverviewPage() {
             </div>
           </ChartCard>
 
-          <ChartCard title="Province risk profile" description="Sample records · stacked bands" bodyClassName="flex min-h-0 flex-1 flex-col">
+          <ChartCard title="Province profile — Level 1 classes" description="Tehsil counts by province" bodyClassName="flex min-h-0 flex-1 flex-col">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-1 text-[10px] text-muted-foreground">
-              {RISK_STACK.map((item) => (
+              {CLASS_STACK.map((item) => (
                 <span key={item.key} className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden />
                   {item.label}
@@ -143,7 +225,7 @@ export default function OverviewPage() {
             </div>
             <div className="min-h-[100px] flex-1">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={DEMO_PROVINCE_SUMMARY} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                <BarChart data={summary.provinces} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
                   <XAxis
                     dataKey="province"
@@ -156,7 +238,7 @@ export default function OverviewPage() {
                   />
                   <YAxis tick={axisTick} axisLine={false} tickLine={false} width={28} />
                   <ReTooltip cursor={{ fill: "hsl(var(--surface-3) / 0.55)" }} contentStyle={tooltipStyle} />
-                  {RISK_STACK.map((item) => (
+                  {CLASS_STACK.map((item) => (
                     <Bar key={item.key} dataKey={item.key} name={item.label} stackId="a" fill={item.color} isAnimationActive={false} />
                   ))}
                 </BarChart>

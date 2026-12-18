@@ -21,6 +21,7 @@ export const DEFAULT_MAP_SETTINGS: MapSettings = {
   defaultZoom: DEFAULT_MAP_ZOOM,
   cartoApiKey: "",
   layerVisibility: {
+    tehsilAssessment: true,
     susceptibility: false,
     historicalExtent: false,
     rivers: false,

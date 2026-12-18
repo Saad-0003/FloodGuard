@@ -15,15 +15,15 @@ import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { ReportPreview } from "@/components/reports/report-preview";
 import { DEMO_REPORTS, REPORT_TEMPLATES } from "@/data/mockReports";
 import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locations";
-import { api } from "@/lib/api";
+import { api, IS_DEMO_MODE } from "@/lib/api";
 import { downloadDemoReportPdf } from "@/lib/pdf";
 import { useAppStore } from "@/lib/store/app-store";
 import { cn, formatDate } from "@/lib/utils";
-import type { ReportSection, RiskReport } from "@/lib/types";
+import { ApiError, type FloodAssessment, type ReportSection, type RiskReport } from "@/lib/types";
 
 const SECTIONS: Array<{ id: ReportSection; label: string; description: string }> = [
   { id: "mapSnapshot", label: "Map snapshot", description: "Schematic demo map preview" },
-  { id: "mlPrediction", label: "ML prediction summary", description: "Placeholder model outputs" },
+  { id: "mlPrediction", label: "ML prediction summary", description: "Real Level 1 assessment when covered; demo otherwise" },
   { id: "exposure", label: "Exposure statistics", description: "Illustrative buildings and people" },
   { id: "riskFactors", label: "Risk factors", description: "Demo input factors" },
   { id: "recommendations", label: "Preparedness recommendations", description: "General guidance" },
@@ -76,12 +76,46 @@ export function ReportsWorkspace() {
     setError("");
     setGenerating(true);
     try {
+      const chosenLocation = DEMO_LOCATIONS.find((l) => l.id === locationId);
+      let assessment: FloodAssessment | undefined;
+      let assessmentNote: string | undefined;
+
+      if (IS_DEMO_MODE) {
+        assessmentNote = "Demo mode is on — this report uses illustrative demo model values only.";
+      } else if (chosenLocation && Number.isFinite(chosenLocation.latitude) && Number.isFinite(chosenLocation.longitude)) {
+        try {
+          const outcome = await api.assess({
+            latitude: chosenLocation.latitude,
+            longitude: chosenLocation.longitude,
+          });
+          if (outcome.status === "success" && !outcome.meta.isMock) {
+            assessment = outcome;
+          } else if (outcome.status === "outside_coverage") {
+            assessmentNote = `No Level 1 assessment embedded: ${outcome.message}`;
+          } else {
+            assessmentNote = "No real Level 1 assessment embedded — only a mock result was available.";
+          }
+        } catch (err) {
+          assessmentNote =
+            err instanceof ApiError
+              ? `Real Level 1 assessment unavailable: ${err.message}`
+              : "Real Level 1 assessment unavailable because the backend could not be reached.";
+        }
+      } else {
+        assessmentNote = "No usable coordinates for the selected location — demo values only.";
+      }
+
       const report = await api.generateReport({
         province, district: district || "—", locationName, sections: selectedSections,
       });
-      addReport(report);
-      toast.success("Demo report generated", { description: "Preview is ready — download a sample PDF." });
-      setPreviewReport(report);
+      const enriched: RiskReport = { ...report, assessment, assessmentNote };
+      addReport(enriched);
+      toast.success(assessment ? "Report generated with real Level 1 assessment" : "Demo report generated", {
+        description: assessment
+          ? `${assessment.location.tehsilName} · ${assessment.prediction.predictedCategory} · other sections are demo.`
+          : assessmentNote ?? "Preview is ready — download a sample PDF.",
+      });
+      setPreviewReport(enriched);
       setPreviewOpen(true);
     } catch {
       toast.error("Report generation failed", { description: "The local demo adapter could not create the report." });
@@ -92,7 +126,11 @@ export function ReportsWorkspace() {
 
   function download(report: RiskReport) {
     downloadDemoReportPdf(report, report.sections, includeMap);
-    toast.success("PDF downloaded", { description: `${report.id} · clearly marked as demo.` });
+    toast.success("PDF downloaded", {
+      description: report.assessment
+        ? `${report.id} · includes a real Level 1 assessment for ${report.assessment.location.tehsilName}; other sections demo.`
+        : `${report.id} · clearly marked as demo.`,
+    });
   }
 
   function resetForm() {
@@ -108,7 +146,7 @@ export function ReportsWorkspace() {
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Reports</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            Browser PDF export · local demo content · verification: none
+            Browser PDF export · demo layout · embeds a real Level 1 assessment when the backend is available
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -257,7 +295,7 @@ export function ReportsWorkspace() {
               ) : (
                 <p className={cn("px-5 py-12 text-center text-xs text-muted-foreground")}>No reports match the selected filters.</p>
               )}
-              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground">{filteredReports.length} demo records shown · PDF export runs entirely in your browser.</p>
+              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground">{filteredReports.length} records shown · PDF export runs entirely in your browser.</p>
             </CardContent>
           </Card>
         </div>

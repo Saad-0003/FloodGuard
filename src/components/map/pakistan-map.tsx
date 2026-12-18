@@ -75,6 +75,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   const [formCoords, setFormCoords] = useState<[number, number]>([30.3753, 69.3451]);
   const [editingMarker, setEditingMarker] = useState<MapMarker | null>(null);
   const [externalSelection, setExternalSelection] = useState<ActiveSelection | null>(null);
+  const [pickedPoint, setPickedPoint] = useState<{ lat: number; lng: number } | null>(null);
 
   /* ---------- URL-driven selection (header search / cross-page links) ---------- */
   useEffect(() => {
@@ -124,6 +125,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   );
 
   const handleSelect = useCallback((item: ActiveSelection) => {
+    setPickedPoint(null);
     setSelection(item);
     setSelectedLocationId(item.id);
     if (highlightMode) {
@@ -214,6 +216,10 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
     onClusterChange: setCluster,
     mapApiRef,
     onMapClick: handleMapClick,
+    onMapInspect:
+      variant === "full"
+        ? (latlng: { lat: number; lng: number }) => setPickedPoint({ lat: latlng.lat, lng: latlng.lng })
+        : undefined,
     onSelect: handleSelect,
     onShapeCreated: handleShapeCreated,
     onDrawComplete: () => setDrawMode(null),
@@ -271,7 +277,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             <h1 className="text-[15px] font-semibold tracking-tight text-foreground">Risk map</h1>
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Pakistan · schematic overlays · not live data
+            Pakistan · tehsil-level Level 1 predictions · other overlays demo · not live data
           </p>
         </div>
 
@@ -279,13 +285,13 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="lg:hidden">
             <SlidersHorizontal className="h-3.5 w-3.5" /> Controls
           </Button>
-          <Button variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : undefined}>
+          <Button variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); setPickedPoint(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : undefined}>
             <Plus className="h-3.5 w-3.5" /> {addMode ? "Click map" : "Add marker"}
           </Button>
-          <Button variant={drawMode === "circle" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); }}>
+          <Button variant={drawMode === "circle" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); setPickedPoint(null); }}>
             <Circle className="h-3.5 w-3.5" /> Circle
           </Button>
-          <Button variant={drawMode === "polygon" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); }}>
+          <Button variant={drawMode === "polygon" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); setPickedPoint(null); }}>
             <Crosshair className="h-3.5 w-3.5" /> Polygon
           </Button>
           <Button variant={highlightMode ? "default" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer">
@@ -339,6 +345,40 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
 
         <div className="relative min-w-0 flex-1 p-3">
           <MapCanvas {...layerProps} />
+          {pickedPoint && (
+            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-foreground">Point selected on map</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                    {pickedPoint.lat.toFixed(5)}, {pickedPoint.lng.toFixed(5)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickedPoint(null)}
+                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground"
+                  aria-label="Dismiss picked point"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    router.push(`/ai-prediction?lat=${pickedPoint.lat}&lng=${pickedPoint.lng}`);
+                    setPickedPoint(null);
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> Assess this point
+                </Button>
+                <span className="text-[10px] leading-relaxed text-muted-foreground">
+                  Runs the Level 1 tehsil-level Decision Tree for the containing tehsil.
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

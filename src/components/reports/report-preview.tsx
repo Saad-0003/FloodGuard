@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RiskBadge } from "@/components/common/risk-badge";
 import { PREPAREDNESS_RECOMMENDATIONS } from "@/data/analytics";
+import { FLOOD_CLASS_COLORS, FLOOD_CLASS_LABELS } from "@/data/modelInfo";
 import { formatDate, formatNumber } from "@/lib/utils";
 import type { ReportSection, RiskReport } from "@/lib/types";
 
@@ -36,13 +37,31 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
         </DialogHeader>
 
         <div className="space-y-4 rounded-xl border border-border bg-surface-3 p-4">
-          <p className="text-[11px] font-medium text-signal-amber">Demo document · not an official report</p>
+          <p className="text-[11px] font-medium text-signal-amber">
+            {report.assessment
+              ? "Includes a real Level 1 Decision Tree assessment · other sections are demo"
+              : "Demo document · not an official report"}
+          </p>
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold tracking-tight">{report.title}</h3>
               <p className="mt-1 text-[12px] text-muted-foreground">{report.province} · {report.district} · {report.locationName}</p>
             </div>
-            <RiskBadge risk={report.demoPrediction} />
+            {report.assessment ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-foreground"
+                title="Level 1 Decision Tree prediction"
+              >
+                <span
+                  className="h-2 w-2 rounded-sm"
+                  style={{ backgroundColor: FLOOD_CLASS_COLORS[report.assessment.prediction.predictedClass] }}
+                  aria-hidden
+                />
+                {FLOOD_CLASS_LABELS[report.assessment.prediction.predictedClass]}
+              </span>
+            ) : (
+              <RiskBadge risk={report.demoPrediction} />
+            )}
           </div>
 
           {report.sections.includes("mapSnapshot") && (
@@ -61,10 +80,49 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           )}
 
           {report.sections.includes("mlPrediction") && (
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
-              <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo predicted class</p><p className="mt-0.5 text-[13px] font-semibold">{report.demoPrediction}</p></div>
-              <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo score</p><p className="mt-0.5 text-[13px] font-semibold tabular">{report.demoScore}/100</p></div>
-            </div>
+            report.assessment ? (
+              <div className="rounded-lg border border-border bg-card p-3">
+                <p className="text-[10px] font-medium text-muted-foreground">
+                  Level 1 Decision Tree assessment · {report.assessment.meta.observationPeriod} observed flood frequency
+                </p>
+                <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[13px] font-semibold text-foreground">{report.assessment.location.tehsilName}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {report.assessment.location.district} · {report.assessment.location.province} · {report.assessment.location.tehsilCode}
+                  </p>
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <div className="rounded-md border border-border bg-surface-3 p-2.5">
+                    <p className="text-[10px] text-muted-foreground">Predicted class</p>
+                    <p className="mt-0.5 text-[12px] font-semibold text-foreground">
+                      {report.assessment.prediction.predictedClass} — {FLOOD_CLASS_LABELS[report.assessment.prediction.predictedClass]}
+                    </p>
+                  </div>
+                  <div className="rounded-md border border-border bg-surface-3 p-2.5">
+                    <p className="text-[10px] text-muted-foreground">Model score (high-frequency probability)</p>
+                    <p className="mt-0.5 text-[12px] font-semibold tabular text-foreground">
+                      {report.assessment.prediction.modelScoreHighFrequency.toFixed(4)}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+                  {report.assessment.scopeWarning}
+                </p>
+                <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                  Assessment date: {formatDate(report.generatedAt, "dd MMM yyyy, HH:mm")} · {report.assessment.prediction.scoreInterpretation}
+                </p>
+              </div>
+            ) : (
+              <div>
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
+                  <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo predicted class</p><p className="mt-0.5 text-[13px] font-semibold">{report.demoPrediction}</p></div>
+                  <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo score</p><p className="mt-0.5 text-[13px] font-semibold tabular">{report.demoScore}/100</p></div>
+                </div>
+                <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+                  {report.assessmentNote ?? "Illustrative demo values only — no real Level 1 model assessment is included for this location."}
+                </p>
+              </div>
+            )
           )}
 
           {report.sections.includes("exposure") && (

@@ -36,7 +36,13 @@ export function downloadDemoReportPdf(
   doc.setFont("helvetica", "normal");
   doc.text("AI-Powered Flood Intelligence for Pakistan", margin, 22);
   doc.setFontSize(8);
-  doc.text("ILLUSTRATIVE DEMO REPORT — not an operational assessment", margin, 29);
+  doc.text(
+    report.assessment
+      ? "DEMO REPORT LAYOUT — includes a real Level 1 model assessment for one tehsil"
+      : "ILLUSTRATIVE DEMO REPORT — not an operational assessment",
+    margin,
+    29,
+  );
 
   y = 46;
   doc.setTextColor(30, 41, 59);
@@ -56,12 +62,17 @@ export function downloadDemoReportPdf(
 
   doc.setDrawColor(226, 232, 240);
   doc.setFillColor(255, 251, 235);
-  doc.roundedRect(margin, y, pageWidth - margin * 2, 12, 2, 2, "FD");
-  doc.setTextColor(146, 64, 14);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.text("DEMO NOTICE: All figures in this report are illustrative placeholders. No live data, trained models or verified measurements are used.", margin + 4, y + 7.5);
-  y += 18;
+  const notice = report.assessment
+    ? "DEMO NOTICE: Other sections use illustrative demo data. The ML prediction summary embeds a real Level 1 Decision Tree assessment for one tehsil; it is not a live flood warning."
+    : "DEMO NOTICE: All figures in this report are illustrative placeholders. No live data, trained models or verified measurements are used.";
+  const noticeLines = doc.splitTextToSize(notice, pageWidth - margin * 2 - 8);
+  const noticeHeight = Math.max(12, 5 + noticeLines.length * 4);
+  doc.roundedRect(margin, y, pageWidth - margin * 2, noticeHeight, 2, 2, "FD");
+  doc.setTextColor(146, 64, 14);
+  doc.text(noticeLines, margin + 4, y + 6);
+  y += noticeHeight + 6;
 
   if (includeMap && sections.includes("mapSnapshot")) {
     ensureSpace(62);
@@ -103,12 +114,21 @@ export function downloadDemoReportPdf(
     y += mapH + 10;
   }
 
-  const summary: Array<[string, string]> = [
-    ["Analysis location", report.locationName],
-    ["Demo predicted class", report.demoPrediction],
-    ["Demo susceptibility score", `${report.demoScore}/100`],
-    ["Included sections", sections.map((s) => SECTION_LABELS[s]).join(", ") || "None"],
-  ];
+  const summary: Array<[string, string]> = report.assessment
+    ? [
+        ["Analysis location", report.locationName],
+        ["Level 1 assessment", `${report.assessment.location.tehsilName} (${report.assessment.location.tehsilCode}) — ${report.assessment.prediction.predictedCategory}`],
+        ["Model score", `${report.assessment.prediction.modelScoreHighFrequency.toFixed(4)} (Decision Tree class probability)`],
+        ["Observation period", report.assessment.meta.observationPeriod],
+        ["Assessment date", new Date(report.generatedAt).toLocaleString()],
+        ["Included sections", sections.map((s) => SECTION_LABELS[s]).join(", ") || "None"],
+      ]
+    : [
+        ["Analysis location", report.locationName],
+        ["Demo predicted class", report.demoPrediction],
+        ["Demo susceptibility score", `${report.demoScore}/100`],
+        ["Included sections", sections.map((s) => SECTION_LABELS[s]).join(", ") || "None"],
+      ];
 
   ensureSpace(summary.length * 7 + 8);
   doc.setFont("helvetica", "bold");
@@ -119,26 +139,72 @@ export function downloadDemoReportPdf(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   summary.forEach(([label, value]) => {
-    ensureSpace(8);
+    const valueLines = doc.splitTextToSize(String(value), pageWidth - margin - (margin + 65));
+    ensureSpace(Math.max(8, valueLines.length * 5 + 3));
     doc.setTextColor(100, 116, 139);
     doc.text(label, margin, y);
     doc.setTextColor(30, 41, 59);
-    doc.text(String(value), margin + 65, y);
-    y += 6;
+    doc.text(valueLines, margin + 65, y);
+    y += Math.max(6, valueLines.length * 5 + 1);
   });
   y += 6;
 
   if (sections.includes("mlPrediction")) {
-    ensureSpace(26);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text("Demo ML prediction summary", margin, y);
-    y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.setTextColor(71, 85, 105);
-    doc.text(doc.splitTextToSize("Placeholder outputs are illustrative demo values. No real model prediction is included; these values must not be interpreted as predictions.", pageWidth - margin * 2), margin, y);
-    y += 14;
+    const assessment = report.assessment;
+    if (assessment) {
+      ensureSpace(40);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(30, 41, 59);
+      doc.text("Level 1 ML prediction summary — Decision Tree", margin, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      const lines = [
+        `Tehsil: ${assessment.location.tehsilName} (${assessment.location.tehsilCode}) · ${assessment.location.district} · ${assessment.location.province}`,
+        `Predicted class: ${assessment.prediction.predictedClass} — ${assessment.prediction.predictedCategory}`,
+        `Model score (high-frequency class probability): ${assessment.prediction.modelScoreHighFrequency.toFixed(4)}`,
+        `Observation period: ${assessment.meta.observationPeriod} · Model: ${assessment.meta.modelName}`,
+        `Assessment date: ${new Date(report.generatedAt).toLocaleString()}`,
+        `Score note: ${assessment.prediction.scoreInterpretation}`,
+        `Scope warning: ${assessment.scopeWarning}`,
+      ];
+      for (const line of lines) {
+        const wrapped = doc.splitTextToSize(line, pageWidth - margin * 2);
+        for (const part of wrapped) {
+          ensureSpace(6);
+          doc.text(part, margin, y);
+          y += 4.6;
+        }
+        y += 1.2;
+      }
+      y += 5;
+    } else {
+      ensureSpace(30);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(30, 41, 59);
+      doc.text("Demo ML prediction summary", margin, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      const demoNote = [
+        "Placeholder outputs are illustrative demo values. No real model prediction is included for this location; these values must not be interpreted as predictions.",
+        ...(report.assessmentNote ? [report.assessmentNote] : []),
+      ];
+      for (const line of demoNote) {
+        const wrapped = doc.splitTextToSize(line, pageWidth - margin * 2);
+        for (const part of wrapped) {
+          ensureSpace(6);
+          doc.text(part, margin, y);
+          y += 4.6;
+        }
+        y += 1.2;
+      }
+      y += 8;
+    }
   }
 
   if (sections.includes("exposure")) {
@@ -190,7 +256,10 @@ export function downloadDemoReportPdf(
   doc.line(margin, y, pageWidth - margin, y);
   doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
-  doc.text("FloodGuard AI · Academic CCA project · Frontend-only demo. Verify all information against official sources before use.", margin, y + 5);
+  const footer = report.assessment
+    ? "FloodGuard AI · Academic CCA project · Real Level 1 assessment embedded for one tehsil; other sections demo. Verify against official sources."
+    : "FloodGuard AI · Academic CCA project · Frontend-only demo. Verify all information against official sources before use.";
+  doc.text(doc.splitTextToSize(footer, pageWidth - margin * 2), margin, y + 5);
 
-  doc.save(`FloodGuard-${report.id}-DEMO.pdf`);
+  doc.save(`FloodGuard-${report.id}-${report.assessment ? "LEVEL1" : "DEMO"}.pdf`);
 }

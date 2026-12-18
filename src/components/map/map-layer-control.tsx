@@ -1,7 +1,8 @@
 "use client";
 
-import { Building2, CircleDot, Flame, Layers3, MapPinned, Mountain, Users, Waves } from "lucide-react";
+import { Building2, CircleDot, Flame, Layers3, Map as MapIcon, MapPinned, Mountain, Users, Waves } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { IS_DEMO_MODE } from "@/lib/api";
 import { useAppStore } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 import type { MapLayerId } from "@/lib/types";
@@ -14,6 +15,7 @@ interface LayerDefinition {
 }
 
 const LAYERS: LayerDefinition[] = [
+  { id: "tehsilAssessment", label: "Tehsil assessment (Level 1)", hint: IS_DEMO_MODE ? "Demo" : "Model", icon: MapIcon },
   { id: "susceptibility", label: "Susceptibility heatmap", hint: "Demo", icon: Flame },
   { id: "historicalExtent", label: "Historical flood extent", hint: "Demo", icon: Waves },
   { id: "rivers", label: "River network", hint: "Demo", icon: Mountain },
@@ -63,7 +65,9 @@ export function MapLayerControl({ className }: { className?: string }) {
       </div>
 
       <p className="text-[10px] leading-relaxed text-muted-foreground">
-        Overlays are schematic demo shapes — not observed extents.
+        {IS_DEMO_MODE
+          ? "All overlays are schematic demo shapes — not observed extents or model outputs."
+          : "Tehsil layer colours tehsil centroids with Level 1 Decision Tree predictions (historical 2022–2025 observed frequency, whole-tehsil scope). Other overlays are schematic demo shapes."}
       </p>
     </div>
   );
