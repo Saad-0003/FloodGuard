@@ -112,15 +112,15 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
             <div className="border-b border-border px-4 py-3">
               <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                This workspace runs on illustrative local demo data. No live monitoring, verified risk
-                rankings or trained model outputs are connected.
+                This workspace runs on illustrative local demo data. No live monitoring or verified risk
+                rankings. The prediction page uses a tehsil-level demo adapter aligned to the Level 1 model.
               </p>
             </div>
             <div className="divide-y divide-border text-[11px]">
               {[
                 ["Basemap", "OpenStreetMap"],
                 ["Datasets", "Local demo"],
-                ["Models", "Not connected"],
+                ["Models", "Level 1 Decision Tree (demo)"],
                 ["API", "Demo adapter"],
               ].map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between px-4 py-2">

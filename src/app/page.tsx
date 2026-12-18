@@ -57,7 +57,7 @@ export default function OverviewPage() {
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Overview</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            Pakistan · 12 focus areas · local demo dataset, models offline
+            Pakistan · 12 focus areas · local demo dataset · tehsil-level prediction demo
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -71,7 +71,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
       <div className="shrink-0 border-t border-border px-4 py-3.5">
         <div className="flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 py-1.5 text-[11px] text-muted-foreground">
           <Database className="h-3 w-3 shrink-0" />
-          <span className="truncate">Demo data · Models offline</span>
+          <span className="truncate">Demo data · Tehsil model demo</span>
         </div>
         <div className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
           <div className="flex items-center justify-between">

@@ -194,7 +194,7 @@ export default function SettingsPage() {
             </div>
             <p className="text-[13px] font-medium text-foreground">AI-powered flood intelligence for Pakistan</p>
             <p className="text-[12px] leading-relaxed text-muted-foreground">
-              FloodGuard AI is a frontend demonstration of a geospatial flood susceptibility and property exposure workspace. The interface is designed to connect later to a FastAPI backend with Decision Tree and Logistic Regression models trained separately by the team. This build intentionally contains no trained models, no live data and no operational predictions.
+              FloodGuard AI is a frontend demonstration of a geospatial flood intelligence workspace. The prediction page is being aligned to a Level 1 tehsil-level Decision Tree model, served later by a Flask API and trained separately by the team. Other flows use local demo data. This build has no live data and no operational predictions.
             </p>
             <Separator />
             <div className="grid gap-4 text-[12px] sm:grid-cols-2">

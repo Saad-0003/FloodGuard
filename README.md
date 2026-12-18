@@ -2,7 +2,7 @@
 
 **AI-Powered Flood Intelligence for Pakistan** — a polished, fully interactive frontend for a semester AI CCA project.
 
-> ⚠️ **This repository is frontend-only.** Every statistic, score, event, boundary and prediction shown in the app is **illustrative demo data**. No trained Decision Tree or Logistic Regression model, backend, live sensor feed or official disaster dataset is connected. No city is presented as currently flooded.
+> ⚠️ **This repository is frontend-only.** Every statistic, score, event, boundary and prediction shown in the app is **illustrative demo data**. The prediction page is being aligned to a **Level 1 tehsil-level Decision Tree** (historical observed flood frequency, 2022–2025) served by a future Flask API; in demo mode it runs a deterministic mock adapter in the real response shape. No Flask backend, live sensor feed or official disaster dataset is connected yet. No city is presented as currently flooded.
 
 ---
 
@@ -34,7 +34,7 @@ npm run start
 | --- | --- |
 | `/` | KPI cards, Recharts charts (distribution, province, seasonal), timeline, recent analyses, live map preview, quick actions |
 | `/risk-map` | Full-screen Leaflet workspace: basemap switching, 8 layer toggles, filters, search, markers, popups, detail drawer, clustering, custom markers, circle/polygon drawing, fullscreen, scale, legend |
-| `/ai-prediction` | Validated 10-input form, presets, map picker, simulated loading, demo result panel with model comparison, feature contributions, rule explanation |
+| `/ai-prediction` | Latitude/longitude form only (validation, sample points, map click-to-pick, Use my location), tehsil-level demo assessment in the real Decision Tree response shape, outside-coverage state, model score, global feature importance, scope warning and model info |
 | `/property-exposure` | Validated property profile, illustrative exposure calculation, nearby services, classification summary |
 | `/historical-floods` | Sample 2010/2011/2014/2022 events, year/region filters, timeline, statistics, before/after comparison slider, details drawer |
 | `/reports` | Configurable demo report, section selection, preview modal, browser-generated PDF, demo report history with filters |
@@ -66,20 +66,21 @@ src/
   app/                    App Router pages + global styles/layout
   components/
     brand/                Reusable wave-and-shield Logo
-    common/               StatCard, RiskBadge, RiskLegend, ChartCard, EmptyState,
-                          LoadingSkeleton, DemoDataBanner
+    common/               StatCard, RiskBadge, FloodFrequencyBadge, RiskLegend,
+                          ChartCard, EmptyState, LoadingSkeleton, DemoDataBanner
     layout/               AppSidebar, AppHeader, AppShell
     map/                  PakistanMap, MapCanvas, MapLayerControl,
                           FocusAreaMarker, CustomMarkerForm, LocationSearch, ClusterLayer
-    prediction/           PredictionWorkspace, PredictionResult, ModelComparisonCard
+    prediction/           PredictionWorkspace, PredictionResult, OutsideCoverageCard
     exposure/             ExposureWorkspace, ExposureCard
     historical/           HistoricalWorkspace, HistoricalEventCard, BeforeAfterCompare
     reports/              ReportsWorkspace, ReportPreview
     ui/                   shadcn/ui primitives
   data/                   Typed local demo datasets (locations, focusAreas, geo,
-                          mockPredictions, historicalEvents, mockReports, analytics)
+                          mockPredictions, mockTehsils, historicalEvents, mockReports,
+                          analytics) + verified modelInfo metadata
   lib/
-    api/                  Typed service contract + mock adapter + FastAPI placeholder adapter
+    api/                  Typed service contract + mock adapter + Flask API placeholder adapter
     hooks/                useDebounce, useLocalStorage
     store/                Shared app context (settings, markers, shapes, theme)
     navigation.ts         Route metadata
@@ -89,11 +90,11 @@ src/
     utils.ts              Formatting, risk colours and helpers
 ```
 
-Every requested interface (`Location`, `FocusArea`, `MapMarker`, `GeoJSONLayer`, `RiskPrediction`, `ModelComparison`, `PropertyExposure`, `HistoricalEvent`, `RiskReport`) lives in `src/lib/types.ts`.
+Shared interfaces including the Level 1 assessment contract (`AssessmentRequest`, `AssessmentOutcome`, `FloodAssessment`, `OutsideCoverage`) live in `src/lib/types.ts`.
 
 ---
 
-## Demo mode and the future FastAPI backend
+## Demo mode and the future Flask API backend
 
 Demo mode is on by default:
 
@@ -104,11 +105,11 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 
 `src/lib/api/index.ts` selects `mockApi` in demo mode and `httpApi` otherwise. UI code only imports `api`, so swapping backends does not touch components.
 
-- `mock-adapter.ts` returns clearly flagged demo data with simulated latency.
-- `http-adapter.ts` contains the intended endpoint calls (`/api/predict`, `/api/exposure`, `/api/reports`, …). **It is a placeholder and is not exercised in demo mode.**
-- `RiskPrediction`, `PropertyExposure` and `RiskReport` all carry `isDemo: true` where appropriate.
+- `mock-adapter.ts` returns clearly flagged demo data with simulated latency. `assess()` is deterministic and returns the real Level 1 response shape with `meta.isMock: true`, or `outside_coverage` for points outside Punjab, Sindh, Khyber Pakhtunkhwa and Balochistan.
+- `http-adapter.ts` contains the intended Flask API endpoint calls (`POST /api/v1/floodguard/assess`, `/api/exposure`, `/api/reports`, …). **It is a placeholder and is not exercised in demo mode.**
+- `PropertyExposure` and `RiskReport` carry `isDemo: true`; the assessment carries `meta.isMock`.
 
-When the trained models are ready, implement those FastAPI endpoints and set `NEXT_PUBLIC_DEMO_MODE=false`. The prediction form already posts a typed `PredictionInputs` payload that matches the service contract.
+When the Flask API and trained Level 1 Decision Tree are wired in, implement those endpoints and set `NEXT_PUBLIC_DEMO_MODE=false`. The prediction form posts a typed `AssessmentRequest` (`latitude`, `longitude`) that matches the service contract.
 
 ---
 
@@ -128,8 +129,8 @@ Leaflet map components are dynamically imported with `ssr: false` to avoid SSR/h
 
 ## Known demo constraints
 
-- Scores and exposure numbers are deterministic hand-authored estimates for UI demonstration — not model outputs.
-- Model comparison charts show static demo values, not evaluation metrics.
+- Dashboard scores, exposure numbers and map labels are deterministic hand-authored estimates for UI demonstration — not model outputs.
+- The prediction page uses a deterministic mock adapter in the real Level 1 tehsil-level Decision Tree response shape; it does not call the trained model yet. Global feature importance and test metrics in `src/data/modelInfo.ts` are the verified values for that model.
 - Province outlines and "historical flood extent" shapes are schematic drawings, not authoritative GIS data.
 - Nominatim search is disabled by default, low-volume only, and may be blocked by network/CORS policy; the local city dataset always works.
 - PDF files are generated in the browser with jsPDF and include a schematic map drawing instead of a captured basemap tile image.

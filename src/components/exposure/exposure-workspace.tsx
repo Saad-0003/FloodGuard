@@ -181,6 +181,11 @@ export function ExposureWorkspace() {
                     </Label>
                     <Input id={`exposure-${fieldItem.name}`} type="number" step="1" {...form.register(fieldItem.name)} />
                     {form.formState.errors[fieldItem.name] && <p className="text-[10px] text-destructive">Enter a valid value.</p>}
+                    {fieldItem.name === "susceptibilityScore" && (
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
+                        Illustrative scenario input — not produced by the flood model.
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

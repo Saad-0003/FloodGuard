@@ -137,7 +137,7 @@ export function downloadDemoReportPdf(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(71, 85, 105);
-    doc.text(doc.splitTextToSize("Placeholder outputs are shown for Decision Tree and Logistic Regression. No trained model is connected; these values must not be interpreted as predictions.", pageWidth - margin * 2), margin, y);
+    doc.text(doc.splitTextToSize("Placeholder outputs are illustrative demo values. No real model prediction is included; these values must not be interpreted as predictions.", pageWidth - margin * 2), margin, y);
     y += 14;
   }
 
