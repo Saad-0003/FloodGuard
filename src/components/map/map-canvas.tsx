@@ -214,7 +214,7 @@ function OverlayButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground max-sm:h-11 max-sm:w-11",
+        "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground max-md:h-11 max-md:w-11",
         active && "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20",
       )}
       style={{ zIndex: 900 }}
@@ -452,8 +452,8 @@ export default function MapCanvas({
                   <p className="mt-0.5 text-[11px] text-muted-foreground">{marker.category} · {marker.province}</p>
                   <p className="mt-2 text-[11px] text-muted-foreground">{marker.notes || "No notes added."}</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground max-sm:min-h-11 max-sm:px-3">Edit</button>
-                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-medium text-foreground max-sm:min-h-11 max-sm:px-3">Delete</button>
+                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground max-md:min-h-11 max-md:flex-1 max-md:px-3">Edit</button>
+                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-medium text-foreground max-md:min-h-11 max-md:flex-1 max-md:px-3">Delete</button>
                   </div>
                 </div>
               </Popup>
@@ -511,7 +511,7 @@ export default function MapCanvas({
 
       {/* Map overlay controls */}
       {!compact && (
-        <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2">
+        <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2 max-md:left-2 max-md:top-2">
           <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2/95 p-0.5 shadow-float backdrop-blur-sm">
             {MAP_STYLES.map((style) => (
               <button
@@ -519,7 +519,7 @@ export default function MapCanvas({
                 type="button"
                 onClick={() => onStyleChange(style)}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-3",
+                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-3",
                   mapStyle === style ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
                 )}
                 title={`${MAP_STYLE_LABELS[style]} basemap`}
@@ -536,19 +536,19 @@ export default function MapCanvas({
         </div>
       )}
 
-      <div className="absolute right-3 top-14 z-[900] flex flex-col gap-1.5">
-        <OverlayButton label="Zoom in" onClick={() => mapApiRef.current?.zoomIn()}><Plus className="h-4 w-4" /></OverlayButton>
-        <OverlayButton label="Zoom out" onClick={() => mapApiRef.current?.zoomOut()}><Minus className="h-4 w-4" /></OverlayButton>
-        <OverlayButton label="Fit Pakistan" onClick={() => mapApiRef.current?.fitPakistan()}><Move3d className="h-4 w-4" /></OverlayButton>
+      <div className="absolute right-3 top-14 z-[900] flex flex-col gap-1.5 max-md:right-2 max-md:top-14 max-md:gap-1">
+        <OverlayButton label="Zoom in" onClick={() => mapApiRef.current?.zoomIn()}><Plus className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
+        <OverlayButton label="Zoom out" onClick={() => mapApiRef.current?.zoomOut()}><Minus className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
+        <OverlayButton label="Fit Pakistan" onClick={() => mapApiRef.current?.fitPakistan()}><Move3d className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
         {!compact && (
           <>
-            <OverlayButton label="Toggle marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4" /></OverlayButton>
-            <OverlayButton label="Fullscreen map" onClick={toggleFullscreen}><Maximize2 className="h-4 w-4" /></OverlayButton>
+            <OverlayButton label="Toggle marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
+            <OverlayButton label="Fullscreen map" onClick={toggleFullscreen}><Maximize2 className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
           </>
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-md:bottom-2 max-md:left-2 max-md:max-w-[calc(100%-4rem)] max-md:truncate">
         <CircleIcon className="h-3 w-3 text-primary" />
         {layers.tehsilAssessment
           ? IS_DEMO_MODE

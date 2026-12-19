@@ -247,7 +247,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             else router.push(`/risk-map?loc=${item.id}&lat=${item.latitude}&lng=${item.longitude}&name=${encodeURIComponent(item.name)}&province=${encodeURIComponent(item.province)}`);
           }}
         />
-        <div className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-4.5rem)] rounded-lg border border-border bg-surface-2/90 px-3 py-2 backdrop-blur-sm max-sm:max-w-[calc(100%-1.5rem)] max-sm:px-2 max-sm:py-1.5">
+        <div className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-4.5rem)] rounded-lg border border-border bg-surface-2/90 px-3 py-2 backdrop-blur-sm max-md:left-2 max-md:top-2 max-md:max-w-[calc(100%-4rem)] max-md:px-2 max-md:py-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-[10px] font-medium text-muted-foreground">Risk</span>
             {RISK_ORDER.map((risk) => (
@@ -258,7 +258,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             ))}
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-8 left-3 z-[900] max-w-[calc(100%-1.5rem)] rounded-md border border-border bg-surface-2/90 px-2.5 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-sm:leading-snug">
+        <div className="pointer-events-none absolute bottom-8 left-3 z-[900] max-w-[calc(100%-1.5rem)] rounded-md border border-border bg-surface-2/90 px-2.5 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-md:bottom-2.5 max-md:left-2 max-md:max-w-[calc(100%-1rem)] max-md:px-2 max-md:leading-snug">
           {onMapClick || onPreviewSelect
             ? "Click the map to pick a point, or click a marker"
             : "Click a marker to open the full demo map"}
@@ -269,18 +269,18 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
 
   /* ----------------------------- Full variant ---------------------------- */
   return (
-    <div className={cn("fg-map-frame flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col max-sm:h-[calc(100dvh-3.5rem)] max-sm:min-h-[480px]", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 lg:px-5 max-sm:gap-2 max-sm:px-3">
+    <div className={cn("fg-map-frame flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col max-md:h-auto max-md:min-h-0", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 lg:px-5 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:px-3 max-md:py-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">Risk map</h1>
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground max-md:text-[20px]">Risk map</h1>
           </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
             Pakistan · tehsil-level Level 1 predictions · other overlays demo · not live data
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 max-sm:gap-2">
+        <div className="fg-no-scrollbar flex flex-wrap items-center gap-1.5 max-md:w-full max-md:flex-nowrap max-md:gap-2 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-1 [&>button]:max-md:shrink-0">
           <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="lg:hidden">
             <SlidersHorizontal className="h-3.5 w-3.5" /> Controls
           </Button>
@@ -303,6 +303,10 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             <X className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Clear</span>
           </Button>
         </div>
+      </div>
+
+      <div className="hidden border-b border-border bg-card px-3 py-2 max-md:block">
+        <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district…" compact showOnlineOption />
       </div>
 
       <div className="flex min-h-0 flex-1">
@@ -342,10 +346,10 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           />
         </aside>
 
-        <div className="relative min-w-0 flex-1 p-3 max-sm:p-2">
+        <div className="relative min-w-0 flex-1 p-3 max-md:h-[56svh] max-md:min-h-[340px] max-md:p-0">
           <MapCanvas {...layerProps} />
           {pickedPoint && (
-            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md">
+            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md max-md:bottom-3 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold text-foreground">Point selected on map</p>
@@ -356,15 +360,16 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
                 <button
                   type="button"
                   onClick={() => setPickedPoint(null)}
-                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground max-sm:inline-flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center max-sm:p-0"
+                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0"
                   aria-label="Dismiss picked point"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 max-md:grid max-md:grid-cols-1">
                 <Button
                   size="sm"
+                  className="max-md:w-full"
                   onClick={() => {
                     router.push(`/ai-prediction?lat=${pickedPoint.lat}&lng=${pickedPoint.lng}`);
                     setPickedPoint(null);
@@ -388,7 +393,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             <p className="text-[11px] text-muted-foreground">Demo annotation · {selection?.source ?? "—"}</p>
           </SheetHeader>
           {selection && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-sm:p-4">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-md:p-4">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -447,7 +452,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </Sheet>
 
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-[310px] p-0 max-sm:w-[min(88vw,340px)]">
+        <SheetContent side="left" className="w-[310px] p-0 max-md:w-[min(90vw,360px)]">
           <SheetHeader className="sr-only"><SheetTitle>Map controls</SheetTitle></SheetHeader>
           <div className="fg-scrollbar h-full overflow-y-auto p-3">
             <MapSidebarContent
@@ -523,7 +528,7 @@ function MapSidebarContent({
   const visibleMarkers = customMarkers.filter((m) => m.name.toLowerCase().includes(markerQuery.toLowerCase()));
 
   return (
-    <div className="space-y-4 p-4 max-sm:p-3">
+    <div className="space-y-4 p-4 max-md:p-3">
       <div>
         <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Search className="h-3.5 w-3.5" /> Search location
@@ -582,7 +587,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] max-sm:min-h-11 max-sm:py-2.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] max-md:min-h-11 max-md:py-2.5">
           <span>Show all focus areas</span>
           <Switch
             checked={showAll}
@@ -609,7 +614,7 @@ function MapSidebarContent({
                 key={area.id}
                 type="button"
                 onClick={() => onFocusArea(area)}
-                className="flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent/60 max-sm:min-h-11 max-sm:py-2.5"
+                className="flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent/60 max-md:min-h-11 max-md:py-2.5"
               >
                 <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[area.demoRisk] }} />
                 <span className="min-w-0 flex-1">
@@ -634,14 +639,14 @@ function MapSidebarContent({
         {visibleMarkers.length > 0 ? (
           <div className="space-y-1.5">
             {visibleMarkers.map((marker) => (
-              <div key={marker.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 max-sm:min-h-11 max-sm:py-1.5">
+              <div key={marker.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 max-md:min-h-11 max-md:py-1.5">
                 <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[marker.demoRisk] }} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12px] font-medium">{marker.name}</p>
                   <p className="truncate text-[10px] text-muted-foreground">{marker.category} · {marker.province}</p>
                 </div>
-                <button type="button" onClick={() => onEditMarker(marker)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-sm:inline-flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center max-sm:p-0" title="Edit marker" aria-label={`Edit marker ${marker.name}`}><Pencil className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => onDeleteMarker(marker.id)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive max-sm:inline-flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center max-sm:p-0" title="Delete marker" aria-label={`Delete marker ${marker.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => onEditMarker(marker)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0" title="Edit marker" aria-label={`Edit marker ${marker.name}`}><Pencil className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => onDeleteMarker(marker.id)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0" title="Delete marker" aria-label={`Delete marker ${marker.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             ))}
           </div>
@@ -654,15 +659,15 @@ function MapSidebarContent({
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <span>Drawn shapes: <strong className="text-foreground">{drawnCount}</strong></span>
             {drawnCount > 0 && (
-              <button type="button" onClick={onClearShapes} className="text-primary hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1">
+              <button type="button" onClick={onClearShapes} className="text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-1">
                 Clear all
               </button>
             )}
           </div>
           {drawnShapes.map((shape) => (
-            <div key={shape.id ?? String(shape.properties.label)} className="flex items-center justify-between rounded-lg border border-border bg-surface-3 px-2.5 py-1.5 text-[11px] max-sm:min-h-11 max-sm:py-2">
+            <div key={shape.id ?? String(shape.properties.label)} className="flex items-center justify-between rounded-lg border border-border bg-surface-3 px-2.5 py-1.5 text-[11px] max-md:min-h-11 max-md:py-2">
               <span className="truncate text-foreground">{String(shape.properties.label ?? "Demo annotation")}</span>
-              <button type="button" onClick={() => shape.id && onDeleteShape(shape.id)} className="rounded-md p-0.5 text-muted-foreground transition-colors hover:text-destructive max-sm:inline-flex max-sm:h-11 max-sm:w-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center max-sm:p-0" title="Delete shape" aria-label="Delete drawn shape">
+              <button type="button" onClick={() => shape.id && onDeleteShape(shape.id)} className="rounded-md p-0.5 text-muted-foreground transition-colors hover:text-destructive max-md:inline-flex max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:items-center max-md:justify-center max-md:p-0" title="Delete shape" aria-label="Delete drawn shape">
                 <Trash2 className="h-3 w-3" />
               </button>
             </div>

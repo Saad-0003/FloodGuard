@@ -6,7 +6,7 @@ import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 
 export default function RiskMapPage() {
   return (
-    <Suspense fallback={<LoadingSkeleton variant="map" className="m-3 h-[calc(100vh-7rem)] max-sm:m-2 max-sm:h-[calc(100dvh-6.5rem)]" />}>
+    <Suspense fallback={<LoadingSkeleton variant="map" className="m-3 h-[calc(100vh-7rem)] max-md:m-3 max-md:h-[56svh] max-md:min-h-[340px]" />}>
       <PakistanMap variant="full" />
     </Suspense>
   );

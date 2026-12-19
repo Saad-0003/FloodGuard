@@ -41,7 +41,7 @@ export function MapLayerControl({ className }: { className?: string }) {
           const Icon = layer.icon;
           const checked = settings.layerVisibility[layer.id] && (layer.id !== "customMarkers" || annotationsVisible);
           return (
-            <label key={layer.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-accent/60 max-sm:min-h-11 max-sm:px-2 max-sm:py-2.5">
+            <label key={layer.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:px-2 max-md:py-2.5">
               <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-foreground">{layer.label}</span>
               <span className="shrink-0 text-[10px] text-muted-foreground/80">{layer.hint}</span>
@@ -52,7 +52,7 @@ export function MapLayerControl({ className }: { className?: string }) {
                   setLayerVisibility(layer.id, value);
                 }}
                 aria-label={`Toggle ${layer.label}`}
-                className="h-4 w-7 scale-90 max-sm:scale-100"
+                className="h-4 w-7 scale-90 max-md:scale-100"
               />
             </label>
           );
