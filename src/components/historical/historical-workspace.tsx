@@ -45,7 +45,7 @@ const BeforeAfterCompare = dynamic(
     ssr: false,
     loading: () => (
       <div className="space-y-3">
-        <div className="h-[340px] w-full animate-pulse rounded-xl border border-border bg-surface-3 sm:h-[430px]" />
+        <div className="h-[340px] w-full animate-pulse rounded-xl border border-border bg-surface-3 sm:h-[430px] max-md:h-[min(50svh,320px)] max-md:min-h-[220px]" />
         <div className="h-7 w-full animate-pulse rounded-lg bg-surface-3" />
       </div>
     ),
@@ -241,35 +241,35 @@ export function HistoricalWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
+        <div className="fg-no-scrollbar flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-nowrap max-md:items-center max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-1 [&>*]:max-md:shrink-0">
           {loading ? (
-            <Badge variant="secondary" className="gap-1 max-sm:self-start">
+            <Badge variant="secondary" className="gap-1 self-start">
               <Loader2 className="h-3 w-3 animate-spin" />
               {dataSource === "archive" ? "Refreshing archive" : "Loading archive"}
             </Badge>
           ) : isArchive ? (
-            <Badge variant="brand" className="gap-1 max-sm:self-start">
+            <Badge variant="brand" className="gap-1 self-start">
               <ShieldCheck className="h-3 w-3" />
               Archive source
             </Badge>
           ) : (
-            <Badge variant="secondary" className="gap-1 max-sm:self-start">Sample data</Badge>
+            <Badge variant="secondary" className="gap-1 self-start">Sample data</Badge>
           )}
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-28 text-[12px] max-sm:w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-28 text-[12px] max-md:w-[124px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-8 w-44 text-[12px] max-sm:w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-44 text-[12px] max-md:w-[168px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" className="max-sm:w-full" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          <Button variant="outline" size="sm" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
         </div>
       </div>
 
@@ -339,7 +339,7 @@ export function HistoricalWorkspace() {
             <span className="text-[11px] text-muted-foreground">{events.length} shown</span>
           </div>
           {events.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 max-md:gap-3 sm:grid-cols-2">
               {events.map((event) => (
                 <HistoricalEventCard
                   key={event.id}
@@ -355,18 +355,18 @@ export function HistoricalWorkspace() {
         </div>
 
         <Card>
-          <CardHeader className="max-sm:p-4">
-            <CardTitle>Event timeline</CardTitle>
+          <CardHeader className="max-md:px-4 max-md:pb-3 max-md:pt-4">
+            <CardTitle className="max-md:text-[16px]">Event timeline</CardTitle>
             <CardDescription>
               {isArchive ? "Archive records in chronological order." : "Sample records in chronological order."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="max-sm:px-4 max-sm:pb-4">
-            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-sm:max-h-[420px]">
+          <CardContent className="max-md:px-4 max-md:pb-4">
+            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-md:max-h-[400px]">
               <div className="relative space-y-5 pl-5">
                 <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
                 {records.map((event) => (
-                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-sm:min-h-11 max-sm:py-1">
+                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-md:min-h-11 max-md:py-1">
                     <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary">{event.year}</p>
@@ -383,9 +383,9 @@ export function HistoricalWorkspace() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-sm:gap-2 max-sm:p-4">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-4 max-md:pb-3">
           <div className="min-w-0">
-            <CardTitle>Event map view</CardTitle>
+            <CardTitle className="max-md:text-[16px]">Event map view</CardTitle>
             <CardDescription className="mt-1">
               {isArchive
                 ? "Esri World Imagery satellite or OpenStreetMap street basemap for the selected archive event. Switch basemaps or toggle river-flow paths."
@@ -399,7 +399,7 @@ export function HistoricalWorkspace() {
               if (event) setCompareEvent(event);
             }}
           >
-            <SelectTrigger className="w-64 max-sm:w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-64 max-md:w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               {records.map((event) => (
                 <SelectItem key={event.id} value={event.id}>
@@ -409,7 +409,7 @@ export function HistoricalWorkspace() {
             </SelectContent>
           </Select>
         </CardHeader>
-        <CardContent className="max-sm:px-4 max-sm:pb-4">
+        <CardContent className="max-md:px-4 max-md:pb-4">
           <BeforeAfterCompare event={compareEvent} isArchive={isArchive} />
         </CardContent>
       </Card>
@@ -423,7 +423,7 @@ export function HistoricalWorkspace() {
             </p>
           </SheetHeader>
           {activeEvent && activeMetrics && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-sm:p-4">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-md:p-4">
               <div>
                 <Badge variant={isArchive ? "brand" : "secondary"} className="gap-1">
                   {isArchive && <ShieldCheck className="h-3 w-3" />}

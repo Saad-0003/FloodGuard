@@ -24,11 +24,11 @@ export function HistoricalEventCard({
   return (
     <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-line-strong">
       <div className="h-0.5 w-full bg-primary/60" />
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-4 max-md:p-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[20px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{event.year}</p>
-            <p className="mt-2 text-[13px] font-semibold leading-snug text-foreground">{event.name}</p>
+            <p className="mt-2 text-[13px] font-semibold leading-snug text-foreground max-md:text-[14px]">{event.name}</p>
             <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
               <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate">{event.locationLabel ?? event.province}</span>
@@ -73,8 +73,8 @@ export function HistoricalEventCard({
             </p>
           </div>
         </div>
-        <button type="button" onClick={onOpen} className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-medium text-primary hover:underline max-sm:min-h-11 max-sm:pt-2">
-          Open record <ArrowUpRight className="h-3 w-3" />
+        <button type="button" onClick={onOpen} className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-medium text-primary hover:underline max-md:min-h-11 max-md:w-full max-md:items-center max-md:justify-between max-md:border-t max-md:border-border max-md:pt-2 max-md:text-[13px]">
+          Open record <ArrowUpRight className="h-3 w-3 max-md:h-4 max-md:w-4" />
         </button>
       </div>
     </Card>
