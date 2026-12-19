@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { useAppStore } from "@/lib/store/app-store";
@@ -45,18 +44,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetContent side="left" className="w-[270px] border-0 bg-surface-1 p-0 max-sm:w-[min(84vw,300px)]">
-            <AppSidebar onNavigate={() => setMobileNavOpen(false)} className="h-full" />
-          </SheetContent>
-        </Sheet>
-
         <div
           className="transition-[padding] duration-200 ease-survey lg:pl-[var(--fg-sidebar-w)]"
           style={{ "--fg-sidebar-w": collapsed ? "0px" : "248px" } as React.CSSProperties}
         >
           <AppHeader
             onMenuClick={() => setMobileNavOpen(true)}
+            mobileNavOpen={mobileNavOpen}
+            onMobileNavOpenChange={setMobileNavOpen}
             sidebarCollapsed={collapsed}
             onToggleSidebar={() => {
               setCollapsed((value) => !value);

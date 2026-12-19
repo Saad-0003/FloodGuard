@@ -15,6 +15,43 @@ interface AppSidebarProps {
   onToggle?: () => void;
 }
 
+export function AppMobileNav({ onNavigate, className }: AppSidebarProps) {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Main navigation" className={cn("flex flex-col gap-3", className)}>
+      {GROUPS.map((group) => (
+        <div key={group}>
+          <p className="mb-1 px-3 text-[12px] font-medium text-muted-foreground/80">{group}</p>
+          <div className="flex flex-col gap-0.5">
+            {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+              const active = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-12 items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+                  )}
+                >
+                  <Icon className={cn("h-5 w-5 shrink-0", active ? "text-primary" : "text-muted-foreground/80")} />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
   const pathname = usePathname();
 
