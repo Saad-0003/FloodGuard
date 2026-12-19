@@ -61,22 +61,22 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto max-sm:max-h-[calc(100dvh-1.5rem)]">
-        <DialogHeader>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:gap-3 max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <DialogHeader className="max-md:pr-12">
           <DialogTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /> Report preview</DialogTitle>
           <DialogDescription>{report.id} · generated {formatDate(report.generatedAt, "dd MMM yyyy, HH:mm")}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 rounded-xl border border-border bg-surface-3 p-4 max-sm:p-3">
+        <div className="space-y-4 rounded-xl border border-border bg-surface-3 p-4 max-md:space-y-3 max-md:p-3">
           <p className="text-[11px] font-medium text-signal-amber">
             {report.assessment
               ? "Includes a real Level 1 Decision Tree assessment · other sections are demo"
               : "Demo document · not an official report"}
           </p>
-          <div className="flex items-start justify-between gap-3 max-sm:flex-col max-sm:gap-2">
+          <div className="flex items-start justify-between gap-3 max-md:flex-col max-md:gap-2">
             <div className="min-w-0">
-              <h3 className="text-lg font-semibold tracking-tight max-sm:break-words">{report.title}</h3>
-              <p className="mt-1 text-[12px] text-muted-foreground max-sm:break-words">{report.province} · {report.district} · {report.locationName}</p>
+              <h3 className="text-lg font-semibold tracking-tight max-md:break-words">{report.title}</h3>
+              <p className="mt-1 text-[12px] text-muted-foreground max-md:break-words">{report.province} · {report.district} · {report.locationName}</p>
             </div>
             {report.assessment ? (
               <span
@@ -129,7 +129,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
                     {report.assessment.location.district} · {report.assessment.location.province} · {report.assessment.location.tehsilCode}
                   </p>
                 </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2 max-sm:grid-cols-1">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 max-md:grid-cols-1">
                   <div className="rounded-md border border-border bg-surface-3 p-2.5">
                     <p className="text-[10px] text-muted-foreground">Predicted class</p>
                     <p className="mt-0.5 text-[12px] font-semibold text-foreground">
@@ -152,7 +152,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
               </div>
             ) : (
               <div>
-                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-sm:grid-cols-1">
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-md:grid-cols-1">
                   <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo predicted class</p><p className="mt-0.5 text-[13px] font-semibold">{report.demoPrediction}</p></div>
                   <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo score</p><p className="mt-0.5 text-[13px] font-semibold tabular">{report.demoScore}/100</p></div>
                 </div>
@@ -164,7 +164,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           )}
 
           {report.sections.includes("exposure") && (
-            <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+            <div className="grid grid-cols-2 gap-3 max-md:gap-2">
               <div className="rounded-lg border border-border bg-card p-3"><p className="text-[10px] font-medium text-muted-foreground">Buildings (demo)</p><p className="mt-1 text-[13px] font-semibold tabular text-foreground">{formatNumber(12400)}</p></div>
               <div className="rounded-lg border border-border bg-card p-3"><p className="text-[10px] font-medium text-muted-foreground">Population (demo)</p><p className="mt-1 text-[13px] font-semibold tabular text-foreground">{formatNumber(58000)}</p></div>
             </div>
@@ -191,7 +191,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="max-md:[&>*]:h-11 max-md:[&>*]:w-full">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
           <Button onClick={onDownload}><Download className="h-4 w-4" /> Download PDF</Button>
         </DialogFooter>

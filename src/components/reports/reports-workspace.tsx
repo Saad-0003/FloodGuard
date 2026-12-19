@@ -306,12 +306,12 @@ export function ReportsWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Reports</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">Browser PDF export</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:gap-1.5">
-          <Button ref={mapButtonRef} variant="outline" size="sm" className="max-sm:flex-1" onClick={() => setMapOpen(true)}>
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+          <Button ref={mapButtonRef} variant="outline" size="sm" className="max-md:order-2 max-md:h-11 max-md:w-full" onClick={() => setMapOpen(true)}>
             <MapPinned className="h-3.5 w-3.5" /> Pick on map
           </Button>
-          <Button variant="outline" size="sm" className="max-sm:flex-1" onClick={resetForm}><RotateCcw className="h-3.5 w-3.5" /> Reset form</Button>
-          <Button size="sm" className="max-sm:flex-1 max-sm:basis-full" onClick={generate} disabled={generating}>
+          <Button variant="outline" size="sm" className="max-md:order-3 max-md:h-11 max-md:w-full" onClick={resetForm}><RotateCcw className="h-3.5 w-3.5" /> Reset form</Button>
+          <Button size="sm" className="max-md:order-first max-md:col-span-2 max-md:h-11 max-md:w-full" onClick={generate} disabled={generating}>
             <FileBarChart className="h-3.5 w-3.5" /> {generating ? "Generating…" : "Generate report"}
           </Button>
         </div>
@@ -319,11 +319,11 @@ export function ReportsWorkspace() {
 
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="min-w-0 xl:col-span-2">
-          <CardHeader className="max-sm:px-4 max-sm:py-4">
-            <CardTitle className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-muted-foreground" /> Report configuration</CardTitle>
+          <CardHeader className="max-md:px-4 max-md:py-4">
+            <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><Settings2 className="h-4 w-4 text-muted-foreground" /> Report configuration</CardTitle>
             <CardDescription>Select the demo scope and content to include.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5 max-sm:space-y-4 max-sm:px-4 max-sm:pb-4">
+          <CardContent className="space-y-5 max-md:space-y-4 max-md:px-4 max-md:pb-4">
             <div className="space-y-1.5">
               <Label>Template</Label>
               <Select value={template} onValueChange={applyTemplate}>
@@ -411,18 +411,18 @@ export function ReportsWorkspace() {
               <Label>Included sections</Label>
               <div className="space-y-0.5 rounded-lg border border-border p-1.5">
                 {SECTIONS.map((section) => (
-                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-sm:min-h-11 max-sm:items-center max-sm:gap-3 max-sm:px-3 max-sm:py-2">
-                    <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-sm:mt-0" />
-                    <span className="max-sm:min-w-0 max-sm:flex-1">
-                      <span className="block text-[12px] font-medium">{section.label}</span>
-                      <span className="block text-[10px] text-muted-foreground">{section.description}</span>
+                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:px-3 max-md:py-2">
+                    <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-md:mt-0" />
+                    <span className="max-md:min-w-0 max-md:flex-1">
+                      <span className="block text-[12px] font-medium max-md:text-[14px]">{section.label}</span>
+                      <span className="block text-[10px] text-muted-foreground max-md:text-[12px] max-md:leading-snug">{section.description}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-sm:min-h-11 max-sm:gap-3 max-sm:py-2.5">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-md:min-h-11 max-md:gap-3 max-md:py-2.5 max-md:text-[13px]">
               <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include map snapshot in PDF
             </label>
 
@@ -434,14 +434,14 @@ export function ReportsWorkspace() {
 
         <div className="min-w-0 xl:col-span-3">
           <Card>
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-sm:px-4 max-sm:py-3.5">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:px-4 max-md:py-4">
               <div className="min-w-0">
-                <CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" /> Report history</CardTitle>
+                <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><FileText className="h-4 w-4 text-muted-foreground" /> Report history</CardTitle>
                 <CardDescription className="mt-1">Demo records plus reports generated in this session.</CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col">
+              <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-8 w-36 text-xs max-sm:w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 w-36 text-xs max-md:h-11 max-md:w-full max-md:text-[13px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="All statuses">All statuses</SelectItem>
                     <SelectItem value="Ready">Ready</SelectItem>
@@ -449,7 +449,7 @@ export function ReportsWorkspace() {
                   </SelectContent>
                 </Select>
                 <Select value={provinceFilter} onValueChange={setProvinceFilter}>
-                  <SelectTrigger className="h-8 w-44 text-xs max-sm:w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 w-44 text-xs max-md:h-11 max-md:w-full max-md:text-[13px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="All provinces">All provinces</SelectItem>
                     {PROVINCES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -459,7 +459,7 @@ export function ReportsWorkspace() {
             </CardHeader>
             <CardContent className="px-0">
               {filteredReports.length > 0 ? (
-                <Table className="max-sm:min-w-[560px]">
+                <Table className="max-md:min-w-[540px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Report</TableHead>
@@ -472,8 +472,8 @@ export function ReportsWorkspace() {
                     {filteredReports.map((report) => (
                       <TableRow key={report.id}>
                         <TableCell>
-                          <p className="max-w-[240px] truncate text-xs font-medium">{report.title}</p>
-                          <p className="text-[10px] text-muted-foreground">{report.id} · {report.province}</p>
+                          <p className="max-w-[240px] truncate text-xs font-medium max-md:max-w-[200px] max-md:text-[13px]">{report.title}</p>
+                          <p className="text-[10px] text-muted-foreground max-md:text-[12px]">{report.id} · {report.province}</p>
                         </TableCell>
                         <TableCell>
                           <Badge variant={report.status === "Ready" ? "brand" : "secondary"} className="text-[10px]">{report.status}</Badge>
@@ -481,8 +481,8 @@ export function ReportsWorkspace() {
                         <TableCell className="text-[11px] text-muted-foreground">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-7 w-7 max-sm:h-11 max-sm:w-11" title="Preview" aria-label="Preview report" onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5" /></Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 max-sm:h-11 max-sm:w-11" title="Download PDF" aria-label="Download PDF" disabled={downloadingId === report.id} onClick={() => void download(report)}><Download className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11" title="Preview" aria-label="Preview report" onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11" title="Download PDF" aria-label="Download PDF" disabled={downloadingId === report.id} onClick={() => void download(report)}><Download className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -492,7 +492,7 @@ export function ReportsWorkspace() {
               ) : (
                 <p className={cn("px-5 py-12 text-center text-xs text-muted-foreground")}>No reports match the selected filters.</p>
               )}
-              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground max-sm:px-4">{filteredReports.length} records shown.</p>
+              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground max-md:px-4 max-md:text-[12px]">{filteredReports.length} records shown.</p>
             </CardContent>
           </Card>
         </div>

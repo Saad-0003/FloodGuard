@@ -96,22 +96,22 @@ export function ReportMapPicker({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-4xl"
+        className="max-w-4xl max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:gap-3 max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           returnFocusRef.current?.focus();
         }}
       >
-        <DialogHeader>
+        <DialogHeader className="max-md:pr-10">
           <DialogTitle>Pick a location on the map</DialogTitle>
           <DialogDescription>
             Click anywhere on the map to use that point, or click a marker to copy its coordinates.
           </DialogDescription>
         </DialogHeader>
-        <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[260px]" />}>
+        <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-md:h-[min(52svh,420px)] max-md:min-h-[260px]" />}>
           <PakistanMap
             variant="preview"
-            heightClassName="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[260px]"
+            heightClassName="h-[420px] max-md:h-[min(52svh,420px)] max-md:min-h-[260px]"
             onPreviewSelect={pickMarker}
             onMapClick={pickPoint}
           />
