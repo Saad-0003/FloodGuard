@@ -101,9 +101,9 @@ export function ExposureWorkspace() {
             Building profile · illustrative calculation · local demo source
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
-          <Button size="sm" form="exposure-form" type="submit" disabled={loading}>
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:gap-1.5">
+          <Button variant="outline" size="sm" className="max-sm:flex-1" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
+          <Button size="sm" className="max-sm:flex-1" form="exposure-form" type="submit" disabled={loading}>
             <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
         </div>
@@ -111,11 +111,11 @@ export function ExposureWorkspace() {
 
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle className="flex items-center gap-2"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
             <CardDescription>Choose a demo location and describe the building.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-4 max-sm:pb-4">
             <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-1.5">
                 <Label>Location</Label>
@@ -194,7 +194,7 @@ export function ExposureWorkspace() {
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="fg-section-title">Exposure result</h2>
             {result && <span className="text-[11px] text-muted-foreground">Illustrative · demo</span>}
           </div>
@@ -203,7 +203,7 @@ export function ExposureWorkspace() {
           ) : result ? (
             <ExposureCard exposure={result} />
           ) : (
-            <Card className="min-h-[380px]">
+            <Card className="min-h-[380px] max-sm:min-h-[260px]">
               <EmptyState icon={Building2} title="No exposure estimate yet" description="Complete the property profile and choose Assess exposure to preview a demo estimate." action={<Button variant="outline" form="exposure-form" type="submit">Assess exposure</Button>} />
             </Card>
           )}
