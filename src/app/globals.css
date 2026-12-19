@@ -183,6 +183,15 @@
     @apply rounded-lg border border-border bg-surface-3;
   }
 
+  .fg-no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .fg-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Soft depth: one inset highlight, never a glow. */
   .fg-surface {
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
@@ -377,8 +386,48 @@
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
+/* Phone layout helpers: mobile-only overrides live after utilities so they
+   beat the base utility classes without touching desktop (>=768px). */
+@media (max-width: 767.98px) {
+  .fg-page {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .fg-page-header {
+    margin-bottom: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .fg-panel-head {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .fg-section-title {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .fg-label,
+  .fg-chip,
+  .fg-mono {
+    font-size: 0.75rem;
+  }
+
+  /* Readable meta floor: nothing below 12px on phone surfaces. */
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+}
+
 /* Touch-friendly map controls and popups on phones (desktop rules above untouched). */
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .leaflet-bar a,
   .leaflet-control-zoom a {
     width: 44px !important;
@@ -388,7 +437,9 @@
   }
 
   .leaflet-popup-content {
-    width: min(240px, calc(100vw - 3.5rem)) !important;
+    width: min(260px, calc(100vw - 3.5rem)) !important;
+    margin: 10px 12px !important;
+    font-size: 12px;
   }
 
   .leaflet-popup-content-wrapper {
