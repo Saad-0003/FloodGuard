@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Database, ExternalLink, Info, KeyRound, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
+import { ChevronDown, Database, ExternalLink, Info, KeyRound, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
 import { MAP_STYLE_LABELS } from "@/lib/map-config";
 import { DEFAULT_MAP_SETTINGS, useAppStore, type ThemePreference } from "@/lib/store/app-store";
 import type { MapLayerId, MapStyle } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const LAYER_LABELS: Array<{ id: MapLayerId; label: string }> = [
   { id: "tehsilAssessment", label: "Tehsil assessment (Level 1)" },
@@ -40,6 +41,7 @@ export default function SettingsPage() {
   const { settings, updateSettings, setLayerVisibility, theme, setTheme, customMarkers, drawnShapes, clearCustomMarkers } = useAppStore();
   const [apiKey, setApiKey] = useState(settings.cartoApiKey);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const defaultLocationId = DEMO_LOCATIONS.find(
     (l) => Math.abs(l.latitude - settings.defaultCenter[0]) < 0.001 && Math.abs(l.longitude - settings.defaultCenter[1]) < 0.001,
   )?.id ?? "pakistan-overview";
@@ -188,11 +190,36 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4 text-muted-foreground" /> About FloodGuard AI</CardTitle>
-            <CardDescription>Model facts, evaluation metrics, data attribution and limitations.</CardDescription>
-          </CardHeader>
+        <Card className="overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={aboutOpen}
+            aria-controls="about-floodguard-content"
+            onClick={() => setAboutOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-3 p-5 text-left transition-colors hover:bg-surface-3/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <CardHeader className="min-w-0 p-0">
+              <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4 text-muted-foreground" /> About FloodGuard AI</CardTitle>
+              <CardDescription>Model facts, evaluation metrics, data attribution and limitations.</CardDescription>
+            </CardHeader>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn(
+                "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out",
+                aboutOpen && "rotate-180",
+              )}
+            />
+          </button>
+          <div
+            id="about-floodguard-content"
+            aria-hidden={!aboutOpen}
+            inert={!aboutOpen}
+            className={cn(
+              "grid transition-[grid-template-rows] duration-200 ease-out",
+              aboutOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
           <CardContent className="space-y-5">
             <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-surface-3 p-4">
               <Logo />
@@ -281,10 +308,21 @@ export default function SettingsPage() {
 
             <Separator />
 
-            <div className="grid gap-4 text-[12px] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 text-[12px]">
+              <div>
+                <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Limitations & disclaimer</p>
+                <ul className="mt-2 max-w-3xl space-y-1.5 leading-relaxed text-muted-foreground">
+                  {MODEL_LIMITATIONS.map((limitation) => (
+                    <li key={limitation}>· {limitation}</li>
+                  ))}
+                  <li>· No live disaster monitoring, sensor feed or official alert is provided.</li>
+                  <li>· No city is labelled as currently flooded; verify any decision against official sources.</li>
+                </ul>
+              </div>
+              <Separator />
               <div>
                 <p className="flex items-center gap-2 font-semibold"><Database className="h-4 w-4 text-muted-foreground" /> Data attribution</p>
-                <ul className="mt-2 space-y-2 leading-relaxed text-muted-foreground">
+                <ul className="mt-2 max-w-3xl space-y-2 leading-relaxed text-muted-foreground">
                   <li>
                     <span className="font-medium text-foreground">{MODEL_ATTRIBUTION.floodLabels.title}.</span>{" "}
                     {MODEL_ATTRIBUTION.floodLabels.citation}{" "}
@@ -314,18 +352,10 @@ export default function SettingsPage() {
                   <li>· Other overlays, exposure figures and historical event cards: locally authored demo content.</li>
                 </ul>
               </div>
-              <div>
-                <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Limitations & disclaimer</p>
-                <ul className="mt-2 space-y-1.5 leading-relaxed text-muted-foreground">
-                  {MODEL_LIMITATIONS.map((limitation) => (
-                    <li key={limitation}>· {limitation}</li>
-                  ))}
-                  <li>· No live disaster monitoring, sensor feed or official alert is provided.</li>
-                  <li>· No city is labelled as currently flooded; verify any decision against official sources.</li>
-                </ul>
-              </div>
             </div>
           </CardContent>
+            </div>
+          </div>
         </Card>
       </div>
 
