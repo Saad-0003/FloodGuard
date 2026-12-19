@@ -121,7 +121,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1/95 px-3 text-foreground backdrop-blur-md lg:px-4">
+    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4">
       <Button
         variant="ghost"
         size="icon"
