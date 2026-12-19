@@ -11,47 +11,47 @@ export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
     <div className="space-y-4">
       <Card className="overflow-hidden">
         <div className="h-0.5 w-full" style={{ backgroundColor: RISK_COLORS[exposure.classification] }} />
-        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-sm:px-4 max-sm:py-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-md:flex-col max-md:gap-2 max-md:px-4 max-md:py-3.5">
           <div className="min-w-0">
             <p className="fg-label">Exposure classification</p>
-            <p className="mt-1 truncate text-[15px] font-semibold tracking-tight text-foreground max-sm:whitespace-normal max-sm:break-words max-sm:overflow-visible">
+            <p className="mt-1 truncate text-[15px] font-semibold tracking-tight text-foreground max-md:whitespace-normal max-md:break-words max-md:overflow-visible max-md:text-[16px]">
               {exposure.propertyCategory} · {exposure.buildingType}
             </p>
           </div>
           <RiskBadge risk={exposure.classification} />
         </div>
-        <div className="grid gap-px border-t border-border bg-border sm:grid-cols-3">
-          <div className="bg-card px-5 py-4 max-sm:px-4 max-sm:py-3.5">
+        <div className="grid gap-px border-t border-border bg-border sm:grid-cols-3 max-md:grid-cols-2">
+          <div className="bg-card px-5 py-4 max-md:col-span-2 max-md:px-4 max-md:py-3">
             <p className="fg-label">Location</p>
-            <p className="mt-1 truncate text-[12px] font-medium text-foreground max-sm:whitespace-normal max-sm:break-words max-sm:overflow-visible">{exposure.locationName}</p>
+            <p className="mt-1 truncate text-[12px] font-medium text-foreground max-md:whitespace-normal max-md:break-words max-md:overflow-visible max-md:text-[13px]">{exposure.locationName}</p>
           </div>
-          <div className="bg-card px-5 py-4 max-sm:px-4 max-sm:py-3.5">
+          <div className="bg-card px-5 py-4 max-md:px-4 max-md:py-3">
             <p className="fg-label">Adjusted score</p>
-            <p className="mt-1 text-[15px] font-semibold tabular text-foreground" data-telemetry>{exposure.susceptibilityScore}/100</p>
+            <p className="mt-1 text-[15px] font-semibold tabular text-foreground max-md:text-[17px]" data-telemetry>{exposure.susceptibilityScore}/100</p>
           </div>
-          <div className="bg-card px-5 py-4 max-sm:px-4 max-sm:py-3.5">
+          <div className="bg-card px-5 py-4 max-md:px-4 max-md:py-3">
             <p className="fg-label">Input density</p>
-            <p className="mt-1 text-[15px] font-semibold tabular text-foreground" data-telemetry>{formatNumber(exposure.populationDensity)}/km²</p>
+            <p className="mt-1 text-[15px] font-semibold tabular text-foreground max-md:text-[17px]" data-telemetry>{formatNumber(exposure.populationDensity)}/km²</p>
           </div>
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Card className="p-4">
+      <div className="grid gap-3 sm:grid-cols-2 max-md:grid-cols-2 max-md:gap-2">
+        <Card className="p-4 max-md:min-w-0 max-md:p-3">
           <div className="flex items-center gap-2">
-            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <p className="fg-label">Exposed buildings</p>
           </div>
-          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedBuildings)}</p>
-          <p className="mt-2 text-[10px] font-medium text-muted-foreground">Illustrative estimate</p>
+          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground max-md:mt-2 max-md:text-[21px]" data-telemetry>{formatNumber(exposure.estimatedExposedBuildings)}</p>
+          <p className="mt-2 text-[10px] font-medium text-muted-foreground max-md:mt-1.5 max-md:text-[12px]">Illustrative estimate</p>
         </Card>
-        <Card className="p-4">
+        <Card className="p-4 max-md:min-w-0 max-md:p-3">
           <div className="flex items-center gap-2">
-            <HeartPulse className="h-3.5 w-3.5 text-muted-foreground" />
+            <HeartPulse className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <p className="fg-label">Exposed population</p>
           </div>
-          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{formatNumber(exposure.estimatedExposedPopulation)}</p>
-          <p className="mt-2 text-[10px] font-medium text-muted-foreground">Illustrative estimate</p>
+          <p className="mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular text-foreground max-md:mt-2 max-md:text-[21px]" data-telemetry>{formatNumber(exposure.estimatedExposedPopulation)}</p>
+          <p className="mt-2 text-[10px] font-medium text-muted-foreground max-md:mt-1.5 max-md:text-[12px]">Illustrative estimate</p>
         </Card>
       </div>
 
@@ -66,9 +66,9 @@ export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
             ["Building type", exposure.buildingType],
             ["Category", exposure.propertyCategory],
           ].map(([label, value]) => (
-            <div key={label} className="bg-card px-4 py-3 max-sm:px-3">
-              <p className="text-[10px] font-medium text-muted-foreground">{label}</p>
-              <p className="mt-1 truncate text-[12px] font-medium text-foreground max-sm:whitespace-normal max-sm:break-words max-sm:overflow-visible" data-telemetry={label === "Floors" ? true : undefined}>{value}</p>
+            <div key={label} className="bg-card px-4 py-3 max-md:px-3 max-md:py-2.5">
+              <p className="text-[10px] font-medium text-muted-foreground max-md:text-[12px]">{label}</p>
+              <p className="mt-1 truncate text-[12px] font-medium text-foreground max-md:whitespace-normal max-md:break-words max-md:overflow-visible max-md:text-[13px]" data-telemetry={label === "Floors" ? true : undefined}>{value}</p>
             </div>
           ))}
         </div>
@@ -79,16 +79,16 @@ export function ExposureCard({ exposure }: { exposure: PropertyExposure }) {
           <p className="fg-label flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5 text-muted-foreground" /> Critical services (demo counts)</p>
         </div>
         <div className="divide-y divide-border">
-          <div className="flex items-center justify-between gap-3 px-5 py-3 max-sm:px-4">
-            <span className="text-[12px] text-muted-foreground">Hospitals within assessment area</span>
-            <span className="text-[12px] font-medium tabular text-foreground" data-telemetry>{exposure.nearbyHospitals}</span>
+          <div className="flex items-center justify-between gap-3 px-5 py-3 max-md:px-4">
+            <span className="text-[12px] text-muted-foreground max-md:text-[13px]">Hospitals within assessment area</span>
+            <span className="text-[12px] font-medium tabular text-foreground max-md:text-[14px]" data-telemetry>{exposure.nearbyHospitals}</span>
           </div>
-          <div className="flex items-center justify-between gap-3 px-5 py-3 max-sm:px-4">
-            <span className="text-[12px] text-muted-foreground">Schools within assessment area</span>
-            <span className="text-[12px] font-medium tabular text-foreground" data-telemetry>{exposure.nearbySchools}</span>
+          <div className="flex items-center justify-between gap-3 px-5 py-3 max-md:px-4">
+            <span className="text-[12px] text-muted-foreground max-md:text-[13px]">Schools within assessment area</span>
+            <span className="text-[12px] font-medium tabular text-foreground max-md:text-[14px]" data-telemetry>{exposure.nearbySchools}</span>
           </div>
         </div>
-        <p className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground max-sm:px-4">
+        <p className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground max-md:px-4 max-md:text-[12px]">
           {exposure.summary}
         </p>
       </Card>

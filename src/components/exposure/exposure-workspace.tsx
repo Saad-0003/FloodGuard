@@ -101,24 +101,24 @@ export function ExposureWorkspace() {
             Building profile · illustrative calculation · local demo source
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:gap-1.5">
-          <Button variant="outline" size="sm" className="max-sm:flex-1" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
-          <Button size="sm" className="max-sm:flex-1" form="exposure-form" type="submit" disabled={loading}>
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-1 max-md:gap-2">
+          <Button size="sm" className="max-md:order-first max-md:h-12 max-md:w-full" form="exposure-form" type="submit" disabled={loading}>
             <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
+          <Button variant="outline" size="sm" className="max-md:h-10 max-md:w-full" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
         </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-2">
-          <CardHeader className="max-sm:p-4">
-            <CardTitle className="flex items-center gap-2"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
+        <Card className="min-w-0 xl:col-span-2">
+          <CardHeader className="max-md:p-4">
+            <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
             <CardDescription>Choose a demo location and describe the building.</CardDescription>
           </CardHeader>
-          <CardContent className="max-sm:px-4 max-sm:pb-4">
-            <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <CardContent className="max-md:px-4 max-md:pb-4">
+            <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-md:space-y-3.5">
               <div className="space-y-1.5">
-                <Label>Location</Label>
+                <Label className="max-md:text-[13px]">Location</Label>
                 <Controller control={form.control} name="locationId" render={({ field }) => (
                   <Select value={field.value} onValueChange={(value) => {
                     field.onChange(value);
@@ -136,9 +136,9 @@ export function ExposureWorkspace() {
                 {form.formState.errors.locationId && <p className="text-[10px] text-destructive">Select a location.</p>}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 max-md:gap-3.5">
                 <div className="space-y-1.5">
-                  <Label>Property category</Label>
+                  <Label className="max-md:text-[13px]">Property category</Label>
                   <Controller control={form.control} name="propertyCategory" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -149,7 +149,7 @@ export function ExposureWorkspace() {
                   )} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Building type</Label>
+                  <Label className="max-md:text-[13px]">Building type</Label>
                   <Controller control={form.control} name="buildingType" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -162,7 +162,7 @@ export function ExposureWorkspace() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Construction material</Label>
+                <Label className="max-md:text-[13px]">Construction material</Label>
                 <Controller control={form.control} name="constructionMaterial" render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -173,10 +173,10 @@ export function ExposureWorkspace() {
                 )} />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 max-md:gap-3.5">
                 {numberFields.map((fieldItem) => (
                   <div key={fieldItem.name} className="space-y-1.5">
-                    <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs">
+                    <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs max-md:text-[13px]">
                       {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({fieldItem.unit})</span>}
                     </Label>
                     <Input id={`exposure-${fieldItem.name}`} type="number" step="1" {...form.register(fieldItem.name)} />
@@ -190,6 +190,9 @@ export function ExposureWorkspace() {
                 ))}
               </div>
             </form>
+            <Button size="sm" className="mt-4 hidden max-md:flex max-md:h-12 max-md:w-full" form="exposure-form" type="submit" disabled={loading}>
+              <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
+            </Button>
           </CardContent>
         </Card>
 
@@ -203,7 +206,7 @@ export function ExposureWorkspace() {
           ) : result ? (
             <ExposureCard exposure={result} />
           ) : (
-            <Card className="min-h-[380px] max-sm:min-h-[260px]">
+            <Card className="min-h-[380px] max-md:min-h-[220px]">
               <EmptyState icon={Building2} title="No exposure estimate yet" description="Complete the property profile and choose Assess exposure to preview a demo estimate." action={<Button variant="outline" form="exposure-form" type="submit">Assess exposure</Button>} />
             </Card>
           )}
