@@ -58,9 +58,9 @@ export function TehsilAssessmentLayer() {
             }}
           >
             <Popup>
-              <div className="w-64 p-1 text-xs">
-                <p className="font-semibold text-foreground">{tehsil.tehsilName}</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <div className="w-64 max-w-full p-1 text-xs max-sm:w-full max-sm:p-0">
+                <p className="break-words font-semibold text-foreground max-sm:pr-10">{tehsil.tehsilName}</p>
+                <p className="mt-0.5 break-words text-[11px] text-muted-foreground">
                   {tehsil.district} · {tehsil.province} · {tehsil.tehsilCode}
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-foreground">
@@ -88,7 +88,7 @@ export function TehsilAssessmentLayer() {
                       `/ai-prediction?lat=${lat}&lng=${lng}&name=${encodeURIComponent(tehsil.tehsilName)}`,
                     )
                   }
-                  className="mt-2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground"
+                  className="mt-2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:px-3 max-sm:text-[12px]"
                 >
                   Assess this point
                 </button>
