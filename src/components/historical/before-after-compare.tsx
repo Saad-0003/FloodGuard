@@ -16,16 +16,17 @@ import {
 import { Waves, WifiOff } from "lucide-react";
 import { getEventMapCenter, getEventMapPoints, getEventMapZoom } from "@/lib/historical-map";
 import { getEventRiverFlows, getFlowArrows } from "@/lib/historical-river-flows";
+import {
+  ESRI_ATTRIBUTION_HTML,
+  ESRI_SATELLITE_TILE_URL,
+  OSM_ATTRIBUTION_HTML,
+  OSM_TILE_URL,
+} from "@/lib/map-config";
 import { cn } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
-const ESRI_SATELLITE_URL =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-const ESRI_ATTRIBUTION =
-  'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
-const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+const ESRI_ATTRIBUTION = ESRI_ATTRIBUTION_HTML;
+const OSM_ATTRIBUTION = OSM_ATTRIBUTION_HTML;
 
 type BasemapMode = "satellite" | "street";
 
@@ -140,7 +141,7 @@ export function BeforeAfterCompare({
           {mode === "satellite" ? (
             <TileLayer
               key="satellite"
-              url={ESRI_SATELLITE_URL}
+              url={ESRI_SATELLITE_TILE_URL}
               attribution={ESRI_ATTRIBUTION}
               maxZoom={18}
               maxNativeZoom={18}
@@ -150,7 +151,7 @@ export function BeforeAfterCompare({
           ) : (
             <TileLayer
               key="street"
-              url={OSM_URL}
+              url={OSM_TILE_URL}
               attribution={OSM_ATTRIBUTION}
               maxZoom={19}
               detectRetina={false}

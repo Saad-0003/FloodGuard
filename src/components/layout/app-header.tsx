@@ -15,8 +15,9 @@ import { LocationSearch } from "@/components/map/location-search";
 import { api, IS_DEMO_MODE } from "@/lib/api";
 import { useAppStore } from "@/lib/store/app-store";
 import { PAGE_META } from "@/lib/navigation";
+import { RelativeTime } from "@/components/common/relative-time";
 import type { SearchResult } from "@/lib/types";
-import { cn, relativeTime } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 type BackendStatus = "demo" | "checking" | "online" | "offline";
 
@@ -103,7 +104,11 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
         : "0 0 0 3px rgba(148, 163, 184, 0.2)",
   };
   const statusAriaLabel =
-    backendStatus === "checking" ? "AI model: checking…" : `AI model: ${backendStatus}`;
+    backendStatus === "checking"
+      ? "AI model: checking…"
+      : backendStatus === "offline"
+        ? "AI model: offline or waking up — click to retry"
+        : `AI model: ${backendStatus}`;
 
   function handleLocationSelect(result: SearchResult) {
     const params = new URLSearchParams();
@@ -322,7 +327,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
                   <div className="min-w-0">
                     <p className="text-[12px] font-medium text-foreground">{n.title}</p>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{n.description}</p>
-                    <p className="mt-1 text-[10px] text-muted-foreground/70">{relativeTime(n.time)}</p>
+                    <RelativeTime value={n.time} className="mt-1 block text-[10px] text-muted-foreground/70" />
                   </div>
                 </div>
               ))}

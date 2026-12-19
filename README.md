@@ -82,6 +82,7 @@ Open <http://localhost:3000>. The header chip calls `/health` and shows
 ### Production checks
 
 ```bash
+npm run lint
 npm run typecheck
 npm run build
 npm run start
@@ -90,6 +91,53 @@ npm run start
 backend\.venv\Scripts\python.exe -m pytest backend\tests -q     # Windows PowerShell
 backend/.venv/bin/python -m pytest backend/tests -q             # macOS / Linux
 ```
+
+### Production deployment
+
+**Frontend (Vercel / Netlify or any Next.js host):**
+
+- Root directory: repository root.
+- Build command: `npm run build`; output uses Next.js defaults.
+- Set these environment variables in the dashboard **before** building (they are
+  inlined into the browser bundle at build time, so redeploy after any change):
+  - `NEXT_PUBLIC_DEMO_MODE=false`
+  - `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-host>` (no trailing slash)
+  - Optional: `NEXT_PUBLIC_API_TIMEOUT_MS`, `NEXT_PUBLIC_MAP_TILE_URL`,
+    `NEXT_PUBLIC_MAP_ATTRIBUTION`, `NEXT_PUBLIC_NOMINATIM_SEARCH_URL`,
+    `NEXT_PUBLIC_NOMINATIM_TIMEOUT_MS`, `NEXT_PUBLIC_HISTORICAL_FLOODS_URL`,
+    `NEXT_PUBLIC_HISTORICAL_ARCHIVE_PAGE_URL`,
+    `NEXT_PUBLIC_HISTORICAL_ARCHIVE_TIMEOUT_MS`,
+    `NEXT_PUBLIC_HISTORICAL_ARCHIVE_CACHE_TTL_HOURS`.
+- Never put secrets in `NEXT_PUBLIC_*` variables. Only `.env.example` is tracked;
+  `.env`, `.env.*` and `backend/.env*` are git-ignored.
+
+**Backend (Render / Railway / Fly.io / Heroku / VPS):**
+
+- Root `Procfile` and root `requirements.txt` (which includes
+  `backend/requirements.txt`) support deploying from the repository root:
+  `web: gunicorn --pythonpath backend --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 120 wsgi:app`.
+  `backend/Procfile`, `backend/wsgi.py` and `backend/requirements.txt` also support
+  deploying with `backend/` as the service root.
+- The shipped `model_config/` folder must be present in the deployment and
+  readable at runtime (default `FLOODGUARD_MODEL_ROOT=model_config`, resolved from
+  the repository root). Override `FLOODGUARD_MODEL_ROOT` or the per-file
+  `FLOODGUARD_*_PATH` variables if you store assets elsewhere.
+- Required/suggested dashboard environment variables:
+  - `FLOODGUARD_ENV=production` (abort startup on missing assets instead of serving 503)
+  - `FLOODGUARD_MODEL_ROOT=model_config`
+  - `ALLOWED_ORIGINS=https://<your-frontend-domain>` (exact origin, comma-separated for previews; no wildcard)
+  - `RATE_LIMIT=60/minute` (optional; uses in-memory storage, so keep one worker)
+  - `PORT` is injected by most hosts; `HOST=0.0.0.0` is the default.
+- Health probe: use `/health` (root alias) or `/api/v1/floodguard/health`.
+- **Cold starts / sleeping free tiers:** the backend loads and validates the
+  Decision Tree, GeoPandas boundary layer and tehsil feature CSV once at process
+  startup, which can take tens of seconds on a small free instance. While a host is
+  waking up, requests may fail or time out; the frontend keeps serving the shell,
+  shows an offline status indicator, displays a retryable error on `/ai-prediction`
+  and marks dashboard counts unavailable with a **Retry** button. The default
+  frontend API timeout is 30 s (`NEXT_PUBLIC_API_TIMEOUT_MS`); increase it if your
+  host's cold start is slower. Keep `--workers 1` so the model is not duplicated
+  per worker and in-memory rate limits stay consistent.
 
 ---
 
@@ -101,8 +149,18 @@ backend/.venv/bin/python -m pytest backend/tests -q             # macOS / Linux
 | --- | --- | --- |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | `true` = every API method uses the local mock adapter. `false` = `assess`, `getHealth`, `getModelInfo`, `getTehsilSummaries`, `getTehsilGeometry` call the Flask API; other methods stay on the labelled mock adapter so there are no 404s. |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Flask backend base URL (used only when demo mode is off) |
+| `NEXT_PUBLIC_API_TIMEOUT_MS` | `30000` | Flask API request timeout in milliseconds (covers cold starts) |
 | `NEXT_PUBLIC_MAP_TILE_URL` | blank | Optional custom tile template with `{z}/{x}/{y}` |
 | `NEXT_PUBLIC_MAP_ATTRIBUTION` | blank | Optional custom attribution HTML |
+| `NEXT_PUBLIC_NOMINATIM_SEARCH_URL` | OpenStreetMap Nominatim search endpoint | Optional online city lookup endpoint (off by default in the UI) |
+| `NEXT_PUBLIC_NOMINATIM_TIMEOUT_MS` | `8000` | Online lookup timeout in milliseconds |
+| `NEXT_PUBLIC_HISTORICAL_FLOODS_URL` | GDACS Pakistan flood feed | Optional public historical flood archive feed |
+| `NEXT_PUBLIC_HISTORICAL_ARCHIVE_PAGE_URL` | HDX GLIDE dataset | Optional source page link for archive records |
+| `NEXT_PUBLIC_HISTORICAL_ARCHIVE_TIMEOUT_MS` | `4000` | Archive request budget before falling back to bundled samples |
+| `NEXT_PUBLIC_HISTORICAL_ARCHIVE_CACHE_TTL_HOURS` | `24` | Client-side archive cache lifetime in hours |
+
+All frontend environment access is centralised and typed in `src/lib/env.ts`; the
+variables are inlined at build time and are public.
 
 ### Backend (`backend/.env`; see `backend/.env.example`)
 
@@ -215,13 +273,17 @@ tone-inverted in the dark theme to keep the console in its night palette.
 ```
 backend/
   app.py                  Flask app, routes, validation, CORS, rate limit, waitress entry
+  wsgi.py                 Production WSGI entry point (`wsgi:app`) for gunicorn/uwsgi
+  Procfile                Platform start command (gunicorn, one worker)
   floodguard_service.py   Asset loading/validation, tehsil lookup, prediction, geometry
   config.py               Env parsing + startup validation
   errors.py               Error handlers / JSON error contract
-  requirements.txt        Pinned runtime deps (scikit-learn==1.6.1, flask, waitress, …)
+  requirements.txt        Pinned runtime deps (scikit-learn==1.6.1, flask, waitress, gunicorn on Linux, …)
   requirements-dev.txt    + pytest, httpx
   tests/                  conftest + validation/assess/api tests
   README.md               Backend setup, endpoints, tests, troubleshooting
+Procfile                  Root deploy start command (adds backend to Python path)
+requirements.txt          Root deploy wrapper around backend/requirements.txt
 model_config/             Shipped Level 1 Decision Tree assets (unmodified)
 scripts/                  Cross-platform npm launcher helpers (backend, dev:all)
 src/
@@ -243,6 +305,7 @@ src/
   lib/
     api/                  client.ts (fetchJson, FloodGuardApi), http-adapter.ts (Flask),
                           mock-adapter.ts, index.ts (demo/hybrid selection)
+    env.ts                Typed, centralised NEXT_PUBLIC_* configuration
     hooks/                useDebounce, useLocalStorage
     store/                Shared app context (settings, markers, shapes, theme, reports)
     navigation.ts         Route metadata
@@ -258,7 +321,7 @@ src/
 
 ### Demo mode
 
-1. `npm run dev`, open <http://localhost:3000>. Header shows `Model: demo` and `Demo data`.
+1. `npm run dev`, open <http://localhost:3000>. Header status chip shows `AI model: demo` and the demo banner is visible.
 2. `/ai-prediction` → Sukkur sample point → demo assessment card labelled mock (no real prediction).
 3. Dashboard counts show a clearly-mock tehsil set with the `Demo mock data · …` label.
 
@@ -266,7 +329,7 @@ src/
 
 1. Start the backend: `npm run backend` (wait for the listening log on port 8000).
 2. In `.env.local`: `NEXT_PUBLIC_DEMO_MODE=false`, `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`; run `npm run dev` (or use `npm run dev:all`).
-3. Header chip: `Model: online` (green dot). Dashboard: 520 tehsils, 313 higher, 207 lower, 4 provinces, with the label `Level 1 · tehsil-level · 2022–2025 observed frequency`.
+3. Header status chip: green dot (`AI model`). Dashboard: 520 tehsils, 313 higher, 207 lower, 4 provinces, with the label `Level 1 · tehsil-level · 2022–2025 observed frequency`.
 4. `/ai-prediction`:
    - `27.7052, 68.8574` → Sukkur, Higher observed flood frequency, score 0.659, tehsil boundary preview with queried point.
    - `31.5204, 74.3587` → Lahore Cantt, class 1, score 1.0.
@@ -274,7 +337,7 @@ src/
    - `34.77, 72.36` → Babuzai, class 0, score 0.3126.
    - `33.6844, 73.0479` (Islamabad) → outside coverage card.
    - `abc` → inline field error; `95` latitude → range error; swapped `68.8574, 27.7052` → outside coverage card with swapped hint.
-5. Stop the backend and submit → error card `"The FloodGuard backend isn't reachable. Make sure it is running on http://localhost:8000."` with **Retry**. Restart the backend, press Retry → result returns; header chip turns `Model: online` on next focus/click.
+5. Stop the backend and submit → error card `"The FloodGuard backend isn't reachable. Make sure the backend is running on http://localhost:8000."` with **Retry** (hosted backends show a cold-start/offline hint instead of the localhost URL). Restart the backend, press Retry → result returns; header status chip turns green on next focus/click.
 6. `/risk-map`: tehsil centroids appear in two colours; popup shows tehsil/class/score/scope warning; click map → **Assess this point** → lands on `/ai-prediction` with coordinates prefilled.
 7. `/reports`: select Sindh → Sukkur → Generate report → preview and PDF include the real Level 1 assessment (class, score, tehsil, scope warning, date); pick a location outside coverage or stop the backend to see demo wording plus the reason.
 8. `/settings`: About shows model details, held-out metrics, feature importance, DOI attributions and limitations.
@@ -319,10 +382,11 @@ src/
   authoritative GIS data.
 - Nominatim search is disabled by default, low-volume only, and may be blocked by
   network/CORS policy; the local city dataset always works.
-- PDF files are generated in the browser with jsPDF and include a schematic map drawing
-  instead of a captured basemap tile image.
-- No automated frontend test runner is configured; `npm run typecheck` and
-  `npm run build` verify the frontend, and `pytest` covers the backend (161 tests).
+- PDF files are generated in the browser with jsPDF; the map section captures a
+  Leaflet basemap snapshot (satellite → street → vector fallback) when tile images are
+  available, otherwise it draws a clean vector fallback.
+- No automated frontend test runner is configured; `npm run lint`, `npm run typecheck`
+  and `npm run build` verify the frontend, and `pytest` covers the backend (161 tests).
 
 ---
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleMarker, Popup } from "react-leaflet";
+import { toast } from "sonner";
 import { FLOOD_CLASS_COLORS, FLOOD_CLASS_LABELS, TEHSIL_LAYER_SCOPE_WARNING } from "@/data/modelInfo";
 import { api } from "@/lib/api";
 import type { TehsilSummariesResult, TehsilSummary } from "@/lib/types";
@@ -25,7 +26,11 @@ export function TehsilAssessmentLayer() {
         if (!cancelled) setResult(data);
       })
       .catch(() => {
-        if (!cancelled) setResult(null);
+        if (cancelled) return;
+        setResult(null);
+        toast.error("Level 1 tehsil layer unavailable", {
+          description: "The backend is unreachable or still waking up. Map layers stay usable.",
+        });
       });
     return () => {
       cancelled = true;

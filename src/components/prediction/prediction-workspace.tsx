@@ -62,8 +62,20 @@ function parseCoordinateParam(raw: string | null, min: number, max: number): num
   return parsed;
 }
 
+function backendHint(): string {
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(API_BASE_URL);
+  if (isLocal) {
+    return `Make sure the backend is running on ${API_BASE_URL}.`;
+  }
+  return "The hosted backend may be waking up from sleep or temporarily offline. Wait a moment and press Retry.";
+}
+
 function backendUnreachableMessage(): string {
-  return `The FloodGuard backend isn't reachable. Make sure it is running on ${API_BASE_URL}.`;
+  return `The FloodGuard backend isn't reachable. ${backendHint()}`;
+}
+
+function backendTimeoutMessage(): string {
+  return `The FloodGuard backend did not respond in time. ${backendHint()}`;
 }
 
 function classifyFailure(error: unknown): AssessmentFailure {
@@ -72,7 +84,7 @@ function classifyFailure(error: unknown): AssessmentFailure {
     if (code === "TIMEOUT") {
       return {
         title: "Request timed out",
-        message: backendUnreachableMessage(),
+        message: backendTimeoutMessage(),
       };
     }
     if (code === "NETWORK_ERROR") {

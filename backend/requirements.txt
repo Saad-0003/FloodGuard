@@ -2,6 +2,9 @@ Flask>=3.0,<4
 flask-cors>=5,<6
 flask-limiter>=3.5,<4
 waitress>=3,<4
+# Procfile deployments run gunicorn on Linux; waitress remains the
+# cross-platform WSGI server for `python app.py` (including Windows).
+gunicorn>=22,<24; sys_platform != "win32"
 joblib>=1.4,<2
 numpy>=2.0,<2.3
 pandas>=2.2,<3

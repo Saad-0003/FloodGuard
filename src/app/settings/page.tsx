@@ -302,7 +302,7 @@ export default function SettingsPage() {
                     <a
                       href={MODEL_ATTRIBUTION.floodLabels.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
                       DOI {MODEL_ATTRIBUTION.floodLabels.doi} <ExternalLink className="h-3 w-3" />
@@ -314,7 +314,7 @@ export default function SettingsPage() {
                     <a
                       href={MODEL_ATTRIBUTION.rasterFeatures.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
                       DOI {MODEL_ATTRIBUTION.rasterFeatures.doi} <ExternalLink className="h-3 w-3" />

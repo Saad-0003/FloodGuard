@@ -91,7 +91,7 @@ LIMITATIONS = [
     "The final production model was trained on 442 tehsils. The held-out metrics come from an earlier 364/78 train-test split of the evaluation model, not a new evaluation of the final model.",
     "The evaluation split was a random tehsil-level holdout, not a strict geographic-block split; adjacent tehsils may appear in different partitions.",
     "The dataset has geographic and provincial class imbalance; 313 of 520 tehsils are classified higher and ~43% of tehsils receive a score of exactly 1.0.",
-    "aspect_flat_percentage carries roughly 77% of the tree's global feature importance.",
+    "aspect_flat_percentage carries roughly 79% of the tree's global feature importance; six predictors are unused by the fitted tree.",
     "The test sample contained only 78 tehsils.",
 ]
 
@@ -380,6 +380,12 @@ class FloodGuardService:
         self._model_info = self._build_model_info()
 
     def _read_feature_importance(self) -> list[dict[str, Any]]:
+        values = getattr(self.model, "feature_importances_", None)
+        if values is not None and len(values) == len(PREDICTOR_COLUMNS):
+            return [
+                {"feature": name, "importance": float(value)}
+                for name, value in zip(PREDICTOR_COLUMNS, values)
+            ]
         path = self.config.importance_csv_path
         if not path.is_file():
             logger.warning("Feature importance CSV not found; model-info will omit it.")

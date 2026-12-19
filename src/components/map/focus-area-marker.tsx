@@ -24,7 +24,7 @@ export function FocusAreaMarker({ location, variant = "focus", selected = false,
       iconSize: variant === "focus" ? [22, 22] : [16, 16],
       iconAnchor: variant === "focus" ? [11, 11] : [8, 8],
     });
-  }, [location.demoRisk, location.demoSusceptibility, variant, selected]);
+  }, [location.demoRisk, location.demoSusceptibility, location.name, variant, selected]);
 
   return (
     <Marker

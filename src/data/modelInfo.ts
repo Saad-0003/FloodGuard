@@ -52,18 +52,18 @@ export interface FeatureImportance {
   importance: number;
 }
 
-/** Global feature importances of the final trained tree (all other 7 ≈ 0). */
+/** Global feature importances of the shipped trained tree (all other 7 ≤ 0.016). */
 export const FEATURE_IMPORTANCES: FeatureImportance[] = [
-  { feature: "aspect_flat_percentage", label: "Flat aspect %", importance: 0.769 },
-  { feature: "rainfall_frequency_10mm_mean", label: "Rainfall frequency (10 mm)", importance: 0.059 },
-  { feature: "curvature_mean", label: "Mean curvature", importance: 0.044 },
-  { feature: "distance_roads_mean", label: "Mean distance to roads", importance: 0.044 },
-  { feature: "twi_mean", label: "Mean TWI", importance: 0.032 },
-  { feature: "elevation_mean", label: "Mean elevation", importance: 0.031 },
-  { feature: "ndvi_mean", label: "Mean NDVI", importance: 0.021 },
+  { feature: "aspect_flat_percentage", label: "Flat aspect %", importance: 0.793 },
+  { feature: "twi_mean", label: "Mean TWI", importance: 0.043 },
+  { feature: "elevation_mean", label: "Mean elevation", importance: 0.035 },
+  { feature: "curvature_mean", label: "Mean curvature", importance: 0.034 },
+  { feature: "rainfall_frequency_10mm_mean", label: "Rainfall frequency (10 mm)", importance: 0.031 },
+  { feature: "distance_drainage_mean", label: "Mean distance to drainage", importance: 0.026 },
+  { feature: "distance_roads_mean", label: "Mean distance to roads", importance: 0.02 },
 ];
 
-export const REMAINING_FEATURES_NOTE = "All other 7 features ≈ 0";
+export const REMAINING_FEATURES_NOTE = "Other 7 features: slope_mean 0.016; six are exactly 0.000";
 
 export const MODEL_METRICS_NOTE =
   "Held-out metrics are from an earlier 364/78 train-test split of the evaluation model — not a new evaluation of the final production model retrained on 442 tehsils. The split was a random tehsil-level holdout, not a geographic-block split.";
@@ -92,7 +92,7 @@ export const MODEL_LIMITATIONS = [
   "442 training tehsils are in-sample for the final model; the 78-tehsil held-out metrics come from an earlier 364/78 split.",
   "The evaluation split was random, not geographic-block; adjacent tehsils may appear in different partitions.",
   "~43% of tehsils receive a score of exactly 1.0 and 313/520 are classed higher; the dataset has geographic and provincial class imbalance.",
-  "aspect_flat_percentage carries ~77% of the tree's global feature importance.",
+  "aspect_flat_percentage carries ~79% of the tree's global feature importance; six of the 14 predictors are unused by the fitted tree.",
 ] as const;
 
 const KNOWN_FEATURE_META: Record<string, { label: string; unit?: string }> = {

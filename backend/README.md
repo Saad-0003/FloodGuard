@@ -86,6 +86,33 @@ backend/.venv/bin/python app.py
 `app.py` serves with **waitress** (production WSGI server, 8 threads) on
 `http://0.0.0.0:8000` by default. It never starts Flask's debug server.
 
+### Production WSGI (gunicorn / Procfile)
+
+`wsgi.py` exposes `app` for any WSGI server. `backend/Procfile` and `backend/wsgi.py`
+support deploying with `backend/` as the service root; the repo-root `Procfile` and
+`requirements.txt` support deploying from the repository root:
+
+```bash
+# from backend/ (or with backend/ as the service root)
+gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 120 wsgi:app
+
+# from the repository root
+gunicorn --pythonpath backend --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 120 wsgi:app
+```
+
+`gunicorn` is installed automatically on non-Windows hosts via `requirements.txt`;
+waitress remains the cross-platform server for `python app.py`. Run with a single
+worker: each worker loads its own full copy of the model, boundary layer and tehsil
+features, and the Flask-Limiter rate-limit store is in-memory per process.
+
+**Cold-start behaviour:** model assets (Decision Tree `.joblib`, GeoPandas boundary
+layer and tehsil feature CSV) are loaded and validated once at import/startup.
+On small free-tier instances the first boot or wake-up after sleeping can take tens of
+seconds; platform health probes should use `/health` (root alias) or
+`/api/v1/floodguard/health` and allow a generous startup grace period. The frontend
+default request timeout is 30 s (`NEXT_PUBLIC_API_TIMEOUT_MS`) and surfaces a
+retryable offline/cold-start message if the backend is not awake yet.
+
 The model assets are loaded and validated **once** at startup. Expected startup logs
 include the listening URL; unexpected failures never return stack traces or file paths
 to clients (details are logged server-side with the request id).
@@ -94,9 +121,9 @@ to clients (details are logged server-side with the request id).
 
 - `FLOODGUARD_ENV=production` (or `APP_ENV=production`): missing/invalid assets or
   configuration abort startup with a non-zero exit code and a logged error.
-- Development (default): the server stays up; `GET /health` returns `503`
-  `{"status":"unavailable","model_loaded":false}` and every model endpoint returns
-  `503` with `error.code = "MODEL_UNAVAILABLE"`.
+- Development (default): the server stays up; `GET /health` (and the root `/health`
+  alias) returns `503 {"status":"unavailable","model_loaded":false}` and every model
+  endpoint returns `503` with `error.code = "MODEL_UNAVAILABLE"`.
 
 ---
 
@@ -114,8 +141,8 @@ overriding variables already set in the process):
 | `FLOODGUARD_FEATURES_PATH` | `<root>/processed/integrated_tehsil_features.csv` | Per-file override (must contain 14 predictors in model order) |
 | `FLOODGUARD_VISUALS_DIR` | `<root>/deliverables/final_model_visuals` | Real test metrics and feature importance CSVs for `/model-info` |
 | `ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Exact comma-separated CORS origins |
-| `PORT` | `8000` | Listen port |
-| `HOST` | `0.0.0.0` | Listen host |
+| `PORT` | `8000` | Listen port (parsed by `Config.from_env`) |
+| `HOST` | `0.0.0.0` | Listen host (parsed by `Config.from_env`) |
 | `RATE_LIMIT` | `60/minute` | Flask-Limiter limit for `POST /assess` (in-memory storage) |
 | `INCLUDE_GEOMETRY_DEFAULT` | `false` | Default for `/tehsils?include_geometry=...` |
 | `FLOODGUARD_ENV` / `APP_ENV` | `development` | `production` makes asset failures abort startup |
@@ -138,7 +165,7 @@ configured origins only.
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/assess` | Assess a GPS point (`{"latitude": ..., "longitude": ...}`). `Cache-Control: no-store`. |
-| `GET` | `/health` | `200 {"status":"ok","model_loaded":true,"tehsil_count":520,"sklearn_version":"1.6.1","model_sha256_prefix":"..."}` or `503 {"status":"unavailable","model_loaded":false}`. |
+| `GET` | `/health` | `200 {"status":"ok","model_loaded":true,"tehsil_count":520,"sklearn_version":"1.6.1","model_sha256_prefix":"..."}` or `503 {"status":"unavailable","model_loaded":false}`. (Also available at root `/health` for platform probes.) |
 | `GET` | `/model-info` | Model metadata, real held-out test metrics (`deliverables/final_model_visuals`), feature importances, coverage, attribution and limitations. `Cache-Control: public, max-age=3600`. |
 | `GET` | `/tehsils` | All 520 lightweight tehsil summaries computed once at startup (code, name, district, province, centroid lat/lng, predicted class, score). Optional `?include_geometry=true`. `max-age=3600`. |
 | `GET` | `/tehsils/<code>/geometry` | Simplified GeoJSON feature (WGS84, ~0.002° tolerance) for a tehsil. `404` for unknown code. `max-age=3600`. |
@@ -252,7 +279,7 @@ The suite (`pytest`, `httpx`) covers:
   swapped-location hint, query rounding, poles/antimeridian/zero, 405/404).
 - **Border determinism**: shared-boundary fixture `26.53024235412264, 65.15048730000001`
   → `PK20101` with `boundary_match="border"` across repeats.
-- `/health`, `/model-info`, `/tehsils`, `/tehsils/<code>/geometry`, CORS preflight,
+- `/health` (both API-prefixed and root alias), `/model-info`, `/tehsils`, `/tehsils/<code>/geometry`, CORS preflight,
   rate limit `429`, request-id uniqueness, coordinate logging rounding, no-leak internal
   errors, development/production startup failure behavior, and 24 concurrent identical
   requests.
@@ -282,22 +309,24 @@ The suite (`pytest`, `httpx`) covers:
 - **Frontend says the backend isn't reachable:** confirm the backend is running on the
   `NEXT_PUBLIC_API_BASE_URL` value, set `NEXT_PUBLIC_DEMO_MODE=false` in
   `.env.local`, and restart `next dev` (public env vars are inlined at build/start).
+  On a hosted free tier the backend may be waking from sleep; wait a moment and press
+  **Retry**, or raise `NEXT_PUBLIC_API_TIMEOUT_MS`.
 
 ---
 
 ## Manual end-to-end check
 
 1. Start the backend from the repo root (`npm run backend` or `backend\.venv\Scripts\python.exe backend\app.py`).
-2. In another terminal: `Invoke-RestMethod http://localhost:8000/api/v1/floodguard/health` (PowerShell) or `curl http://localhost:8000/api/v1/floodguard/health` (bash).
+2. In another terminal: `Invoke-RestMethod http://localhost:8000/api/v1/floodguard/health` (PowerShell) or `curl http://localhost:8000/api/v1/floodguard/health` (bash). The root alias `http://localhost:8000/health` returns the same JSON.
 3. Set `NEXT_PUBLIC_DEMO_MODE=false` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` in `.env.local`, then run `npm run dev` and open <http://localhost:3000>.
-4. Header chip should read `Model: online`. On `/ai-prediction`:
+4. Header status chip shows a green dot. On `/ai-prediction`:
    - `27.7052, 68.8574` → Sukkur, Higher observed flood frequency, score ≈ 0.659
    - `31.5204, 74.3587` → Lahore Cantt, class 1, score 1.0
    - `24.8607, 67.0011` → Liyari Town, class 0, score 0.4915
    - `34.77, 72.36` → Babuzai, class 0, score 0.3126
    - `33.6844, 73.0479` (Islamabad) → outside coverage card
    - `abc` → inline field error; `95` latitude → range error
-5. Stop the backend and submit again → error card `"The FloodGuard backend isn't reachable. Make sure it is running on http://localhost:8000."` with Retry. Restart the backend and press **Retry**.
+5. Stop the backend and submit again → error card `"The FloodGuard backend isn't reachable. Make sure the backend is running on http://localhost:8000."` with Retry. Restart the backend and press **Retry**.
 6. Also check `/risk-map` (tehsil-assessment layer, click map → **Assess this point**), `/` (real 313 higher / 207 lower counts) and `/reports` (generate for Sukkur embeds the real assessment in preview and PDF).
 
 ---

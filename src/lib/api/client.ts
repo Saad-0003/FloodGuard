@@ -12,6 +12,9 @@ import type {
   TehsilSummariesResult,
 } from "@/lib/types";
 import { ApiError } from "@/lib/types";
+import { API_BASE_URL, API_REQUEST_TIMEOUT_MS, IS_DEMO_MODE } from "@/lib/env";
+
+export { API_BASE_URL, IS_DEMO_MODE };
 
 /** Public contract shared by the mock adapter and the Flask API adapter. */
 export interface FloodGuardApi {
@@ -47,13 +50,7 @@ export interface ReportRequest {
   sections: string[];
 }
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "http://localhost:8000";
-
-export const IS_DEMO_MODE =
-  (process.env.NEXT_PUBLIC_DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
-
-export const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
+export const DEFAULT_REQUEST_TIMEOUT_MS = API_REQUEST_TIMEOUT_MS;
 
 export interface FetchJsonOptions {
   timeoutMs?: number;

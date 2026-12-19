@@ -1,4 +1,18 @@
 import type { HistoricalEvent, Province } from "@/lib/types";
+import {
+  GDACS_SITE_URL,
+  HISTORICAL_ARCHIVE_CACHE_TTL_MS,
+  HISTORICAL_ARCHIVE_PAGE_URL,
+  HISTORICAL_ARCHIVE_TIMEOUT_MS,
+  HISTORICAL_ARCHIVE_URL,
+} from "@/lib/env";
+
+export {
+  HISTORICAL_ARCHIVE_CACHE_TTL_MS,
+  HISTORICAL_ARCHIVE_PAGE_URL,
+  HISTORICAL_ARCHIVE_TIMEOUT_MS,
+  HISTORICAL_ARCHIVE_URL,
+};
 
 /**
  * Public, keyless historical flood archive.
@@ -6,15 +20,11 @@ import type { HistoricalEvent, Province } from "@/lib/types";
  * Default source: GDACS flood event list for Pakistan (European Commission JRC,
  * public GeoJSON, CORS enabled, no API key).
  *
- * Owners can override it via NEXT_PUBLIC_HISTORICAL_FLOODS_URL with any public
- * JSON URL exposing a GDACS/GLIDE-style GeoJSON FeatureCollection, an array of
- * records, or a `{ records: HistoricalEvent[] }` payload.
+ * Owners can override the feed, source page, timeout and cache TTL through the
+ * typed variables in `src/lib/env.ts` (documented in `.env.example`). Any
+ * public JSON URL exposing a GDACS/GLIDE-style GeoJSON FeatureCollection, an
+ * array of records, or a `{ records: HistoricalEvent[] }` payload works.
  */
-export const HISTORICAL_ARCHIVE_URL =
-  process.env.NEXT_PUBLIC_HISTORICAL_FLOODS_URL?.trim() ||
-  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&country=Pakistan&fromDate=2000-01-01&toDate=2026-12-31";
-
-export const HISTORICAL_ARCHIVE_PAGE_URL = "https://data.humdata.org/dataset/pak-glide-events";
 
 /** Name of the feed in use, so page labels stay honest if the URL is overridden. */
 export const HISTORICAL_ARCHIVE_SOURCE_LABEL = /gdacs\.org/i.test(HISTORICAL_ARCHIVE_URL)
@@ -24,12 +34,6 @@ export const HISTORICAL_ARCHIVE_SOURCE_LABEL = /gdacs\.org/i.test(HISTORICAL_ARC
     : "Public archive";
 
 export const HISTORICAL_ARCHIVE_CACHE_KEY = "floodguard.historical-floods.archive.v1";
-
-/** Short request budget: fail fast and fall back to bundled sample records. */
-export const HISTORICAL_ARCHIVE_TIMEOUT_MS = 4000;
-
-/** Cached archive records are reused for instant first paint and expire after 24h. */
-export const HISTORICAL_ARCHIVE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 const ARCHIVE_COLORS = ["#7c3aed", "#2563eb", "#0891b2", "#dc2626", "#0d9488", "#c026d3"];
 
@@ -268,7 +272,7 @@ function fromGdacsFeature(value: unknown): HistoricalEvent | null {
   const eventId = asNumber(properties.eventid) ?? asString(properties.eventid) ?? hashString(String(properties.fromdate ?? year)).toString(36);
   const glide = asString(properties.glide);
   const reportUrl = asRecord(properties.url);
-  const sourceUrl = asString(reportUrl?.report) ?? asString(reportUrl?.details) ?? "https://www.gdacs.org/";
+  const sourceUrl = asString(reportUrl?.report) ?? asString(reportUrl?.details) ?? GDACS_SITE_URL;
 
   const province = normalizeProvince("", usableCoords ? rawLat : undefined, usableCoords ? rawLng : undefined);
   const locationLabel = province === "Nationwide" ? "Pakistan" : province;

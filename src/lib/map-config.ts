@@ -1,4 +1,5 @@
 import type { MapStyle } from "@/lib/types";
+import { CUSTOM_MAP_ATTRIBUTION, CUSTOM_MAP_TILE_URL } from "@/lib/env";
 
 export const PAKISTAN_CENTER: [number, number] = [30.3753, 69.3451];
 export const DEFAULT_MAP_ZOOM = 5;
@@ -14,9 +15,17 @@ export interface TileProvider {
   demoProvider: boolean;
 }
 
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-const TOPO_ATTRIBUTION = `${OSM_ATTRIBUTION} &copy; <a href="https://opentopomap.org" target="_blank" rel="noreferrer">OpenTopoMap</a>`;
+/** Shared basemap tiles and attribution strings used across map views. */
+export const OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+export const OSM_ATTRIBUTION_HTML =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+export const ESRI_SATELLITE_TILE_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+export const ESRI_ATTRIBUTION_HTML =
+  'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+
+const OSM_ATTRIBUTION = OSM_ATTRIBUTION_HTML;
+const TOPO_ATTRIBUTION = `${OSM_ATTRIBUTION} &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener noreferrer">OpenTopoMap</a>`;
 
 /**
  * Low-volume demo basemaps. No tile prefetching or bulk downloading is used —
@@ -26,7 +35,7 @@ export const TILE_PROVIDERS: Record<MapStyle, TileProvider> = {
   standard: {
     id: "osm-standard",
     label: "Standard (OpenStreetMap)",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    url: OSM_TILE_URL,
     attribution: OSM_ATTRIBUTION,
     maxZoom: 19,
     demoProvider: true,
@@ -54,14 +63,11 @@ export function normalizeMapStyle(style: unknown): MapStyle {
  * owner to point the demo at another provider.
  */
 export function resolveTileProvider(style: MapStyle): TileProvider {
-  const customUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL?.trim();
-  const customAttribution = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION?.trim();
-
   const provider = { ...TILE_PROVIDERS[normalizeMapStyle(style)] };
 
-  if (customUrl) {
-    provider.url = customUrl;
-    provider.attribution = customAttribution || OSM_ATTRIBUTION;
+  if (CUSTOM_MAP_TILE_URL) {
+    provider.url = CUSTOM_MAP_TILE_URL;
+    provider.attribution = CUSTOM_MAP_ATTRIBUTION || OSM_ATTRIBUTION;
     provider.subdomains = undefined;
   }
 

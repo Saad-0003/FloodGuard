@@ -189,6 +189,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       setTheme,
       customMarkers,
       annotationsVisible,
+      setAnnotationsVisible,
       addCustomMarker,
       updateCustomMarker,
       deleteCustomMarker,

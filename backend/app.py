@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import logging
 import math
-import os
 import re
 import uuid
 from typing import Any
@@ -240,6 +239,9 @@ def create_app(config: Config | None = None, service: FloodGuardService | None =
             )
         return _json_response(current_service.health_payload(), status=200)
 
+    # Root alias for platform health probes (Render, Fly.io, load balancers).
+    app.add_url_rule("/health", endpoint="root_health", view_func=health, methods=["GET"])
+
     @app.get(f"{API_PREFIX}/model-info")
     def model_info():
         current_service = require_service()
@@ -407,7 +409,7 @@ def main() -> None:
         logger.error("startup_failed error=%s", exc)
         raise SystemExit(1) from exc
 
-    host = os.environ.get("HOST", "0.0.0.0").strip() or "0.0.0.0"
+    host = config.host
     logger.info(
         "FloodGuard API listening on http://%s:%d (env=%s, rate_limit=%s)",
         host,

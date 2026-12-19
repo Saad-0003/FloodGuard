@@ -98,6 +98,8 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           {report.sections.includes("mapSnapshot") && (
             <div className="overflow-hidden rounded-lg border border-border bg-surface-1">
               {snapshot ? (
+                // Data URL rendered from a captured canvas; next/image cannot optimize data URLs.
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={snapshot.dataUrl}
                   alt={`Captured map snapshot for ${report.locationName}`}

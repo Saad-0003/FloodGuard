@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { DEMO_LOCATIONS } from "@/data/locations";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { NOMINATIM_SEARCH_URL, NOMINATIM_TIMEOUT_MS } from "@/lib/env";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 import type { Province, SearchResult } from "@/lib/types";
@@ -18,9 +19,36 @@ interface LocationSearchProps {
   showOnlineOption?: boolean;
 }
 
-const PROVINCE_HINTS: Province[] = [
-  "Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan", "Islamabad Capital Territory",
+const PROVINCE_HINTS: Array<[RegExp, Province]> = [
+  [/islamabad/i, "Islamabad Capital Territory"],
+  [/sindh/i, "Sindh"],
+  [/punjab/i, "Punjab"],
+  [/khyber|pakhtunkhwa|nwfp|north[-\s]?west frontier/i, "Khyber Pakhtunkhwa"],
+  [/baloch|baluch/i, "Balochistan"],
+  [/azad|kashmir|\bajk\b/i, "Azad Jammu & Kashmir"],
+  [/gilgit|baltistan/i, "Gilgit-Baltistan"],
 ];
+
+function provinceFromText(text: string): Province | undefined {
+  for (const [pattern, province] of PROVINCE_HINTS) {
+    if (pattern.test(text)) return province;
+  }
+  return undefined;
+}
+
+/** Approximate regional boxes used only when Nominatim returns no recognizable province name. */
+function provinceFromCoords(latitude: number, longitude: number): Province | undefined {
+  const inBox = (minLat: number, maxLat: number, minLng: number, maxLng: number) =>
+    latitude >= minLat && latitude <= maxLat && longitude >= minLng && longitude <= maxLng;
+  if (inBox(33.3, 33.9, 72.6, 73.5)) return "Islamabad Capital Territory";
+  if (inBox(32.5, 35.2, 73.2, 75.6)) return "Azad Jammu & Kashmir";
+  if (inBox(34.5, 37.5, 71.5, 78.0)) return "Gilgit-Baltistan";
+  if (inBox(31.0, 37.1, 69.0, 74.6)) return "Khyber Pakhtunkhwa";
+  if (inBox(27.5, 34.6, 69.4, 75.6)) return "Punjab";
+  if (inBox(23.4, 28.6, 66.4, 71.6)) return "Sindh";
+  if (inBox(23.4, 32.3, 60.0, 70.9)) return "Balochistan";
+  return undefined;
+}
 
 /** Local-first city search with an optional, low-volume Nominatim lookup. */
 export function LocationSearch({
@@ -71,45 +99,79 @@ export function LocationSearch({
 
     const controller = new AbortController();
     let active = true;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, NOMINATIM_TIMEOUT_MS);
     setOnlineLoading(true);
     setOnlineError(false);
 
+    const querySeparator = NOMINATIM_SEARCH_URL.includes("?") ? "&" : "?";
     fetch(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=pk&q=${encodeURIComponent(debouncedQuery)}`,
+      `${NOMINATIM_SEARCH_URL}${querySeparator}format=jsonv2&addressdetails=1&limit=5&countrycodes=pk&q=${encodeURIComponent(debouncedQuery)}`,
       { signal: controller.signal, headers: { "Accept-Language": "en" } },
     )
       .then((r) => {
         if (!r.ok) throw new Error("Lookup unavailable");
-        return r.json() as Promise<Array<{ display_name: string; lat: string; lon: string }>>;
+        return r.json() as Promise<Array<{
+          name?: string;
+          display_name: string;
+          lat: string;
+          lon: string;
+          address?: Record<string, string>;
+        }>>;
       })
       .then((rows) => {
         if (!active) return;
         setOnlineResults(
           rows.map((row, i) => {
+            const latitude = Number(row.lat);
+            const longitude = Number(row.lon);
             const parts = row.display_name.split(",").map((p) => p.trim());
-            const province = PROVINCE_HINTS.find((p) => row.display_name.includes(p)) ?? "Punjab";
+            const address = row.address ?? {};
+            const addressText = [
+              address.state,
+              address.province,
+              address.region,
+              address.county,
+              row.display_name,
+            ]
+              .filter(Boolean)
+              .join(", ");
+            const province =
+              provinceFromText(addressText) ??
+              provinceFromCoords(latitude, longitude) ??
+              "Punjab";
             return {
-              id: `nominatim-${i}-${Math.round(Number(row.lat) * 1000)}`,
-              name: parts[0] || "Search result",
+              id: `nominatim-${i}-${Math.round(latitude * 1000)}`,
+              name: row.name || parts[0] || "Search result",
               province,
-              district: parts[1],
-              latitude: Number(row.lat),
-              longitude: Number(row.lon),
+              district: address.county || address.city || address.town || parts[1],
+              latitude,
+              longitude,
               source: "nominatim" as const,
             };
           }),
         );
       })
       .catch((error: unknown) => {
-        if (!active || (error instanceof DOMException && error.name === "AbortError")) return;
+        if (!active) return;
+        if (timedOut) {
+          setOnlineError(true);
+          return;
+        }
+        if (error instanceof DOMException && error.name === "AbortError") return;
         setOnlineError(true);
       })
       .finally(() => {
+        window.clearTimeout(timeoutId);
         if (active) setOnlineLoading(false);
       });
 
     return () => {
       active = false;
+      window.clearTimeout(timeoutId);
       controller.abort();
     };
   }, [debouncedQuery, onlineEnabled, localResults.length]);
@@ -129,7 +191,10 @@ export function LocationSearch({
     setOpen(false);
     setQuery(result.name);
     toast.success(`${result.name} selected`, {
-      description: "Demo marker placed on the map.",
+      description:
+        result.source === "nominatim"
+          ? "OpenStreetMap result placed on the map — demo risk label only, not a model assessment."
+          : "Demo marker placed on the map.",
     });
   }
 

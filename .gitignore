@@ -1,14 +1,56 @@
-node_modules
-.next
-out
-.env
-.env.local
-*.tsbuildinfo
-.DS_Store
-npm-debug.log*
-
-# Python / Flask backend
+# Dependencies and local virtual environments
+node_modules/
 .venv/
+venv/
+env/
+backend/.venv/
+backend/venv/
+
+# Environment files (keep the documented examples)
+.env
+.env.*
+*.env
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+
+# Next.js / hosting build output and caches
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+.netlify/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Python caches and test artifacts
 __pycache__/
-*.pyc
-backend/.pytest_cache/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

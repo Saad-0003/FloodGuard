@@ -2,7 +2,11 @@
 
 import { SCHEMATIC_PROVINCE_BOUNDARIES } from "@/data/geo";
 import { DEMO_LOCATIONS } from "@/data/locations";
-import { PAKISTAN_CENTER } from "@/lib/map-config";
+import {
+  ESRI_SATELLITE_TILE_URL,
+  OSM_TILE_URL,
+  PAKISTAN_CENTER,
+} from "@/lib/map-config";
 import {
   getRiverFlowsForQuery,
   type HistoricalRiverFlow,
@@ -14,12 +18,11 @@ const WIDTH = 1600;
 const HEIGHT = 900;
 const FRAME_MARGIN = 28;
 
-const SATELLITE_TILE_URL =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const SATELLITE_TILE_URL = ESRI_SATELLITE_TILE_URL;
 const SATELLITE_ATTRIBUTION = "Imagery © Esri, Maxar, Earthstar Geographics";
-const STREET_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const STREET_TILE_URL = OSM_TILE_URL;
 const STREET_ATTRIBUTION = "© OpenStreetMap contributors";
-const FALLBACK_ATTRIBUTION = "Basemap tiles unavailable — vector fallback";
+const FALLBACK_ATTRIBUTION = "Basemap tiles unavailable - vector fallback";
 
 const FONT_STACK = 'Geist, "Segoe UI", system-ui, sans-serif';
 const MONO_STACK = '"Geist Mono", "Cascadia Code", Consolas, monospace';

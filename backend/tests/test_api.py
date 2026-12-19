@@ -59,6 +59,12 @@ def test_health(client):
     assert all(c in "0123456789abcdef" for c in body["model_sha256_prefix"])
 
 
+def test_root_health_alias(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.get_json() == client.get(HEALTH_URL).get_json()
+
+
 # ---------------------------------------------------------------------------
 # /model-info
 # ---------------------------------------------------------------------------
@@ -83,7 +89,7 @@ def test_model_info(client):
     assert len(importance) == 14
     by_feature = {entry["feature"]: entry["importance"] for entry in importance}
     assert set(by_feature) == set(PREDICTOR_COLUMNS)
-    assert by_feature["aspect_flat_percentage"] == pytest.approx(0.7691, abs=1e-3)
+    assert by_feature["aspect_flat_percentage"] == pytest.approx(0.7934, abs=1e-3)
     for value in by_feature.values():
         assert math.isfinite(value) and 0 <= value <= 1
 

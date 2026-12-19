@@ -29,6 +29,7 @@ IMPORTANCE_CSV_NAME = "feature_importance.csv"
 METRICS_CSV_NAME = "final_model_test_metrics.csv"
 
 DEFAULT_ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8000
 DEFAULT_RATE_LIMIT = "60/minute"
 
@@ -75,6 +76,7 @@ class Config:
     features_path: Path
     visuals_dir: Path
     allowed_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
+    host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
     rate_limit: str = DEFAULT_RATE_LIMIT
     include_geometry_default: bool = False
@@ -122,6 +124,8 @@ class Config:
             )
         if not (1 <= self.port <= 65535):
             raise ConfigError(f"PORT must be between 1 and 65535, got {self.port}.")
+        if not self.host:
+            raise ConfigError("HOST must not be empty.")
         if not self.allowed_origins:
             raise ConfigError("ALLOWED_ORIGINS must contain at least one origin.")
 
@@ -138,6 +142,7 @@ class Config:
         features_path = _resolve_path(env.get("FLOODGUARD_FEATURES_PATH"), model_root / FEATURES_REL_PATH)
         visuals_dir = _resolve_path(env.get("FLOODGUARD_VISUALS_DIR"), model_root / VISUALS_REL_DIR)
 
+        host = (env.get("HOST") or DEFAULT_HOST).strip() or DEFAULT_HOST
         raw_port = (env.get("PORT") or str(DEFAULT_PORT)).strip()
         try:
             port = int(raw_port)
@@ -160,6 +165,7 @@ class Config:
             features_path=features_path,
             visuals_dir=visuals_dir,
             allowed_origins=allowed_origins,
+            host=host,
             port=port,
             rate_limit=rate_limit,
             include_geometry_default=_parse_bool(env.get("INCLUDE_GEOMETRY_DEFAULT"), False),

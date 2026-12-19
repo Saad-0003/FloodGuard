@@ -21,7 +21,7 @@ import {
 import { FLOOD_CLASS_COLORS } from "@/data/modelInfo";
 import { api } from "@/lib/api";
 import type { TehsilSummariesResult } from "@/lib/types";
-import { relativeTime } from "@/lib/utils";
+import { RelativeTime } from "@/components/common/relative-time";
 
 const CLASS_STACK = [
   { key: "lower", label: "Lower observed frequency", color: FLOOD_CLASS_COLORS[0] },
@@ -54,9 +54,12 @@ export default function OverviewPage() {
   const [tehsilData, setTehsilData] = useState<TehsilSummariesResult | null>(null);
   const [tehsilError, setTehsilError] = useState(false);
   const [loadingTehsils, setLoadingTehsils] = useState(true);
+  const [tehsilReloadToken, setTehsilReloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoadingTehsils(true);
+    setTehsilError(false);
     api
       .getTehsilSummaries()
       .then((data) => {
@@ -75,7 +78,7 @@ export default function OverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tehsilReloadToken]);
 
   const summary = useMemo(() => {
     const tehsils = tehsilData?.tehsils ?? [];
@@ -161,7 +164,16 @@ export default function OverviewPage() {
         {loadingTehsils ? (
           "Loading Level 1 tehsil counts…"
         ) : tehsilError ? (
-          <>Counts unavailable · {LEVEL1_LABEL} (backend not reachable)</>
+          <span className="inline-flex flex-wrap items-center gap-2">
+            Counts unavailable · {LEVEL1_LABEL} (backend unreachable or still waking up).
+            <button
+              type="button"
+              onClick={() => setTehsilReloadToken((token) => token + 1)}
+              className="font-medium text-primary hover:underline"
+            >
+              Retry
+            </button>
+          </span>
         ) : (
           <>
             {summary.isMock ? "Demo mock data · " : ""}
@@ -332,7 +344,7 @@ export default function OverviewPage() {
                   </TableCell>
                   <TableCell className="tabular text-[12px] text-foreground">{obs.score}/100</TableCell>
                   <TableCell><RiskBadge risk={obs.demoRisk} /></TableCell>
-                  <TableCell className="text-right text-[11px] text-muted-foreground">{relativeTime(obs.date)}</TableCell>
+                  <TableCell className="text-right text-[11px] text-muted-foreground"><RelativeTime value={obs.date} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -349,7 +361,7 @@ export default function OverviewPage() {
               <div key={n.id} className="px-5 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-[12px] font-medium text-foreground">{n.title}</p>
-                  <span className="shrink-0 text-[10px] text-muted-foreground/70">{relativeTime(n.time)}</span>
+                  <RelativeTime value={n.time} className="shrink-0 text-[10px] text-muted-foreground/70" />
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{n.description}</p>
               </div>
