@@ -132,7 +132,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
         <Menu className="h-4 w-4" />
       </Button>
 
-      <Link href="/" className="flex items-center md:hidden">
+      <Link href="/" className="flex items-center md:hidden max-sm:min-h-11">
         <span className="text-[13px] font-semibold tracking-tight text-foreground">
           FloodGuard <span className="text-primary">AI</span>
         </span>

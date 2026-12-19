@@ -21,7 +21,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
   return (
     <div className={cn("flex h-full flex-col bg-surface-1 text-foreground max-sm:pb-[env(safe-area-inset-bottom)] max-sm:pl-[env(safe-area-inset-left)] max-sm:pt-[env(safe-area-inset-top)]", className)}>
       <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
-        <Link href="/" onClick={onNavigate} aria-label="FloodGuard AI home">
+        <Link href="/" onClick={onNavigate} aria-label="FloodGuard AI home" className="max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center">
           <Logo tone="light" compact />
         </Link>
       </div>
