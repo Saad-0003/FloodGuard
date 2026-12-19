@@ -161,6 +161,8 @@ export interface PropertyExposure {
   isDemo: true;
 }
 
+export type HistoricalDataSource = "sample" | "archive";
+
 export interface HistoricalEvent {
   id: string;
   year: number;
@@ -175,6 +177,20 @@ export interface HistoricalEvent {
   color: string;
   beforeImageLabel: string;
   afterImageLabel: string;
+  /** Bundled demo records omit this and are treated as sample data. */
+  source?: HistoricalDataSource;
+  latitude?: number;
+  longitude?: number;
+  locationLabel?: string;
+  glideNumber?: string;
+  sourceUrl?: string;
+  /** True when the archive reports a non-zero affected-population figure. */
+  affectedPeopleReported?: boolean;
+  /** True when the archive reports house damage. */
+  housesDamagedReported?: boolean;
+  /** Human-readable event date or range supplied by the archive. */
+  eventDateLabel?: string;
+  durationDays?: number;
 }
 
 export type ReportSection =

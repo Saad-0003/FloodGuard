@@ -1,70 +1,290 @@
 "use client";
 
-import { useState } from "react";
-import { MoveHorizontal } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import {
+  CircleMarker,
+  MapContainer,
+  Popup,
+  ScaleControl,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
+import { MoveHorizontal, WifiOff } from "lucide-react";
+import { getEventMapCenter, getEventMapPoints, getEventMapZoom } from "@/lib/historical-map";
+import { cn } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
-function SchematicMap({ highlight, color }: { highlight: boolean; color: string }) {
-  return (
-    <svg viewBox="0 0 800 400" className="h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schematic sample map view">
-      <rect width="800" height="400" fill="#0d151b" />
-      <g opacity="0.5" stroke="#3a4b57" fill="none" strokeWidth="1.5">
-        <path d="M60 40 L300 30 L360 130 L250 210 L80 180 Z" />
-        <path d="M360 130 L620 40 L760 110 L700 250 L470 270 L250 210 Z" />
-        <path d="M250 210 L470 270 L430 370 L120 350 Z" />
-      </g>
-      <path d="M390 20 C360 90 420 130 400 190 C380 250 430 300 410 390" stroke="#4b93b8" strokeWidth="9" fill="none" opacity="0.75" />
-      <path d="M600 30 C560 110 590 170 545 230 C510 280 540 330 520 390" stroke="#6fa9c9" strokeWidth="6" fill="none" opacity="0.6" />
-      {highlight && (
-        <>
-          <path d="M300 120 C380 100 460 140 470 220 C480 300 430 350 350 340 C280 330 260 250 280 180 Z" fill={color} opacity="0.34" stroke={color} strokeWidth="3" strokeDasharray="9 6" />
-          <path d="M520 190 C580 170 640 200 650 260 C660 320 600 350 550 330 C500 310 490 240 520 190 Z" fill={color} opacity="0.22" stroke={color} strokeWidth="2" strokeDasharray="7 6" />
-        </>
-      )}
-      {[[190, 150], [330, 250], [560, 140], [620, 300], [250, 330]].map(([cx, cy], i) => (
-        <g key={i}>
-          <circle cx={cx} cy={cy} r="6" fill={highlight ? color : "#7b8c98"} stroke="#0d151b" strokeWidth="2" />
-        </g>
-      ))}
-      <text x="20" y="385" fontSize="15" fill="#7b8c98" fontFamily="sans-serif">Schematic demo view · not satellite imagery</text>
-    </svg>
-  );
+const ESRI_SATELLITE_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_ATTRIBUTION =
+  'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+
+type CompareMode = "compare" | "satellite" | "street";
+
+const MODES: Array<{ id: CompareMode; label: string }> = [
+  { id: "compare", label: "Compare" },
+  { id: "satellite", label: "Satellite" },
+  { id: "street", label: "Street" },
+];
+
+/** Keep Leaflet measured when the card or sidebar resizes. */
+function MapResizeBridge() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const raf = window.requestAnimationFrame(() => map.invalidateSize());
+    if (typeof ResizeObserver === "undefined") {
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [map]);
+
+  return null;
 }
 
-export function BeforeAfterCompare({ event }: { event: HistoricalEvent }) {
+function MapFocus({ event }: { event: HistoricalEvent }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const center = getEventMapCenter(event);
+    map.flyTo(center, getEventMapZoom(event), { duration: 0.6 });
+  }, [event, map]);
+
+  return null;
+}
+
+function LayerClipper({
+  layer,
+  position,
+  mode,
+  ready,
+}: {
+  layer: L.TileLayer | null;
+  position: number;
+  mode: CompareMode;
+  ready: boolean;
+}) {
+  useEffect(() => {
+    const container = layer?.getContainer();
+    if (!container) return;
+    if (mode === "compare") {
+      // Street layer sits above the satellite layer; keep only the right slice.
+      container.style.clipPath = `inset(0 0 0 ${position}%)`;
+    } else if (mode === "street") {
+      container.style.clipPath = "none";
+    } else {
+      container.style.clipPath = "inset(0 0 0 100%)";
+    }
+  }, [layer, mode, position, ready]);
+
+  return null;
+}
+
+export function BeforeAfterCompare({
+  event,
+  isArchive = false,
+}: {
+  event: HistoricalEvent;
+  isArchive?: boolean;
+}) {
   const [position, setPosition] = useState(50);
+  const [mode, setMode] = useState<CompareMode>("compare");
+  const [online, setOnline] = useState(true);
+  const [tileErrors, setTileErrors] = useState(0);
+  const [streetReady, setStreetReady] = useState(false);
+  const streetLayerRef = useRef<L.TileLayer | null>(null);
+
+  const center = useMemo(() => getEventMapCenter(event), [event]);
+  const zoom = useMemo(() => getEventMapZoom(event), [event]);
+  const points = useMemo(() => getEventMapPoints(event), [event]);
+  const markerColor = event.color || "#6FA9C9";
+
+  useEffect(() => {
+    const syncOnline = () => setOnline(navigator.onLine);
+    syncOnline();
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    return () => {
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
+    };
+  }, []);
+
+  useEffect(() => {
+    setPosition(50);
+    setTileErrors(0);
+  }, [event.id]);
+
+  useEffect(() => {
+    setTileErrors(0);
+  }, [mode]);
+
+  const handleTileError = useCallback(() => {
+    setTileErrors((count) => count + 1);
+  }, []);
+
+  const showTileNotice = !online || tileErrors >= 3;
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/8] w-full overflow-hidden rounded-xl border border-border bg-surface-3">
-        <SchematicMap highlight={false} color="hsl(var(--primary))" />
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-          <SchematicMap highlight color="hsl(var(--primary))" />
-        </div>
+      <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-border bg-surface-3 sm:h-[430px]">
+        <MapContainer
+          center={center}
+          zoom={zoom}
+          minZoom={4}
+          maxZoom={18}
+          zoomControl={false}
+          scrollWheelZoom={false}
+          className="h-full w-full"
+        >
+          <TileLayer
+            url={ESRI_SATELLITE_URL}
+            attribution={ESRI_ATTRIBUTION}
+            maxZoom={18}
+            maxNativeZoom={18}
+            detectRetina={false}
+            eventHandlers={{ tileerror: handleTileError }}
+          />
 
-        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground/80 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]" style={{ left: `${position}%` }}>
-          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-surface-2 text-foreground shadow-md">
-            <MoveHorizontal className="h-4 w-4" />
+          {mode !== "satellite" && (
+            <TileLayer
+              url={OSM_URL}
+              attribution={OSM_ATTRIBUTION}
+              maxZoom={19}
+              detectRetina={false}
+              eventHandlers={{
+                add: (layerEvent) => {
+                  streetLayerRef.current = layerEvent.target as L.TileLayer;
+                  setStreetReady(true);
+                },
+                remove: () => {
+                  streetLayerRef.current = null;
+                  setStreetReady(false);
+                },
+                tileerror: handleTileError,
+              }}
+            />
+          )}
+
+          <LayerClipper layer={streetLayerRef.current} position={position} mode={mode} ready={streetReady} />
+          <MapFocus event={event} />
+          <MapResizeBridge />
+          <ScaleControl position="bottomleft" metric imperial={false} />
+
+          {points.map((point) => (
+            <CircleMarker
+              key={point.id}
+              center={[point.latitude, point.longitude]}
+              radius={point.primary ? 8 : 5}
+              pathOptions={{
+                color: "#ffffff",
+                weight: 2,
+                fillColor: markerColor,
+                fillOpacity: 1,
+              }}
+            >
+              <Popup>
+                <div className="p-2.5 text-xs">
+                  <p className="font-semibold text-foreground">{point.name}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {isArchive ? "Archive location" : "Sample event location"} · {event.year}
+                  </p>
+                </div>
+              </Popup>
+              {!point.primary && (
+                <Tooltip direction="top" opacity={0.92} className="fg-tooltip">
+                  {point.name}
+                </Tooltip>
+              )}
+            </CircleMarker>
+          ))}
+        </MapContainer>
+
+        {mode !== "street" && (
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+            Satellite · Esri World Imagery
+          </span>
+        )}
+        {mode !== "satellite" && (
+          <span className="pointer-events-none absolute right-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+            Street · OpenStreetMap
+          </span>
+        )}
+
+        {showTileNotice && (
+          <div
+            role="status"
+            className="pointer-events-none absolute bottom-3 left-1/2 z-[900] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 rounded-md border border-border bg-surface-2/95 px-2.5 py-1.5 text-[10px] font-medium text-muted-foreground shadow-float backdrop-blur-sm"
+          >
+            <WifiOff className="h-3 w-3 shrink-0 text-primary" />
+            <span className="truncate">Map tiles unavailable offline — frame kept.</span>
           </div>
-        </div>
+        )}
 
-        <span className="pointer-events-none absolute left-3 top-3 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground backdrop-blur-sm">{event.beforeImageLabel}</span>
-        <span className="pointer-events-none absolute right-3 top-3 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground backdrop-blur-sm">{event.afterImageLabel}</span>
-
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={position}
-          onChange={(e) => setPosition(Number(e.target.value))}
-          aria-label="Before and after comparison slider"
-          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-        />
+        {mode === "compare" && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-y-0 z-[850] w-0.5 bg-foreground/80 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]"
+              style={{ left: `${position}%` }}
+            >
+              <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-surface-2 text-foreground shadow-md">
+                <MoveHorizontal className="h-4 w-4" />
+              </div>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={position}
+              onChange={(rangeEvent) => setPosition(Number(rangeEvent.target.value))}
+              aria-label="Satellite and OpenStreetMap comparison slider"
+              className="absolute inset-0 z-[860] h-full w-full cursor-ew-resize opacity-0"
+            />
+          </>
+        )}
       </div>
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>Before (sample)</span>
-        <span className="font-medium text-foreground">Slide to compare · {position}%</span>
-        <span>After (illustrative extent)</span>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {isArchive ? "Archive event markers" : "Sample event markers"}
+          <span className="font-normal text-muted-foreground"> · {points.length} shown</span>
+        </span>
+        <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2 p-0.5">
+          {MODES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setMode(item.id)}
+              aria-pressed={mode === item.id}
+              className={cn(
+                "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                mode === item.id
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <span>
+          {mode === "compare"
+            ? `Slide to compare · ${position}%`
+            : mode === "satellite"
+              ? "Satellite basemap"
+              : "OpenStreetMap basemap"}
+        </span>
       </div>
     </div>
   );

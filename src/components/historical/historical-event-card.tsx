@@ -1,11 +1,24 @@
 "use client";
 
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { formatCompact } from "@/lib/utils";
+import { cn, formatCompact } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
-export function HistoricalEventCard({ event, onOpen }: { event: HistoricalEvent; onOpen: () => void }) {
+export function HistoricalEventCard({
+  event,
+  onOpen,
+  isArchive = false,
+}: {
+  event: HistoricalEvent;
+  onOpen: () => void;
+  isArchive?: boolean;
+}) {
+  const affectedReported = event.affectedPeopleReported ?? event.estimatedAffectedPeople > 0;
+  const housesReported = event.housesDamagedReported ?? event.estimatedHousesDamaged > 0;
+  const affectedUnavailable = isArchive && !affectedReported;
+  const housesUnavailable = isArchive && !housesReported;
+
   return (
     <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-line-strong">
       <div className="h-0.5 w-full bg-primary/60" />
@@ -14,19 +27,44 @@ export function HistoricalEventCard({ event, onOpen }: { event: HistoricalEvent;
           <div className="min-w-0">
             <p className="text-[20px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>{event.year}</p>
             <p className="mt-2 text-[13px] font-semibold leading-snug text-foreground">{event.name}</p>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3" /> {event.province}</p>
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span className="truncate">{event.locationLabel ?? event.province}</span>
+            </p>
           </div>
-          <span className="rounded-md border border-border bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Sample</span>
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium",
+              isArchive
+                ? "border-primary/25 bg-primary/10 text-primary"
+                : "border-border bg-surface-3 text-muted-foreground",
+            )}
+          >
+            {isArchive && <ShieldCheck className="h-2.5 w-2.5" />}
+            {isArchive ? "Archive" : "Sample"}
+          </span>
         </div>
         <p className="mt-3 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{event.description}</p>
         <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
           <div className="bg-surface-2 px-3 py-2">
             <p className="text-[10px] font-medium text-muted-foreground">Affected</p>
-            <p className="mt-0.5 text-[12px] font-semibold tabular text-foreground" data-telemetry>{formatCompact(event.estimatedAffectedPeople)}</p>
+            <p
+              className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
+              data-telemetry
+              title={affectedUnavailable ? "Not reported in the archive source" : undefined}
+            >
+              {affectedUnavailable ? "—" : formatCompact(event.estimatedAffectedPeople)}
+            </p>
           </div>
           <div className="bg-surface-2 px-3 py-2">
             <p className="text-[10px] font-medium text-muted-foreground">Houses</p>
-            <p className="mt-0.5 text-[12px] font-semibold tabular text-foreground" data-telemetry>{formatCompact(event.estimatedHousesDamaged)}</p>
+            <p
+              className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
+              data-telemetry
+              title={housesUnavailable ? "Not reported in the archive source" : undefined}
+            >
+              {housesUnavailable ? "—" : formatCompact(event.estimatedHousesDamaged)}
+            </p>
           </div>
         </div>
         <button type="button" onClick={onOpen} className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-medium text-primary hover:underline">
