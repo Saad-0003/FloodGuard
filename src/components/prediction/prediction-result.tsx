@@ -78,7 +78,7 @@ function CollapsibleCard({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          "flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-surface-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-surface-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:min-h-11 max-sm:px-4 max-sm:py-3",
           isOpen && divider && "border-b border-border",
           className,
         )}
@@ -143,10 +143,10 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           className="h-0.5 w-full"
           style={{ backgroundColor: isHigher ? RISK_COLORS.High : "hsl(var(--line-strong))" }}
         />
-        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-sm:px-4 max-sm:py-3.5">
           <div className="min-w-0">
             <p className="fg-label">Tehsil-level assessment</p>
-            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground">{location.tehsilName}</p>
+            <p className="mt-1 break-words text-[18px] font-semibold tracking-tight text-foreground">{location.tehsilName}</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               {location.district} · {location.province}
             </p>
@@ -171,7 +171,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
       {/* 2. Model score */}
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4 max-sm:px-4">
           <div className="flex items-center gap-1.5">
             <p className="fg-label">Model score (high-frequency class)</p>
             <Tooltip>
@@ -179,7 +179,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
                 <button
                   type="button"
                   aria-label="About the model score"
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                  className="relative inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-sm:after:absolute max-sm:after:left-1/2 max-sm:after:top-1/2 max-sm:after:h-11 max-sm:after:w-11 max-sm:after:-translate-x-1/2 max-sm:after:-translate-y-1/2 max-sm:after:content-['']"
                 >
                   <Info className="h-3.5 w-3.5" />
                 </button>
@@ -191,7 +191,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </div>
           <span className="text-[10px] text-muted-foreground">{meta.modelName}</span>
         </div>
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-4 max-sm:px-4">
           <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>
             {score.toFixed(2)}
             <span className="ml-2 text-[12px] font-normal text-muted-foreground">
@@ -218,7 +218,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
               title={isMapExpanded ? "Collapse map height" : "Expand map height"}
               onClick={() => setIsMapExpanded((prev) => !prev)}
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11 max-sm:w-11"
             >
               {isMapExpanded ? (
                 <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -245,7 +245,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
       {/* 3. Meaning strip */}
       <Card className="overflow-hidden">
-        <div className="flex items-start gap-2.5 px-5 py-3.5 text-[12px] leading-relaxed text-muted-foreground">
+        <div className="flex items-start gap-2.5 px-5 py-3.5 text-[12px] leading-relaxed text-muted-foreground max-sm:px-4 max-sm:py-3">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
           <p>
             <span className="font-medium text-foreground">Higher</span> = flood detected in 3–4 of the 4 observed
@@ -307,8 +307,9 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </p>
           <span className="text-[10px] text-muted-foreground">Decision Tree</span>
         </div>
-        <div className="px-3 pb-4 pt-4">
-          <div className="h-[220px]">
+        <div className="px-3 pb-4 pt-4 max-sm:px-2">
+          <div className="h-[220px] max-sm:overflow-x-auto max-sm:overscroll-x-contain">
+            <div className="h-full max-sm:min-w-[440px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={FEATURE_IMPORTANCES}
@@ -352,6 +353,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
                 />
               </BarChart>
             </ResponsiveContainer>
+            </div>
           </div>
           <div className="space-y-1 px-2 pt-2">
             <p className="text-[10px] leading-relaxed text-muted-foreground">
@@ -371,7 +373,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </span>
         }
       >
-        <div className="px-5 pb-5">
+        <div className="px-5 pb-5 max-sm:px-4 max-sm:pb-4">
           <div className="rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3.5">
             <p className="text-[12px] leading-relaxed text-signal-amber">{assessment.scopeWarning}</p>
             <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-signal-amber">
@@ -393,7 +395,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
         }
         meta={<span className="text-[10px] text-muted-foreground">Single model</span>}
       >
-        <div className="space-y-4 p-5">
+        <div className="space-y-4 p-5 max-sm:p-4">
           <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
             <div className="bg-card px-4 py-3">
               <p className="text-[10px] text-muted-foreground">Model</p>

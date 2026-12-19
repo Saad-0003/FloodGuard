@@ -96,7 +96,7 @@ export function TehsilPreviewMap({
     <div
       className={cn(
         "fg-map-frame relative w-full overflow-hidden rounded-lg border border-border transition-[height] duration-200 ease-out",
-        isExpanded ? "h-[440px] max-h-[70vh]" : "h-[220px]",
+        isExpanded ? "h-[440px] max-h-[70vh] max-sm:h-[min(440px,60dvh)] max-sm:max-h-[70dvh] max-sm:min-h-[260px]" : "h-[220px]",
       )}
     >
       <MapContainer

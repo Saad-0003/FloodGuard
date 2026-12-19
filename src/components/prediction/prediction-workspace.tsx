@@ -510,7 +510,7 @@ export function PredictionWorkspace() {
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex items-center justify-between gap-3 max-sm:flex-wrap max-sm:gap-1">
             <h2 className="fg-section-title">Assessment result</h2>
             {outcome?.status === "success" && (
               <span className="text-[11px] text-muted-foreground">
@@ -547,7 +547,7 @@ export function PredictionWorkspace() {
                 onTrySample={trySampleLocation}
               />
             ) : (
-              <Card className="min-h-[420px]">
+              <Card className="min-h-[420px] max-sm:min-h-[260px]">
                 <EmptyState
                   icon={Activity}
                   title="No assessment yet"
@@ -578,10 +578,10 @@ export function PredictionWorkspace() {
               Click anywhere on the map to use that point, or click a marker to copy its coordinates.
             </DialogDescription>
           </DialogHeader>
-          <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px]" />}>
+          <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[240px]" />}>
             <PakistanMap
               variant="preview"
-              heightClassName="h-[420px]"
+              heightClassName="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[240px]"
               onPreviewSelect={pickFromMap}
               onMapClick={pickFromPoint}
             />
