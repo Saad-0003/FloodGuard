@@ -385,11 +385,11 @@ export function HistoricalWorkspace() {
       <Card className="mt-6">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <div>
-            <CardTitle>Map comparison view</CardTitle>
+            <CardTitle>Event map view</CardTitle>
             <CardDescription className="mt-1">
               {isArchive
-                ? "Esri World Imagery satellite against OpenStreetMap for the selected archive event. Slide to compare, switch basemaps, or toggle river-flow paths."
-                : "Esri World Imagery satellite against OpenStreetMap for the selected sample event. Slide to compare, switch basemaps, or toggle river-flow paths."}
+                ? "Esri World Imagery satellite or OpenStreetMap street basemap for the selected archive event. Switch basemaps or toggle river-flow paths."
+                : "Esri World Imagery satellite or OpenStreetMap street basemap for the selected sample event. Switch basemaps or toggle river-flow paths."}
             </CardDescription>
           </div>
           <Select

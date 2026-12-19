@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import L from "leaflet";
 import {
   CircleMarker,
@@ -13,7 +13,7 @@ import {
   Tooltip,
   useMap,
 } from "react-leaflet";
-import { MoveHorizontal, Waves, WifiOff } from "lucide-react";
+import { Waves, WifiOff } from "lucide-react";
 import { getEventMapCenter, getEventMapPoints, getEventMapZoom } from "@/lib/historical-map";
 import { getEventRiverFlows, getFlowArrows } from "@/lib/historical-river-flows";
 import { cn } from "@/lib/utils";
@@ -27,10 +27,9 @@ const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 
-type CompareMode = "compare" | "satellite" | "street";
+type BasemapMode = "satellite" | "street";
 
-const MODES: Array<{ id: CompareMode; label: string }> = [
-  { id: "compare", label: "Compare" },
+const MODES: Array<{ id: BasemapMode; label: string }> = [
   { id: "satellite", label: "Satellite" },
   { id: "street", label: "Street" },
 ];
@@ -76,33 +75,6 @@ function MapFocus({ event }: { event: HistoricalEvent }) {
   return null;
 }
 
-function LayerClipper({
-  layer,
-  position,
-  mode,
-  ready,
-}: {
-  layer: L.TileLayer | null;
-  position: number;
-  mode: CompareMode;
-  ready: boolean;
-}) {
-  useEffect(() => {
-    const container = layer?.getContainer();
-    if (!container) return;
-    if (mode === "compare") {
-      // Street layer sits above the satellite layer; keep only the right slice.
-      container.style.clipPath = `inset(0 0 0 ${position}%)`;
-    } else if (mode === "street") {
-      container.style.clipPath = "none";
-    } else {
-      container.style.clipPath = "inset(0 0 0 100%)";
-    }
-  }, [layer, mode, position, ready]);
-
-  return null;
-}
-
 export function BeforeAfterCompare({
   event,
   isArchive = false,
@@ -110,13 +82,10 @@ export function BeforeAfterCompare({
   event: HistoricalEvent;
   isArchive?: boolean;
 }) {
-  const [position, setPosition] = useState(50);
-  const [mode, setMode] = useState<CompareMode>("compare");
+  const [mode, setMode] = useState<BasemapMode>("satellite");
   const [showFlows, setShowFlows] = useState(true);
   const [online, setOnline] = useState(true);
   const [tileErrors, setTileErrors] = useState(0);
-  const [streetReady, setStreetReady] = useState(false);
-  const streetLayerRef = useRef<L.TileLayer | null>(null);
 
   const center = useMemo(() => getEventMapCenter(event), [event]);
   const zoom = useMemo(() => getEventMapZoom(event), [event]);
@@ -143,7 +112,6 @@ export function BeforeAfterCompare({
   }, []);
 
   useEffect(() => {
-    setPosition(50);
     setTileErrors(0);
   }, [event.id]);
 
@@ -169,36 +137,27 @@ export function BeforeAfterCompare({
           scrollWheelZoom={false}
           className="h-full w-full"
         >
-          <TileLayer
-            url={ESRI_SATELLITE_URL}
-            attribution={ESRI_ATTRIBUTION}
-            maxZoom={18}
-            maxNativeZoom={18}
-            detectRetina={false}
-            eventHandlers={{ tileerror: handleTileError }}
-          />
-
-          {mode !== "satellite" && (
+          {mode === "satellite" ? (
             <TileLayer
+              key="satellite"
+              url={ESRI_SATELLITE_URL}
+              attribution={ESRI_ATTRIBUTION}
+              maxZoom={18}
+              maxNativeZoom={18}
+              detectRetina={false}
+              eventHandlers={{ tileerror: handleTileError }}
+            />
+          ) : (
+            <TileLayer
+              key="street"
               url={OSM_URL}
               attribution={OSM_ATTRIBUTION}
               maxZoom={19}
               detectRetina={false}
-              eventHandlers={{
-                add: (layerEvent) => {
-                  streetLayerRef.current = layerEvent.target as L.TileLayer;
-                  setStreetReady(true);
-                },
-                remove: () => {
-                  streetLayerRef.current = null;
-                  setStreetReady(false);
-                },
-                tileerror: handleTileError,
-              }}
+              eventHandlers={{ tileerror: handleTileError }}
             />
           )}
 
-          <LayerClipper layer={streetLayerRef.current} position={position} mode={mode} ready={streetReady} />
           <MapFocus event={event} />
           <MapResizeBridge />
           <ScaleControl position="bottomleft" metric imperial={false} />
@@ -217,11 +176,10 @@ export function BeforeAfterCompare({
               <Polyline
                 key={`${event.id}-${flow.id}-flow`}
                 positions={flow.path}
-                ref={(layer) => {
-                  const element = layer?.getElement();
-                  if (element && !element.classList.contains("fg-river-flow")) {
-                    element.classList.add("fg-river-flow");
-                  }
+                eventHandlers={{
+                  add: (layerEvent) => {
+                    (layerEvent.target as L.Path).getElement()?.classList.add("fg-river-flow");
+                  },
                 }}
                 pathOptions={{
                   color: "#3b82f6",
@@ -278,13 +236,13 @@ export function BeforeAfterCompare({
           ))}
         </MapContainer>
 
-        {mode !== "street" && (
+        {mode === "satellite" && (
           <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
             Satellite · Esri World Imagery
           </span>
         )}
-        {mode !== "satellite" && (
-          <span className="pointer-events-none absolute right-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+        {mode === "street" && (
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
             Street · OpenStreetMap
           </span>
         )}
@@ -297,28 +255,6 @@ export function BeforeAfterCompare({
             <WifiOff className="h-3 w-3 shrink-0 text-primary" />
             <span className="truncate">Map tiles unavailable offline — frame kept.</span>
           </div>
-        )}
-
-        {mode === "compare" && (
-          <>
-            <div
-              className="pointer-events-none absolute inset-y-0 z-[850] w-0.5 bg-foreground/80 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]"
-              style={{ left: `${position}%` }}
-            >
-              <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-surface-2 text-foreground shadow-md">
-                <MoveHorizontal className="h-4 w-4" />
-              </div>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={position}
-              onChange={(rangeEvent) => setPosition(Number(rangeEvent.target.value))}
-              aria-label="Satellite and OpenStreetMap comparison slider"
-              className="absolute inset-0 z-[860] h-full w-full cursor-ew-resize opacity-0"
-            />
-          </>
         )}
       </div>
 
@@ -365,13 +301,7 @@ export function BeforeAfterCompare({
             River flow
           </button>
         </div>
-        <span>
-          {mode === "compare"
-            ? `Slide to compare · ${position}%`
-            : mode === "satellite"
-              ? "Satellite basemap"
-              : "OpenStreetMap basemap"}
-        </span>
+        <span>{mode === "satellite" ? "Satellite basemap" : "OpenStreetMap basemap"}</span>
       </div>
     </div>
   );
