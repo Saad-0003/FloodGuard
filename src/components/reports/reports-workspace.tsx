@@ -318,7 +318,7 @@ export function ReportsWorkspace() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-2">
+        <Card className="min-w-0 xl:col-span-2">
           <CardHeader className="max-sm:px-4 max-sm:py-4">
             <CardTitle className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-muted-foreground" /> Report configuration</CardTitle>
             <CardDescription>Select the demo scope and content to include.</CardDescription>
@@ -432,7 +432,7 @@ export function ReportsWorkspace() {
           </CardContent>
         </Card>
 
-        <div className="xl:col-span-3">
+        <div className="min-w-0 xl:col-span-3">
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-sm:px-4 max-sm:py-3.5">
               <div className="min-w-0">
