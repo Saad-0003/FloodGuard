@@ -93,17 +93,17 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
     return () => window.removeEventListener("focus", onFocus);
   }, [checkHealth]);
 
-  const statusColor =
-    backendStatus === "online" ? "#4EAE8C" : backendStatus === "offline" ? "#DE5B5B" : "#94A3B8";
-  const statusLabel =
-    backendStatus === "checking" ? "Model: checking…" : `Model: ${backendStatus}`;
-  const statusTitle = IS_DEMO_MODE
-    ? "Demo mode is on — predictions use the local mock adapter. Set NEXT_PUBLIC_DEMO_MODE=false to call the Flask backend."
-    : backendStatus === "online"
-      ? "Flask backend /health responded with the model loaded. Click to re-check."
+  const isModelAvailable = backendStatus === "online" || backendStatus === "demo";
+  const statusDotStyle = {
+    backgroundColor: isModelAvailable ? "#34D399" : backendStatus === "offline" ? "#FB7185" : "#94A3B8",
+    boxShadow: isModelAvailable
+      ? "0 0 0 3px rgba(52, 211, 153, 0.22), 0 0 8px rgba(52, 211, 153, 0.75)"
       : backendStatus === "offline"
-        ? "Flask backend /health is unreachable. Click to re-check."
-        : "Checking the Flask backend /health endpoint…";
+        ? "0 0 0 3px rgba(251, 113, 133, 0.22), 0 0 8px rgba(251, 113, 133, 0.75)"
+        : "0 0 0 3px rgba(148, 163, 184, 0.2)",
+  };
+  const statusAriaLabel =
+    backendStatus === "checking" ? "AI model: checking…" : `AI model: ${backendStatus}`;
 
   function handleLocationSelect(result: SearchResult) {
     const params = new URLSearchParams();
@@ -166,26 +166,28 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
         <button
           type="button"
           onClick={() => void checkHealth(true)}
-          title={statusTitle}
-          aria-label={statusTitle}
-          className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground sm:inline-flex"
+          title={statusAriaLabel}
+          aria-label={statusAriaLabel}
+          className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
           data-testid="backend-status-chip"
         >
           <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{ backgroundColor: statusColor }}
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={statusDotStyle}
             aria-hidden
           />
-          {statusLabel}
+          AI model
         </button>
 
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground sm:flex"
+              aria-label="Open data provenance"
+              title="Data provenance"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
             >
-              <Database className="h-3 w-3" /> {IS_DEMO_MODE ? "Demo data" : "Data & model"}
+              <Database className="h-3 w-3" /> Info
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
