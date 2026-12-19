@@ -19,18 +19,20 @@ import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locatio
 import { api, IS_DEMO_MODE } from "@/lib/api";
 import { tehsilForDemoLocation } from "@/lib/location-matching";
 import { downloadDemoReportPdf } from "@/lib/pdf";
+import { captureReportMapSnapshot } from "@/lib/report-map-snapshot";
 import { useAppStore } from "@/lib/store/app-store";
 import { cn, formatDate } from "@/lib/utils";
 import {
   ApiError,
   type FloodAssessment,
   type Location,
+  type ReportMapSnapshot,
   type ReportSection,
   type RiskReport,
 } from "@/lib/types";
 
 const SECTIONS: Array<{ id: ReportSection; label: string; description: string }> = [
-  { id: "mapSnapshot", label: "Map snapshot", description: "Schematic demo map preview" },
+  { id: "mapSnapshot", label: "Map snapshot", description: "Satellite view with river flows and picked location" },
   { id: "mlPrediction", label: "ML prediction summary", description: "Real Level 1 assessment when covered; demo otherwise" },
   { id: "exposure", label: "Exposure statistics", description: "Illustrative buildings and people" },
   { id: "riskFactors", label: "Risk factors", description: "Demo input factors" },
@@ -53,6 +55,7 @@ export function ReportsWorkspace() {
   const [includeMap, setIncludeMap] = useState(true);
   const [template, setTemplate] = useState("comprehensive");
   const [generating, setGenerating] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [provinceFilter, setProvinceFilter] = useState("All provinces");
@@ -226,7 +229,15 @@ export function ReportsWorkspace() {
       const report = await api.generateReport({
         province, district: district || "—", locationName, sections: selectedSections,
       });
-      const enriched: RiskReport = { ...report, assessment, assessmentNote };
+      const enriched: RiskReport = {
+        ...report,
+        assessment,
+        assessmentNote,
+        latitude: parsedLatitude,
+        longitude: parsedLongitude,
+        tehsil: assessment?.location.tehsilName ?? (tehsil.trim() || undefined),
+        tehsilCode: assessment?.location.tehsilCode,
+      };
       addReport(enriched);
       toast.success(assessment ? "Report generated with real Level 1 assessment" : "Demo report generated", {
         description: assessment
@@ -242,13 +253,39 @@ export function ReportsWorkspace() {
     }
   }
 
-  function download(report: RiskReport) {
-    downloadDemoReportPdf(report, report.sections, includeMap);
-    toast.success("PDF downloaded", {
-      description: report.assessment
-        ? `${report.id} · includes a real Level 1 assessment for ${report.assessment.location.tehsilName}; other sections demo.`
-        : `${report.id} · clearly marked as demo.`,
-    });
+  async function download(report: RiskReport) {
+    if (downloadingId) return;
+    setDownloadingId(report.id);
+    const wantsSnapshot = includeMap && report.sections.includes("mapSnapshot");
+    let toastId: string | number | undefined;
+    try {
+      let snapshot: ReportMapSnapshot | null = null;
+      if (wantsSnapshot) {
+        toastId = toast.loading("Capturing map snapshot…", {
+          description: "Waiting for imagery tiles and river overlays to finish rendering.",
+        });
+        try {
+          snapshot = await captureReportMapSnapshot(report);
+        } catch {
+          snapshot = null;
+        } finally {
+          if (toastId !== undefined) toast.dismiss(toastId);
+        }
+      }
+      downloadDemoReportPdf(report, report.sections, includeMap, snapshot);
+      toast.success("PDF downloaded", {
+        description: report.assessment
+          ? `${report.id} · includes a real Level 1 assessment for ${report.assessment.location.tehsilName}; other sections demo.`
+          : `${report.id} · clearly marked as demo.`,
+      });
+    } catch {
+      if (toastId !== undefined) toast.dismiss(toastId);
+      toast.error("PDF export failed", {
+        description: "The map snapshot or PDF renderer could not complete.",
+      });
+    } finally {
+      setDownloadingId(null);
+    }
   }
 
   function resetForm() {
@@ -386,7 +423,7 @@ export function ReportsWorkspace() {
             </div>
 
             <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px]">
-              <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include schematic map snapshot in PDF
+              <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include map snapshot in PDF
             </label>
 
             {error && <p className="text-xs font-medium text-destructive">{error}</p>}
@@ -445,7 +482,7 @@ export function ReportsWorkspace() {
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
                             <Button variant="ghost" size="icon" className="h-7 w-7" title="Preview" onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5" /></Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" title="Download PDF" onClick={() => download(report)}><Download className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" title="Download PDF" disabled={downloadingId === report.id} onClick={() => void download(report)}><Download className="h-3.5 w-3.5" /></Button>
                           </div>
                         </TableCell>
                       </TableRow>

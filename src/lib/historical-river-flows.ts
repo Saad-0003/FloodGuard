@@ -392,6 +392,54 @@ const PROVINCE_CENTERS: Record<Province | "Nationwide", FlowCoordinate> = {
   Nationwide: [30.375321, 69.345116],
 };
 
+export interface RiverFlowQuery {
+  province?: Province | "Nationwide" | "All provinces";
+  latitude: number;
+  longitude: number;
+  text?: string;
+  maxFlows?: number;
+}
+
+/**
+ * Pick upstream-to-downstream river corridors for an arbitrary report target.
+ * Nearby corridors and corridors whose keywords match the report text rank highest.
+ */
+export function getRiverFlowsForQuery({
+  province,
+  latitude,
+  longitude,
+  text = "",
+  maxFlows = 3,
+}: RiverFlowQuery): HistoricalRiverFlow[] {
+  const region: Province | "Nationwide" =
+    !province || province === "All provinces" ? "Nationwide" : province;
+  const regionCandidates = RIVER_FLOWS.filter((flow) => flow.provinces.includes(region));
+  const candidates =
+    region === "Nationwide"
+      ? RIVER_FLOWS.filter(
+          (flow) => flow.provinces.includes("Nationwide") || NATIONAL_TRIBUTARIES.has(flow.id),
+        )
+      : regionCandidates.length
+        ? regionCandidates
+        : RIVER_FLOWS;
+
+  const needle = text.toLowerCase();
+  const scored = candidates.map((flow) => {
+    const keywordHits = flow.keywords.reduce(
+      (count, keyword) => (needle.includes(keyword) ? count + 1 : count),
+      0,
+    );
+    const distance = Math.sqrt(nearestVertexDistanceSq(latitude, longitude, flow.path));
+    return { flow, keywordHits, distance, score: keywordHits * 1000 - distance };
+  });
+  if (!scored.length) return [];
+
+  const nearby = scored.filter((entry) => entry.keywordHits > 0 || entry.distance <= 1.7);
+  const pool = nearby.length ? nearby : scored;
+  pool.sort((a, b) => b.score - a.score || a.flow.id.localeCompare(b.flow.id));
+  return pool.slice(0, maxFlows).map((entry) => entry.flow);
+}
+
 /**
  * Pick the river-flow corridors that best fit the selected event's region,
  * location text and reported coordinates. Returns at most three corridors.

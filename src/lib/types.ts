@@ -214,6 +214,21 @@ export interface RiskReport {
   assessment?: FloodAssessment;
   /** Note shown when no real assessment could be embedded (e.g. backend offline). */
   assessmentNote?: string;
+  /** Selected/picked report point, used to frame the captured map snapshot. */
+  latitude?: number;
+  longitude?: number;
+  tehsil?: string;
+  tehsilCode?: string;
+}
+
+export interface ReportMapSnapshot {
+  dataUrl: string;
+  width: number;
+  height: number;
+  basemap: "satellite" | "street" | "vector-fallback";
+  attribution: string;
+  riverNames: string[];
+  locationName: string;
 }
 
 export interface ActiveSelection {

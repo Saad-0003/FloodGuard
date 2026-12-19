@@ -1,7 +1,6 @@
 import { jsPDF } from "jspdf";
 import { PREPAREDNESS_RECOMMENDATIONS } from "@/data/analytics";
-import { RISK_COLORS } from "@/lib/utils";
-import type { ReportSection, RiskReport } from "@/lib/types";
+import type { ReportMapSnapshot, ReportSection, RiskReport } from "@/lib/types";
 
 const SECTION_LABELS: Record<ReportSection, string> = {
   mapSnapshot: "Map snapshot",
@@ -11,11 +10,12 @@ const SECTION_LABELS: Record<ReportSection, string> = {
   recommendations: "Preparedness recommendations",
 };
 
-/** Frontend-only PDF export. The map preview is drawn schematically, not captured from tiles. */
+/** Frontend-only PDF export. Includes a captured Leaflet map snapshot when supplied. */
 export function downloadDemoReportPdf(
   report: RiskReport,
   sections: ReportSection[],
   includeMap: boolean,
+  mapSnapshot?: ReportMapSnapshot | null,
 ): void {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = 210;
@@ -75,43 +75,52 @@ export function downloadDemoReportPdf(
   y += noticeHeight + 6;
 
   if (includeMap && sections.includes("mapSnapshot")) {
-    ensureSpace(62);
+    const mapW = pageWidth - margin * 2;
+    const mapAspect =
+      mapSnapshot && mapSnapshot.width > 0 && mapSnapshot.height > 0
+        ? mapSnapshot.width / mapSnapshot.height
+        : 16 / 9;
+    const mapH = Math.min(118, mapW / mapAspect);
+    ensureSpace(mapH + 16);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.setTextColor(30, 41, 59);
-    doc.text("Schematic map snapshot (demo)", margin, y);
-    y += 4;
+    doc.text("Map snapshot", margin, y);
+    y += 5;
 
     const mapX = margin;
     const mapY = y;
-    const mapW = pageWidth - margin * 2;
-    const mapH = 50;
-    doc.setFillColor(232, 238, 243);
-    doc.roundedRect(mapX, mapY, mapW, mapH, 2, 2, "F");
-    doc.setDrawColor(148, 163, 184);
-    doc.setLineWidth(0.4);
-    doc.line(mapX + 10, mapY + 5, mapX + 65, mapY + 3);
-    doc.line(mapX + 65, mapY + 3, mapX + 90, mapY + 25);
-    doc.line(mapX + 90, mapY + 25, mapX + 60, mapY + 46);
-    doc.line(mapX + 60, mapY + 46, mapX + 12, mapY + 42);
-    doc.setDrawColor(56, 189, 248);
-    doc.setLineWidth(2);
-    doc.line(mapX + 40, mapY + 5, mapX + 55, mapY + 25);
-    doc.line(mapX + 55, mapY + 25, mapX + 48, mapY + 46);
+    let embedded = false;
+    if (mapSnapshot) {
+      try {
+        doc.addImage(mapSnapshot.dataUrl, "JPEG", mapX, mapY, mapW, mapH);
+        embedded = true;
+      } catch {
+        embedded = false;
+      }
+    }
 
-    const demoPoints: Array<[number, number, string]> = [
-      [38, 18, "Very High"], [62, 30, "High"], [30, 38, "Moderate"], [75, 20, "Low"],
-    ];
-    demoPoints.forEach(([px, py, risk]) => {
-      const hex = RISK_COLORS[risk as keyof typeof RISK_COLORS].replace("#", "");
-      doc.setFillColor(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16));
-      doc.circle(mapX + mapW * (px / 100), mapY + mapH * (py / 100), 2.2, "F");
-    });
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(7);
-    doc.setTextColor(100, 116, 139);
-    doc.text("Schematic drawing — not a captured basemap or observed flood extent.", mapX + 4, mapY + mapH - 4);
-    y += mapH + 10;
+    if (!embedded) {
+      doc.setFillColor(19, 42, 52);
+      doc.rect(mapX, mapY, mapW, mapH, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(241, 245, 249);
+      doc.text("Map snapshot unavailable in this browser session.", mapX + 8, mapY + mapH / 2);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(203, 213, 225);
+      doc.text(
+        "Open the report from a browser with map tile access to embed the captured map view.",
+        mapX + 8,
+        mapY + mapH / 2 + 6,
+      );
+    }
+
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.3);
+    doc.rect(mapX, mapY, mapW, mapH);
+    y += mapH + 8;
   }
 
   const summary: Array<[string, string]> = report.assessment
