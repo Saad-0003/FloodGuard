@@ -169,7 +169,7 @@ export default function OverviewPage() {
             <button
               type="button"
               onClick={() => setTehsilReloadToken((token) => token + 1)}
-              className="font-medium text-primary hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1.5"
+              className="font-medium text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-1.5"
             >
               Retry
             </button>

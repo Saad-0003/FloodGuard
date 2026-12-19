@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               setHoverOpen(false);
             }}
           />
-          <main className="min-h-[calc(100vh-3.5rem)] max-sm:min-h-[calc(100dvh-3.5rem)]">{children}</main>
+          <main className="min-h-[calc(100vh-3.5rem)] max-md:min-h-[calc(100dvh-3.5rem)]">{children}</main>
         </div>
 
         <Toaster

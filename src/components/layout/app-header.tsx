@@ -220,7 +220,7 @@ export function AppHeader({
               <Database className="h-3 w-3" /> Info
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-sm:w-[calc(100vw-1.5rem)]">
+          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-md:w-[calc(100vw-1.5rem)]">
             <div className="border-b border-border px-4 py-3">
               <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -241,7 +241,7 @@ export function AppHeader({
                   aria-expanded={datasetsOpen}
                   aria-controls="provenance-datasets"
                   onClick={() => setDatasetsOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-3/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:min-h-11"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-3/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-md:min-h-11"
                 >
                   <span className="text-muted-foreground">Datasets</span>
                   <span className="flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-foreground">
@@ -286,7 +286,7 @@ export function AppHeader({
                               rel="noopener noreferrer"
                               title={`Open: ${dataset.fullTitle}`}
                               aria-label={dataset.ariaLabel}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:px-2.5"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:px-2.5"
                             >
                               <ExternalLink className="h-3 w-3" aria-hidden="true" />
                               <span>Open</span>

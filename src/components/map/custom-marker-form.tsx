@@ -96,13 +96,13 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
 
         <DemoDataBanner compact message="This annotation is your own demo note — not an official flood boundary or verified risk rating." />
 
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground max-sm:py-2.5">
-          <MapPin className="h-3.5 w-3.5 text-muted-foreground max-sm:shrink-0" />
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground max-md:py-2.5">
+          <MapPin className="h-3.5 w-3.5 text-muted-foreground max-md:shrink-0" />
           <span className="font-mono">
             {coordinates[0].toFixed(5)}, {coordinates[1].toFixed(5)}
           </span>
           {initialMarker && (initialMarker.latitude !== coordinates[0] || initialMarker.longitude !== coordinates[1]) && (
-            <span className="ml-auto text-amber-600 max-sm:ml-0">Coordinates kept from original marker</span>
+            <span className="ml-auto text-amber-600 max-md:ml-0">Coordinates kept from original marker</span>
           )}
         </div>
 
@@ -113,7 +113,7 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
             {form.formState.errors.name && <p className="text-[11px] text-destructive">{form.formState.errors.name.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 max-md:grid-cols-1">
             <div className="space-y-1.5">
               <Label>Category</Label>
               <Controller
