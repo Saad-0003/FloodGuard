@@ -18,7 +18,7 @@ export function OutsideCoverageCard({ outcome, onPickAnother, onTrySample }: Out
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-start gap-3 p-5 max-sm:p-4">
+      <div className="flex items-start gap-3 p-5 max-md:p-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-3 text-muted-foreground">
           <MapPinOff className="h-5 w-5" />
         </div>
@@ -44,11 +44,11 @@ export function OutsideCoverageCard({ outcome, onPickAnother, onTrySample }: Out
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={onPickAnother}>
+          <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-1">
+            <Button variant="outline" size="sm" onClick={onPickAnother} className="max-md:w-full">
               <MapPinned className="h-3.5 w-3.5" /> Pick another location
             </Button>
-            <Button variant="outline" size="sm" onClick={onTrySample}>
+            <Button variant="outline" size="sm" onClick={onTrySample} className="max-md:w-full">
               <Sparkles className="h-3.5 w-3.5" /> Try a sample location
             </Button>
           </div>

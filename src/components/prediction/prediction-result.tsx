@@ -78,7 +78,7 @@ function CollapsibleCard({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          "flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-surface-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:min-h-11 max-sm:px-4 max-sm:py-3",
+          "flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-surface-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-md:min-h-12 max-md:px-4 max-md:py-3",
           isOpen && divider && "border-b border-border",
           className,
         )}
@@ -143,10 +143,10 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           className="h-0.5 w-full"
           style={{ backgroundColor: isHigher ? RISK_COLORS.High : "hsl(var(--line-strong))" }}
         />
-        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-sm:px-4 max-sm:py-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-md:flex-col max-md:gap-2.5 max-md:px-4 max-md:py-3.5">
           <div className="min-w-0">
             <p className="fg-label">Tehsil-level assessment</p>
-            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground max-sm:break-words">{location.tehsilName}</p>
+            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground max-md:break-words">{location.tehsilName}</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               {location.district} · {location.province}
             </p>
@@ -160,7 +160,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               </p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <div className="flex shrink-0 flex-col items-end gap-1.5 max-md:flex-row max-md:items-center max-md:gap-3">
             <FloodFrequencyBadge predictedClass={prediction.predictedClass} />
             <span className="text-[10px] font-medium text-muted-foreground">
               {meta.isMock ? "Demo output" : `${meta.observationPeriod} observations`}
@@ -171,7 +171,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
       {/* 2. Model score */}
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4 max-sm:px-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4 max-md:px-4">
           <div className="flex items-center gap-1.5">
             <p className="fg-label">Model score (high-frequency class)</p>
             <Tooltip>
@@ -179,7 +179,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
                 <button
                   type="button"
                   aria-label="About the model score"
-                  className="relative inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-sm:after:absolute max-sm:after:left-1/2 max-sm:after:top-1/2 max-sm:after:h-11 max-sm:after:w-11 max-sm:after:-translate-x-1/2 max-sm:after:-translate-y-1/2 max-sm:after:content-['']"
+                  className="relative inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:h-11 max-md:after:w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-['']"
                 >
                   <Info className="h-3.5 w-3.5" />
                 </button>
@@ -191,8 +191,8 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </div>
           <span className="text-[10px] text-muted-foreground">{meta.modelName}</span>
         </div>
-        <div className="px-5 pb-4 max-sm:px-4">
-          <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground" data-telemetry>
+        <div className="px-5 pb-4 max-md:px-4">
+          <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground max-md:text-[24px]" data-telemetry>
             {score.toFixed(2)}
             <span className="ml-2 text-[12px] font-normal text-muted-foreground">
               {Math.round(score * 100)} / 100
@@ -218,7 +218,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
               title={isMapExpanded ? "Collapse map height" : "Expand map height"}
               onClick={() => setIsMapExpanded((prev) => !prev)}
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11 max-sm:w-11"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
             >
               {isMapExpanded ? (
                 <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               )}
             </button>
           </div>
-          <div className="p-3">
+          <div className="p-3 max-md:p-2.5">
             <TehsilPreviewMap
               geometry={tehsilGeometry.geometry}
               latitude={query.latitude}
@@ -245,7 +245,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
       {/* 3. Meaning strip */}
       <Card className="overflow-hidden">
-        <div className="flex items-start gap-2.5 px-5 py-3.5 text-[12px] leading-relaxed text-muted-foreground max-sm:px-4 max-sm:py-3">
+        <div className="flex items-start gap-2.5 px-5 py-3.5 text-[12px] leading-relaxed text-muted-foreground max-md:px-4 max-md:py-3">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
           <p>
             <span className="font-medium text-foreground">Higher</span> = flood detected in 3–4 of the 4 observed
@@ -274,8 +274,8 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
             <table className="w-full min-w-[280px] text-left text-[11px]">
               <thead className="border-b border-border bg-surface-3/60">
                 <tr>
-                  <th scope="col" className="px-5 py-2 font-medium text-muted-foreground">Feature</th>
-                  <th scope="col" className="px-5 py-2 text-right font-medium text-muted-foreground">Value</th>
+                  <th scope="col" className="px-5 py-2 font-medium text-muted-foreground max-md:px-4">Feature</th>
+                  <th scope="col" className="px-5 py-2 text-right font-medium text-muted-foreground max-md:px-4">Value</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -283,8 +283,8 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
                   const info = getFeatureMeta(key);
                   return (
                     <tr key={key}>
-                      <td className="px-5 py-2 text-foreground">{info.label}</td>
-                      <td className="px-5 py-2 text-right tabular text-foreground" data-telemetry>
+                      <td className="px-5 py-2 text-foreground max-md:px-4">{info.label}</td>
+                      <td className="px-5 py-2 text-right tabular text-foreground max-md:px-4" data-telemetry>
                         {formatFeatureValue(value)}
                         {info.unit && (
                           <span className="ml-1 text-[10px] text-muted-foreground">{info.unit}</span>
@@ -307,9 +307,9 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </p>
           <span className="text-[10px] text-muted-foreground">Decision Tree</span>
         </div>
-        <div className="px-3 pb-4 pt-4 max-sm:px-2">
-          <div className="h-[220px] max-sm:overflow-x-auto max-sm:overscroll-x-contain">
-            <div className="h-full max-sm:min-w-[440px]">
+        <div className="px-3 pb-4 pt-4 max-md:px-2">
+          <div className="h-[220px] max-md:h-[200px] max-md:overflow-x-auto max-md:overscroll-x-contain">
+            <div className="h-full max-md:min-w-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={FEATURE_IMPORTANCES}
@@ -373,7 +373,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </span>
         }
       >
-        <div className="px-5 pb-5 max-sm:px-4 max-sm:pb-4">
+        <div className="px-5 pb-5 max-md:px-4 max-md:pb-4">
           <div className="rounded-lg border border-signal-amber/25 bg-signal-amber/10 p-3.5">
             <p className="text-[12px] leading-relaxed text-signal-amber">{assessment.scopeWarning}</p>
             <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-signal-amber">
@@ -395,7 +395,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
         }
         meta={<span className="text-[10px] text-muted-foreground">Single model</span>}
       >
-        <div className="space-y-4 p-5 max-sm:p-4">
+        <div className="space-y-4 p-5 max-md:p-4">
           <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
             <div className="bg-card px-4 py-3">
               <p className="text-[10px] text-muted-foreground">Model</p>

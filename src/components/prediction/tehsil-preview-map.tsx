@@ -96,7 +96,7 @@ export function TehsilPreviewMap({
     <div
       className={cn(
         "fg-map-frame relative w-full overflow-hidden rounded-lg border border-border transition-[height] duration-200 ease-out",
-        isExpanded ? "h-[440px] max-h-[70vh] max-sm:h-[min(440px,60dvh)] max-sm:max-h-[70dvh] max-sm:min-h-[260px]" : "h-[220px]",
+        isExpanded ? "h-[440px] max-h-[70vh] max-md:h-[min(440px,60dvh)] max-md:max-h-[70dvh] max-md:min-h-[260px]" : "h-[220px]",
       )}
     >
       <MapContainer
@@ -133,7 +133,7 @@ export function TehsilPreviewMap({
         <FitToGeometry data={data} point={point} />
         <InvalidateSizeOnResize isExpanded={isExpanded} />
       </MapContainer>
-      <div className="pointer-events-none absolute left-2 top-2 z-[500] max-w-[calc(100%-1rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
+      <div className="pointer-events-none absolute left-2 top-2 z-[500] max-w-[calc(100%-1rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-md:right-2 max-md:w-auto">
         Tehsil boundary (assessment area) · {tehsilName}
       </div>
     </div>

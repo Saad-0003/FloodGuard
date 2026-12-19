@@ -379,22 +379,23 @@ export function PredictionWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI prediction</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
           <Button
             ref={mapButtonRef}
             variant="outline"
             size="sm"
             onClick={() => setMapOpen(true)}
+            className="max-md:w-full"
           >
             <MapPinned className="h-3.5 w-3.5" /> Pick on map
           </Button>
-          <Button variant="outline" size="sm" onClick={useMyLocation}>
+          <Button variant="outline" size="sm" onClick={useMyLocation} className="max-md:w-full">
             <LocateFixed className="h-3.5 w-3.5" /> Use my location
           </Button>
-          <Button variant="outline" size="sm" onClick={clearForm}>
+          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:col-span-2 max-md:w-full">
             <Eraser className="h-3.5 w-3.5" /> Clear form
           </Button>
-          <Button size="sm" form="prediction-form" type="submit" disabled={loading}>
+          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:col-span-2 max-md:w-full">
             <Play className="h-3.5 w-3.5" /> {loading ? "Assessing…" : "Analyze location"}
           </Button>
         </div>
@@ -404,8 +405,8 @@ export function PredictionWorkspace() {
 
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+          <CardHeader className="max-md:p-4 max-md:pb-3">
+            <CardTitle className="flex items-center gap-2 max-md:text-[16px]">
               <MapPin className="h-4 w-4 text-muted-foreground" /> GPS point
             </CardTitle>
             <CardDescription>
@@ -413,8 +414,8 @@ export function PredictionWorkspace() {
               environmental values are entered here.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="mb-5 space-y-1.5">
+          <CardContent className="max-md:p-4 max-md:pt-0">
+            <div className="mb-5 space-y-1.5 max-md:mb-4">
               <Label className="text-[11px] text-muted-foreground">Sample point</Label>
               <Select value={preset} onValueChange={applyPreset}>
                 <SelectTrigger>
@@ -495,7 +496,7 @@ export function PredictionWorkspace() {
               )}
             </form>
 
-            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5">
+            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5 max-md:mt-4">
               <p className="text-[11px] font-semibold text-foreground">How this works</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground">
                 <li>You give a GPS point (latitude and longitude).</li>
@@ -510,7 +511,7 @@ export function PredictionWorkspace() {
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex items-center justify-between gap-3 max-sm:flex-wrap max-sm:gap-1">
+          <div className="mb-3 flex items-center justify-between gap-3 max-md:flex-wrap max-md:gap-1">
             <h2 className="fg-section-title">Assessment result</h2>
             {outcome?.status === "success" && (
               <span className="text-[11px] text-muted-foreground">
@@ -526,13 +527,13 @@ export function PredictionWorkspace() {
                 <LoadingSkeleton variant="table" />
               </div>
             ) : error ? (
-              <Card className="p-5">
+              <Card className="p-5 max-md:p-4">
                 <div className="flex items-start gap-3">
                   <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-foreground">{error.title}</p>
+                    <p className="text-[13px] font-semibold text-foreground max-md:text-[15px]">{error.title}</p>
                     <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{error.message}</p>
-                    <Button variant="outline" size="sm" className="mt-4" onClick={retry} disabled={loading}>
+                    <Button variant="outline" size="sm" className="mt-4 max-md:w-full" onClick={retry} disabled={loading}>
                       <RotateCcw className="h-3.5 w-3.5" /> Retry
                     </Button>
                   </div>
@@ -547,7 +548,7 @@ export function PredictionWorkspace() {
                 onTrySample={trySampleLocation}
               />
             ) : (
-              <Card className="min-h-[420px] max-sm:min-h-[260px]">
+              <Card className="min-h-[420px] max-md:min-h-[220px]">
                 <EmptyState
                   icon={Activity}
                   title="No assessment yet"
@@ -578,10 +579,10 @@ export function PredictionWorkspace() {
               Click anywhere on the map to use that point, or click a marker to copy its coordinates.
             </DialogDescription>
           </DialogHeader>
-          <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[240px]" />}>
+          <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-md:h-[min(52svh,420px)] max-md:min-h-[240px]" />}>
             <PakistanMap
               variant="preview"
-              heightClassName="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[240px]"
+              heightClassName="h-[420px] max-md:h-[min(52svh,420px)] max-md:min-h-[240px]"
               onPreviewSelect={pickFromMap}
               onMapClick={pickFromPoint}
             />
