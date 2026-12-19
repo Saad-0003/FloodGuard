@@ -238,12 +238,12 @@ export function BeforeAfterCompare({
         </MapContainer>
 
         {mode === "satellite" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-1.5rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
             Satellite · Esri World Imagery
           </span>
         )}
         {mode === "street" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-1.5rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
             Street · OpenStreetMap
           </span>
         )}
@@ -259,7 +259,7 @@ export function BeforeAfterCompare({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground max-sm:gap-2.5">
         <span className="font-medium text-foreground">
           {isArchive ? "Archive event markers" : "Sample event markers"}
           <span className="font-normal text-muted-foreground">
@@ -276,7 +276,7 @@ export function BeforeAfterCompare({
                 onClick={() => setMode(item.id)}
                 aria-pressed={mode === item.id}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-3.5",
                   mode === item.id
                     ? "bg-primary/15 text-primary"
                     : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
@@ -292,7 +292,7 @@ export function BeforeAfterCompare({
             aria-pressed={showFlows}
             title="Show upstream-to-downstream river flow paths"
             className={cn(
-              "inline-flex items-center gap-1 rounded-lg border border-line-strong px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex items-center gap-1 rounded-lg border border-line-strong px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:px-3.5",
               showFlows
                 ? "bg-primary/15 text-primary"
                 : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",

@@ -362,11 +362,11 @@ export function HistoricalWorkspace() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5">
+            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-sm:max-h-[420px]">
               <div className="relative space-y-5 pl-5">
                 <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
                 {records.map((event) => (
-                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left">
+                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-sm:min-h-11 max-sm:py-1">
                     <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary">{event.year}</p>
@@ -384,7 +384,7 @@ export function HistoricalWorkspace() {
 
       <Card className="mt-6">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <div>
+          <div className="min-w-0">
             <CardTitle>Event map view</CardTitle>
             <CardDescription className="mt-1">
               {isArchive
@@ -399,7 +399,7 @@ export function HistoricalWorkspace() {
               if (event) setCompareEvent(event);
             }}
           >
-            <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-64 max-sm:w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               {records.map((event) => (
                 <SelectItem key={event.id} value={event.id}>
@@ -423,7 +423,7 @@ export function HistoricalWorkspace() {
             </p>
           </SheetHeader>
           {activeEvent && activeMetrics && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-sm:p-4">
               <div>
                 <Badge variant={isArchive ? "brand" : "secondary"} className="gap-1">
                   {isArchive && <ShieldCheck className="h-3 w-3" />}

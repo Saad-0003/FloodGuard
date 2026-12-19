@@ -73,7 +73,7 @@ export function HistoricalEventCard({
             </p>
           </div>
         </div>
-        <button type="button" onClick={onOpen} className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-medium text-primary hover:underline">
+        <button type="button" onClick={onOpen} className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-medium text-primary hover:underline max-sm:min-h-11 max-sm:pt-2">
           Open record <ArrowUpRight className="h-3 w-3" />
         </button>
       </div>
