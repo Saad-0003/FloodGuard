@@ -27,7 +27,7 @@ import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locatio
 import { useAppStore } from "@/lib/store/app-store";
 import { RISK_ORDER, RISK_COLORS, cn, scoreFromRisk } from "@/lib/utils";
 import type {
-  ActiveSelection, GeoJSONFeature, MapLayerId, MapMarker, Province, SearchResult,
+  ActiveSelection, GeoJSONFeature, MapLayerId, MapMarker, MapStyle, Province, SearchResult,
 } from "@/lib/types";
 import type { MapApi } from "@/components/map/map-canvas";
 
@@ -199,8 +199,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
     initialCenter: settings.defaultCenter,
     initialZoom: settings.defaultZoom,
     mapStyle: settings.mapStyle,
-    cartoApiKey: settings.cartoApiKey,
-    onStyleChange: (style: "standard" | "terrain" | "dark") => {
+    onStyleChange: (style: MapStyle) => {
       updateSettings({ mapStyle: style });
       toast.info(`Basemap: ${style}`, { description: "Applied to the interactive map." });
     },

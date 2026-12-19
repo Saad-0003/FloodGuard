@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Download, Eye, FileBarChart, FileText, RotateCcw, Settings2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Download, Eye, FileBarChart, FileText, MapPinned, RotateCcw, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { ReportPreview } from "@/components/reports/report-preview";
+import { ReportMapPicker, type ReportPickedLocation } from "@/components/reports/report-map-picker";
 import { DEMO_REPORTS, REPORT_TEMPLATES } from "@/data/mockReports";
 import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locations";
 import { api, IS_DEMO_MODE } from "@/lib/api";
+import { tehsilForDemoLocation } from "@/lib/location-matching";
 import { downloadDemoReportPdf } from "@/lib/pdf";
 import { useAppStore } from "@/lib/store/app-store";
 import { cn, formatDate } from "@/lib/utils";
-import { ApiError, type FloodAssessment, type ReportSection, type RiskReport } from "@/lib/types";
+import {
+  ApiError,
+  type FloodAssessment,
+  type Location,
+  type ReportSection,
+  type RiskReport,
+} from "@/lib/types";
 
 const SECTIONS: Array<{ id: ReportSection; label: string; description: string }> = [
   { id: "mapSnapshot", label: "Map snapshot", description: "Schematic demo map preview" },
@@ -29,11 +37,18 @@ const SECTIONS: Array<{ id: ReportSection; label: string; description: string }>
   { id: "recommendations", label: "Preparedness recommendations", description: "General guidance" },
 ];
 
+const DEFAULT_LOCATION = DEMO_LOCATIONS.find((l) => l.id === "loc-sukkur") ?? DEMO_LOCATIONS[0];
+
 export function ReportsWorkspace() {
   const { reports, addReport } = useAppStore();
   const [province, setProvince] = useState<string>("Sindh");
   const [district, setDistrict] = useState<string>("Sukkur");
   const [locationId, setLocationId] = useState<string>("loc-sukkur");
+  const [latitude, setLatitude] = useState(DEFAULT_LOCATION.latitude.toFixed(5));
+  const [longitude, setLongitude] = useState(DEFAULT_LOCATION.longitude.toFixed(5));
+  const [tehsil, setTehsil] = useState(tehsilForDemoLocation(DEFAULT_LOCATION));
+  const [customLocationName, setCustomLocationName] = useState<string | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
   const [selectedSections, setSelectedSections] = useState<ReportSection[]>(SECTIONS.map((s) => s.id));
   const [includeMap, setIncludeMap] = useState(true);
   const [template, setTemplate] = useState("comprehensive");
@@ -43,6 +58,7 @@ export function ReportsWorkspace() {
   const [provinceFilter, setProvinceFilter] = useState("All provinces");
   const [previewReport, setPreviewReport] = useState<RiskReport | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const mapButtonRef = useRef<HTMLButtonElement>(null);
 
   const allReports = useMemo(() => [...reports, ...DEMO_REPORTS], [reports]);
   const filteredReports = useMemo(() => allReports.filter((report) => {
@@ -53,7 +69,95 @@ export function ReportsWorkspace() {
 
   const districts = DISTRICTS_BY_PROVINCE[province] ?? [];
   const locations = DEMO_LOCATIONS.filter((l) => l.province === province);
-  const locationName = DEMO_LOCATIONS.find((l) => l.id === locationId)?.name ?? "Demo location";
+  const selectedLocation = DEMO_LOCATIONS.find((l) => l.id === locationId);
+  const locationName = selectedLocation?.name ?? customLocationName ?? "Demo location";
+
+  function applyDemoLocation(location: Location) {
+    setProvince(location.province);
+    setDistrict(location.district ?? DISTRICTS_BY_PROVINCE[location.province]?.[0] ?? "—");
+    setLocationId(location.id);
+    setLatitude(location.latitude.toFixed(5));
+    setLongitude(location.longitude.toFixed(5));
+    setTehsil(tehsilForDemoLocation(location));
+    setCustomLocationName(null);
+    setError("");
+  }
+
+  function handleProvinceChange(value: string) {
+    setProvince(value);
+    setDistrict(DISTRICTS_BY_PROVINCE[value]?.[0] ?? "—");
+    const nextLocation = DEMO_LOCATIONS.find((l) => l.province === value);
+    if (nextLocation) {
+      setLocationId(nextLocation.id);
+      setLatitude(nextLocation.latitude.toFixed(5));
+      setLongitude(nextLocation.longitude.toFixed(5));
+      setTehsil(tehsilForDemoLocation(nextLocation));
+    } else {
+      setLocationId("");
+      setTehsil("");
+    }
+    setCustomLocationName(null);
+    setError("");
+  }
+
+  function handleDistrictChange(value: string) {
+    setDistrict(value);
+    const nextLocation = DEMO_LOCATIONS.find((l) => l.province === province && l.district === value);
+    if (nextLocation) applyDemoLocation(nextLocation);
+    else setError("");
+  }
+
+  function handleLocationChange(value: string) {
+    if (value === "custom-picked") return;
+    const nextLocation = DEMO_LOCATIONS.find((l) => l.id === value);
+    if (nextLocation) applyDemoLocation(nextLocation);
+    else {
+      setLocationId(value);
+      setError("");
+    }
+  }
+
+  function applyPickedLocation(selection: ReportPickedLocation) {
+    const latText = selection.latitude.toFixed(5);
+    const lngText = selection.longitude.toFixed(5);
+    setLatitude(latText);
+    setLongitude(lngText);
+    setError("");
+
+    const matchedLocation = selection.locationId
+      ? DEMO_LOCATIONS.find((l) => l.id === selection.locationId)
+      : undefined;
+
+    if (matchedLocation) {
+      setProvince(matchedLocation.province);
+      setDistrict(matchedLocation.district ?? DISTRICTS_BY_PROVINCE[matchedLocation.province]?.[0] ?? "—");
+      setLocationId(matchedLocation.id);
+      setTehsil(selection.tehsil ?? tehsilForDemoLocation(matchedLocation));
+      setCustomLocationName(null);
+    } else {
+      if (selection.province && PROVINCES.includes(selection.province)) {
+        setProvince(selection.province);
+        const nextDistricts = DISTRICTS_BY_PROVINCE[selection.province] ?? [];
+        if (selection.district && nextDistricts.includes(selection.district)) {
+          setDistrict(selection.district);
+        } else if (nextDistricts[0]) {
+          setDistrict(nextDistricts[0]);
+        }
+      } else if (selection.district) {
+        setDistrict(selection.district);
+      }
+      if (selection.tehsil) setTehsil(selection.tehsil);
+      setLocationId("custom-picked");
+      setCustomLocationName(selection.name ?? `Picked point (${latText}, ${lngText})`);
+    }
+
+    setMapOpen(false);
+    toast.success("Location set from map", {
+      description: selection.matched
+        ? `${selection.name ?? "Selected point"} · ${latText}, ${lngText}`
+        : `Custom point · ${latText}, ${lngText}`,
+    });
+  }
 
   function toggleSection(id: ReportSection) {
     setSelectedSections((prev) => prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]);
@@ -73,20 +177,34 @@ export function ReportsWorkspace() {
       setError("Choose an analysis location and at least one report section.");
       return;
     }
+    const parsedLatitude = Number(latitude);
+    const parsedLongitude = Number(longitude);
+    const coordinatesValid =
+      latitude.trim() !== "" &&
+      longitude.trim() !== "" &&
+      Number.isFinite(parsedLatitude) &&
+      Number.isFinite(parsedLongitude) &&
+      parsedLatitude >= -90 &&
+      parsedLatitude <= 90 &&
+      parsedLongitude >= -180 &&
+      parsedLongitude <= 180;
+    if (!coordinatesValid) {
+      setError("Enter a valid latitude (-90 to 90) and longitude (-180 to 180).");
+      return;
+    }
     setError("");
     setGenerating(true);
     try {
-      const chosenLocation = DEMO_LOCATIONS.find((l) => l.id === locationId);
       let assessment: FloodAssessment | undefined;
       let assessmentNote: string | undefined;
 
       if (IS_DEMO_MODE) {
         assessmentNote = "Demo mode is on — this report uses illustrative demo model values only.";
-      } else if (chosenLocation && Number.isFinite(chosenLocation.latitude) && Number.isFinite(chosenLocation.longitude)) {
+      } else if (Number.isFinite(parsedLatitude) && Number.isFinite(parsedLongitude)) {
         try {
           const outcome = await api.assess({
-            latitude: chosenLocation.latitude,
-            longitude: chosenLocation.longitude,
+            latitude: parsedLatitude,
+            longitude: parsedLongitude,
           });
           if (outcome.status === "success" && !outcome.meta.isMock) {
             assessment = outcome;
@@ -135,6 +253,10 @@ export function ReportsWorkspace() {
 
   function resetForm() {
     setProvince("Sindh"); setDistrict("Sukkur"); setLocationId("loc-sukkur");
+    setLatitude(DEFAULT_LOCATION.latitude.toFixed(5));
+    setLongitude(DEFAULT_LOCATION.longitude.toFixed(5));
+    setTehsil(tehsilForDemoLocation(DEFAULT_LOCATION));
+    setCustomLocationName(null);
     setSelectedSections(SECTIONS.map((s) => s.id)); setIncludeMap(true); setTemplate("comprehensive");
     setError("");
     toast.info("Report form reset");
@@ -145,11 +267,12 @@ export function ReportsWorkspace() {
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Reports</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            Browser PDF export · demo layout · embeds a real Level 1 assessment when the backend is available
-          </p>
+          <p className="mt-1 text-[12px] text-muted-foreground">Browser PDF export</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button ref={mapButtonRef} variant="outline" size="sm" onClick={() => setMapOpen(true)}>
+            <MapPinned className="h-3.5 w-3.5" /> Pick on map
+          </Button>
           <Button variant="outline" size="sm" onClick={resetForm}><RotateCcw className="h-3.5 w-3.5" /> Reset form</Button>
           <Button size="sm" onClick={generate} disabled={generating}>
             <FileBarChart className="h-3.5 w-3.5" /> {generating ? "Generating…" : "Generate report"}
@@ -178,11 +301,7 @@ export function ReportsWorkspace() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Province</Label>
-                <Select value={province} onValueChange={(value) => {
-                  setProvince(value);
-                  setDistrict(DISTRICTS_BY_PROVINCE[value]?.[0] ?? "—");
-                  setLocationId(DEMO_LOCATIONS.find((l) => l.province === value)?.id ?? "");
-                }}>
+                <Select value={province} onValueChange={handleProvinceChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {PROVINCES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -191,7 +310,7 @@ export function ReportsWorkspace() {
               </div>
               <div className="space-y-1.5">
                 <Label>District</Label>
-                <Select value={district} onValueChange={setDistrict}>
+                <Select value={district} onValueChange={handleDistrictChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {districts.length > 0 ? districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>) : <SelectItem value="—">—</SelectItem>}
@@ -202,12 +321,53 @@ export function ReportsWorkspace() {
 
             <div className="space-y-1.5">
               <Label>Analysis location</Label>
-              <Select value={locationId} onValueChange={setLocationId}>
+              <Select value={locationId} onValueChange={handleLocationChange}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {locations.length > 0 ? locations.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>) : <SelectItem value="">No demo location</SelectItem>}
+                  {customLocationName && <SelectItem value="custom-picked">{customLocationName}</SelectItem>}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="report-latitude">Latitude</Label>
+                <Input
+                  id="report-latitude"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={latitude}
+                  onChange={(event) => { setLatitude(event.target.value); setError(""); }}
+                  className="h-9 font-mono text-[12px]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="report-longitude">Longitude</Label>
+                <Input
+                  id="report-longitude"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={longitude}
+                  onChange={(event) => { setLongitude(event.target.value); setError(""); }}
+                  className="h-9 font-mono text-[12px]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="report-tehsil">Tehsil</Label>
+              <Input
+                id="report-tehsil"
+                type="text"
+                autoComplete="off"
+                value={tehsil}
+                onChange={(event) => { setTehsil(event.target.value); setError(""); }}
+                placeholder="Matched tehsil"
+                className="h-9 text-[12px]"
+              />
             </div>
 
             <div className="space-y-2">
@@ -295,11 +455,18 @@ export function ReportsWorkspace() {
               ) : (
                 <p className={cn("px-5 py-12 text-center text-xs text-muted-foreground")}>No reports match the selected filters.</p>
               )}
-              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground">{filteredReports.length} records shown · PDF export runs entirely in your browser.</p>
+              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground">{filteredReports.length} records shown.</p>
             </CardContent>
           </Card>
         </div>
       </div>
+
+      <ReportMapPicker
+        open={mapOpen}
+        onOpenChange={setMapOpen}
+        onApply={applyPickedLocation}
+        returnFocusRef={mapButtonRef}
+      />
 
       <ReportPreview
         report={previewReport}

@@ -21,7 +21,7 @@ import {
   DEMO_SUSCEPTIBILITY_ZONES, SCHEMATIC_PROVINCE_BOUNDARIES,
 } from "@/data/geo";
 import { DEMO_LOCATIONS } from "@/data/locations";
-import { MAP_STYLE_LABELS, PAKISTAN_CENTER, resolveTileProvider } from "@/lib/map-config";
+import { MAP_STYLES, MAP_STYLE_LABELS, PAKISTAN_CENTER, resolveTileProvider } from "@/lib/map-config";
 import { RISK_COLORS, cn, scoreFromRisk } from "@/lib/utils";
 import type {
   ActiveSelection, FocusArea, GeoJSONFeature, Location, MapLayerId, MapMarker, MapStyle,
@@ -38,7 +38,6 @@ export interface MapApi {
 
 interface MapCanvasProps {
   mapStyle: MapStyle;
-  cartoApiKey: string;
   onStyleChange: (style: MapStyle) => void;
   layers: Record<MapLayerId, boolean>;
   focusAreas: FocusArea[];
@@ -226,15 +225,15 @@ function OverlayButton({
 }
 
 export default function MapCanvas({
-  mapStyle, cartoApiKey, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
+  mapStyle, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
   selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
   initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
   mapApiRef, onMapClick, onMapInspect, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const provider = useMemo(
-    () => resolveTileProvider(mapStyle, { cartoApiKey }),
-    [mapStyle, cartoApiKey],
+    () => resolveTileProvider(mapStyle),
+    [mapStyle],
   );
 
   const cities = useMemo(
@@ -514,7 +513,7 @@ export default function MapCanvas({
       {!compact && (
         <div className="absolute left-3 top-3 z-[900] flex flex-col gap-2">
           <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2/95 p-0.5 shadow-float backdrop-blur-sm">
-            {(["standard", "terrain", "dark"] as MapStyle[]).map((style) => (
+            {MAP_STYLES.map((style) => (
               <button
                 key={style}
                 type="button"

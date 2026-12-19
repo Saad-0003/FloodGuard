@@ -63,7 +63,7 @@ Light mode is a daylight variant of the same system, not a separate identity. Th
 - **StatCard / KPI strip** — one bordered strip split into cells: small muted label, 20–24px tabular value, short context line.
 - **ChartCard / Recharts** — hairline grid, muted ticks, compact legend, no decorative fills; risk series use the unified ramp.
 - **RiskBadge / RiskLegend** — tinted chip with readable text label; ranked legend with labels beside every swatch.
-- **Map chrome** — floating rounded panels on Surface 3, icon buttons with tooltips, neutral layer toggles, dark popups, selected marker drawn with a ring (no pulse). Standard OSM tiles are tone-inverted in dark mode; CARTO dark remains available with a user key.
+- **Map chrome** — floating rounded panels on Surface 3, icon buttons with tooltips, neutral layer toggles, dark popups, selected marker drawn with a ring (no pulse). Standard OSM tiles are tone-inverted in dark mode.
 - **Prediction result** — assessment header with coordinates, labelled risk scale, model panels, contribution rows, readable rule panel.
 - **Exposure / Historical / Reports / Settings** — same panel grammar. Report preview uses a darker document surface; historical comparison uses a neutral schematic rather than event-specific colours.
 - **States** — loading skeletons, empty states with a single outline action, inline errors, hover and `:focus-visible` rings on every interactive element.

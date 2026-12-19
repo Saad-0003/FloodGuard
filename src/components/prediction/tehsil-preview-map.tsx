@@ -78,7 +78,7 @@ export function TehsilPreviewMap({
   isExpanded = false,
 }: TehsilPreviewMapProps) {
   const provider = useMemo(
-    () => resolveTileProvider("standard", { cartoApiKey: "" }),
+    () => resolveTileProvider("standard"),
     [],
   );
   const data = useMemo(

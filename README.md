@@ -103,7 +103,6 @@ backend/.venv/bin/python -m pytest backend/tests -q             # macOS / Linux
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Flask backend base URL (used only when demo mode is off) |
 | `NEXT_PUBLIC_MAP_TILE_URL` | blank | Optional custom tile template with `{z}/{x}/{y}` |
 | `NEXT_PUBLIC_MAP_ATTRIBUTION` | blank | Optional custom attribution HTML |
-| `NEXT_PUBLIC_CARTO_API_KEY` | blank | Optional CARTO dark basemap key (also editable in Settings) |
 
 ### Backend (`backend/.env`; see `backend/.env.example`)
 
@@ -171,7 +170,7 @@ Base path: `/api/v1/floodguard`. Every response is JSON with an `X-Request-Id` h
 | `/property-exposure` | Validated property profile, illustrative exposure calculation (demo), nearby services, classification summary |
 | `/historical-floods` | Sample 2010/2011/2014/2022 events, year/region filters, timeline, statistics, before/after comparison slider, details drawer (demo) |
 | `/reports` | Configurable demo report layout; **ML prediction summary embeds the real Level 1 assessment** (tehsil, class, score, scope warning, date) when the backend is reachable and the selected demo location is covered; otherwise demo wording with the reason. Browser-generated PDF includes the same content |
-| `/settings` | Map defaults, layer preferences, theme, CARTO key, clear local annotations, and an About section with the Decision Tree facts, real held-out metrics, feature importance, dataset attributions (DOIs) and limitations |
+| `/settings` | Map defaults, layer preferences, theme, clear local annotations, and an About section with the Decision Tree facts, real held-out metrics, feature importance, dataset attributions (DOIs) and limitations |
 
 ### Provider matrix
 
@@ -189,7 +188,7 @@ window focus, at most once per 5 minutes, and never blocks the UI.
 ### Interactive map details
 
 - Centered on Pakistan (`30.3753° N, 69.3451° E`, zoom `5`).
-- OpenStreetMap standard tiles by default, with visible **© OpenStreetMap contributors** attribution. Terrain uses OpenTopoMap and dark uses CARTO Dark Matter. No tile prefetching or bulk downloads — Leaflet only loads visible tiles.
+- OpenStreetMap standard tiles by default, with visible **© OpenStreetMap contributors** attribution. Terrain uses OpenTopoMap. No tile prefetching or bulk downloads — Leaflet only loads visible tiles.
 - 12 clearly labelled demo focus areas using the supplied approximate coordinates.
 - Real **Tehsil assessment (Level 1)** layer: 520 tehsil centroids coloured by the two-class palette (higher / lower observed frequency), with popups showing tehsil, district, class, model score and the scope warning. In demo mode a small clearly-mock tehsil set is shown instead.
 - Schematic province outlines, major river corridors, illustrative historical extents and susceptibility zones are locally authored — never presented as observed flood extents.
@@ -209,8 +208,7 @@ direction contract lives at the top of `src/app/layout.tsx`.
 
 Demo provenance is centralized in the header's status chips (`Model: online/offline/demo`
 and `DEMO STATUS` popover) rather than repeated on every panel. Standard OSM tiles are
-tone-inverted in the dark theme to keep the console in its night palette; the CARTO dark
-basemap remains available with a user-supplied key.
+tone-inverted in the dark theme to keep the console in its night palette.
 
 ## Project structure
 
@@ -341,6 +339,6 @@ src/
   boundaries, integrated features, evaluation visuals) is committed unmodified with this
   attribution note; refer to the original dataset records for licensing requirements.
 - Basemap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-  Terrain tiles © OpenTopoMap (OSM/SRTM). Dark basemap © CARTO. Icons by Lucide. Built
+  Terrain tiles © OpenTopoMap (OSM/SRTM). Icons by Lucide. Built
   with Next.js, TypeScript, Tailwind CSS, shadcn/ui, React Leaflet, Recharts, Flask and
   scikit-learn.

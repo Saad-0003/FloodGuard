@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEMO_NOTIFICATIONS } from "@/data/analytics";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
-import { DEFAULT_MAP_ZOOM, PAKISTAN_CENTER } from "@/lib/map-config";
+import { DEFAULT_MAP_ZOOM, PAKISTAN_CENTER, normalizeMapStyle } from "@/lib/map-config";
 import type {
   AppNotification,
   GeoJSONFeature,
@@ -19,7 +19,6 @@ export const DEFAULT_MAP_SETTINGS: MapSettings = {
   mapStyle: "standard",
   defaultCenter: PAKISTAN_CENTER,
   defaultZoom: DEFAULT_MAP_ZOOM,
-  cartoApiKey: "",
   layerVisibility: {
     tehsilAssessment: true,
     susceptibility: false,
@@ -32,6 +31,30 @@ export const DEFAULT_MAP_SETTINGS: MapSettings = {
     infrastructure: false,
   },
 };
+
+/** Merge saved settings with defaults and retire styles that no longer exist. */
+function sanitizeMapSettings(value: unknown): MapSettings {
+  if (!value || typeof value !== "object") return DEFAULT_MAP_SETTINGS;
+  const raw = value as Partial<MapSettings>;
+  const center = raw.defaultCenter;
+  return {
+    mapStyle: normalizeMapStyle(raw.mapStyle),
+    defaultCenter:
+      Array.isArray(center) &&
+      center.length === 2 &&
+      center.every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate))
+        ? [center[0], center[1]]
+        : DEFAULT_MAP_SETTINGS.defaultCenter,
+    defaultZoom:
+      typeof raw.defaultZoom === "number" && Number.isFinite(raw.defaultZoom)
+        ? raw.defaultZoom
+        : DEFAULT_MAP_SETTINGS.defaultZoom,
+    layerVisibility: {
+      ...DEFAULT_MAP_SETTINGS.layerVisibility,
+      ...(raw.layerVisibility && typeof raw.layerVisibility === "object" ? raw.layerVisibility : {}),
+    },
+  };
+}
 
 interface AppStore {
   settings: MapSettings;
@@ -62,7 +85,11 @@ interface AppStore {
 const AppStoreContext = createContext<AppStore | null>(null);
 
 export function AppStoreProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useLocalStorage<MapSettings>("floodguard.settings.v1", DEFAULT_MAP_SETTINGS);
+  const [settings, setSettings] = useLocalStorage<MapSettings>(
+    "floodguard.settings.v1",
+    DEFAULT_MAP_SETTINGS,
+    sanitizeMapSettings,
+  );
   const [theme, setTheme] = useLocalStorage<ThemePreference>("floodguard.theme.v1", "dark");
   const [customMarkers, setCustomMarkers] = useLocalStorage<MapMarker[]>("floodguard.markers.v1", []);
   const [drawnShapes, setDrawnShapes] = useLocalStorage<GeoJSONFeature[]>("floodguard.shapes.v1", []);

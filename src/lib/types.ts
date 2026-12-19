@@ -86,14 +86,13 @@ export type MapLayerId =
   | "buildings"
   | "infrastructure";
 
-export type MapStyle = "standard" | "terrain" | "dark";
+export type MapStyle = "standard" | "terrain";
 
 export interface MapSettings {
   mapStyle: MapStyle;
   defaultCenter: [number, number];
   defaultZoom: number;
   layerVisibility: Record<MapLayerId, boolean>;
-  cartoApiKey: string;
 }
 
 export interface ModelPrediction {

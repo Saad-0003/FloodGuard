@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Database, ExternalLink, Info, KeyRound, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
+import { Database, ExternalLink, Info, Map, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -38,28 +37,18 @@ const LAYER_LABELS: Array<{ id: MapLayerId; label: string }> = [
 
 export default function SettingsPage() {
   const { settings, updateSettings, setLayerVisibility, theme, setTheme, customMarkers, drawnShapes, clearCustomMarkers } = useAppStore();
-  const [apiKey, setApiKey] = useState(settings.cartoApiKey);
   const [confirmClear, setConfirmClear] = useState(false);
   const defaultLocationId = DEMO_LOCATIONS.find(
     (l) => Math.abs(l.latitude - settings.defaultCenter[0]) < 0.001 && Math.abs(l.longitude - settings.defaultCenter[1]) < 0.001,
   )?.id ?? "pakistan-overview";
-
-  function saveKey() {
-    updateSettings({ cartoApiKey: apiKey.trim() });
-    toast.success(apiKey.trim() ? "CARTO key saved locally" : "CARTO key cleared", {
-      description: "Dark basemap can use CARTO with your key.",
-    });
-  }
 
   function resetPreferences() {
     updateSettings({
       mapStyle: "standard",
       defaultCenter: DEFAULT_MAP_SETTINGS.defaultCenter,
       defaultZoom: DEFAULT_MAP_SETTINGS.defaultZoom,
-      cartoApiKey: "",
       layerVisibility: { ...DEFAULT_MAP_SETTINGS.layerVisibility },
     });
-    setApiKey("");
     setTheme("dark");
     toast.success("Preferences reset to default map settings");
   }
@@ -120,22 +109,6 @@ export default function SettingsPage() {
               <Slider value={[settings.defaultZoom]} min={3} max={12} step={1} onValueChange={([value]) => updateSettings({ defaultZoom: value })} />
               <div className="flex justify-between text-[10px] text-muted-foreground"><span>Country view (3)</span><span>City view (12)</span></div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-muted-foreground" /> Basemap provider</CardTitle>
-            <CardDescription>Optional CARTO API key for the dark basemap. Leave empty for low-volume demo usage.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Optional CARTO API key" />
-              <Button variant="outline" onClick={saveKey}>Save key</Button>
-            </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-              Stored in localStorage only. No tile prefetching or bulk downloads are performed — Leaflet requests only visible tiles.
-            </p>
           </CardContent>
         </Card>
 
@@ -310,7 +283,7 @@ export default function SettingsPage() {
                     </a>
                   </li>
                   <li className="text-[10px]">{MODEL_ATTRIBUTION.note}</li>
-                  <li>· Basemap: © OpenStreetMap contributors. Optional terrain: OpenTopoMap (OSM/SRTM). Optional dark: CARTO basemaps.</li>
+                  <li>· Basemap: © OpenStreetMap contributors. Optional terrain: OpenTopoMap (OSM/SRTM).</li>
                   <li>· Other overlays, exposure figures and historical event cards: locally authored demo content.</li>
                 </ul>
               </div>
