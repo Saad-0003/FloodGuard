@@ -5,14 +5,17 @@ import L from "leaflet";
 import {
   CircleMarker,
   MapContainer,
+  Marker,
+  Polyline,
   Popup,
   ScaleControl,
   TileLayer,
   Tooltip,
   useMap,
 } from "react-leaflet";
-import { MoveHorizontal, WifiOff } from "lucide-react";
+import { MoveHorizontal, Waves, WifiOff } from "lucide-react";
 import { getEventMapCenter, getEventMapPoints, getEventMapZoom } from "@/lib/historical-map";
+import { getEventRiverFlows, getFlowArrows } from "@/lib/historical-river-flows";
 import { cn } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
@@ -31,6 +34,15 @@ const MODES: Array<{ id: CompareMode; label: string }> = [
   { id: "satellite", label: "Satellite" },
   { id: "street", label: "Street" },
 ];
+
+function createFlowArrowIcon(bearing: number): L.DivIcon {
+  return L.divIcon({
+    className: "fg-river-arrow",
+    html: `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" style="transform: rotate(${bearing.toFixed(1)}deg)"><path d="M7 1.2 12.4 12.4 7 9.6 1.6 12.4Z" fill="#38bdf8" stroke="#0b1220" stroke-width="0.9" stroke-linejoin="round"/></svg>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  });
+}
 
 /** Keep Leaflet measured when the card or sidebar resizes. */
 function MapResizeBridge() {
@@ -100,6 +112,7 @@ export function BeforeAfterCompare({
 }) {
   const [position, setPosition] = useState(50);
   const [mode, setMode] = useState<CompareMode>("compare");
+  const [showFlows, setShowFlows] = useState(true);
   const [online, setOnline] = useState(true);
   const [tileErrors, setTileErrors] = useState(0);
   const [streetReady, setStreetReady] = useState(false);
@@ -108,6 +121,14 @@ export function BeforeAfterCompare({
   const center = useMemo(() => getEventMapCenter(event), [event]);
   const zoom = useMemo(() => getEventMapZoom(event), [event]);
   const points = useMemo(() => getEventMapPoints(event), [event]);
+  const flows = useMemo(() => getEventRiverFlows(event), [event]);
+  const flowArrows = useMemo(
+    () =>
+      flows
+        .flatMap((flow) => getFlowArrows(flow))
+        .map((arrow) => ({ ...arrow, icon: createFlowArrowIcon(arrow.bearing) })),
+    [flows],
+  );
   const markerColor = event.color || "#6FA9C9";
 
   useEffect(() => {
@@ -181,6 +202,52 @@ export function BeforeAfterCompare({
           <MapFocus event={event} />
           <MapResizeBridge />
           <ScaleControl position="bottomleft" metric imperial={false} />
+
+          {showFlows &&
+            flows.map((flow) => (
+              <Polyline
+                key={`${event.id}-${flow.id}-halo`}
+                positions={flow.path}
+                interactive={false}
+                pathOptions={{ color: "#38bdf8", weight: 6, opacity: 0.18, lineCap: "round", lineJoin: "round" }}
+              />
+            ))}
+          {showFlows &&
+            flows.map((flow) => (
+              <Polyline
+                key={`${event.id}-${flow.id}-flow`}
+                positions={flow.path}
+                ref={(layer) => {
+                  const element = layer?.getElement();
+                  if (element && !element.classList.contains("fg-river-flow")) {
+                    element.classList.add("fg-river-flow");
+                  }
+                }}
+                pathOptions={{
+                  color: "#3b82f6",
+                  weight: 2.5,
+                  opacity: 0.95,
+                  dashArray: "10 8",
+                  lineCap: "round",
+                  lineJoin: "round",
+                  className: "fg-river-flow",
+                }}
+              >
+                <Tooltip sticky opacity={0.95} className="fg-tooltip">
+                  {flow.name} · upstream → downstream
+                </Tooltip>
+              </Polyline>
+            ))}
+          {showFlows &&
+            flowArrows.map((arrow) => (
+              <Marker
+                key={`${event.id}-${arrow.id}`}
+                position={[arrow.latitude, arrow.longitude]}
+                icon={arrow.icon}
+                interactive={false}
+                keyboard={false}
+              />
+            ))}
 
           {points.map((point) => (
             <CircleMarker
@@ -258,25 +325,45 @@ export function BeforeAfterCompare({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span className="font-medium text-foreground">
           {isArchive ? "Archive event markers" : "Sample event markers"}
-          <span className="font-normal text-muted-foreground"> · {points.length} shown</span>
+          <span className="font-normal text-muted-foreground">
+            {" "}· {points.length} shown
+            {showFlows && flows.length > 0 ? ` · ${flows.length} river ${flows.length === 1 ? "flow" : "flows"}` : ""}
+          </span>
         </span>
-        <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2 p-0.5">
-          {MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setMode(item.id)}
-              aria-pressed={mode === item.id}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                mode === item.id
-                  ? "bg-primary/15 text-primary"
-                  : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2 p-0.5">
+            {MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMode(item.id)}
+                aria-pressed={mode === item.id}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  mode === item.id
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFlows((visible) => !visible)}
+            aria-pressed={showFlows}
+            title="Show upstream-to-downstream river flow paths"
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg border border-line-strong px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              showFlows
+                ? "bg-primary/15 text-primary"
+                : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+            )}
+          >
+            <Waves className="h-3 w-3" />
+            River flow
+          </button>
         </div>
         <span>
           {mode === "compare"

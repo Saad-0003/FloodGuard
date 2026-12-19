@@ -2,6 +2,11 @@
 
 import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import {
+  ESTIMATE_NOTE,
+  formatEstimatedCompact,
+  getHistoricalEventMetrics,
+} from "@/lib/historical-estimates";
 import { cn, formatCompact } from "@/lib/utils";
 import type { HistoricalEvent } from "@/lib/types";
 
@@ -14,10 +19,7 @@ export function HistoricalEventCard({
   onOpen: () => void;
   isArchive?: boolean;
 }) {
-  const affectedReported = event.affectedPeopleReported ?? event.estimatedAffectedPeople > 0;
-  const housesReported = event.housesDamagedReported ?? event.estimatedHousesDamaged > 0;
-  const affectedUnavailable = isArchive && !affectedReported;
-  const housesUnavailable = isArchive && !housesReported;
+  const metrics = getHistoricalEventMetrics(event, isArchive);
 
   return (
     <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-line-strong">
@@ -51,9 +53,11 @@ export function HistoricalEventCard({
             <p
               className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
               data-telemetry
-              title={affectedUnavailable ? "Not reported in the archive source" : undefined}
+              title={metrics.affectedEstimated ? ESTIMATE_NOTE : undefined}
             >
-              {affectedUnavailable ? "—" : formatCompact(event.estimatedAffectedPeople)}
+              {metrics.affectedEstimated
+                ? formatEstimatedCompact(metrics.affectedPeople)
+                : formatCompact(metrics.affectedPeople)}
             </p>
           </div>
           <div className="bg-surface-2 px-3 py-2">
@@ -61,9 +65,11 @@ export function HistoricalEventCard({
             <p
               className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
               data-telemetry
-              title={housesUnavailable ? "Not reported in the archive source" : undefined}
+              title={metrics.housesEstimated ? ESTIMATE_NOTE : undefined}
             >
-              {housesUnavailable ? "—" : formatCompact(event.estimatedHousesDamaged)}
+              {metrics.housesEstimated
+                ? formatEstimatedCompact(metrics.housesDamaged)
+                : formatCompact(metrics.housesDamaged)}
             </p>
           </div>
         </div>

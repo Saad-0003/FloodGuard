@@ -24,11 +24,18 @@ import { HistoricalEventCard } from "@/components/historical/historical-event-ca
 import { HistoricalOfflineNotice } from "@/components/historical/historical-offline-notice";
 import { HISTORICAL_EVENTS } from "@/data/historicalEvents";
 import {
+  HISTORICAL_ARCHIVE_PAGE_URL,
   HISTORICAL_ARCHIVE_SOURCE_LABEL,
   fetchHistoricalArchive,
   readArchiveCache,
   writeArchiveCache,
 } from "@/lib/historical-archive";
+import {
+  ESTIMATE_NOTE,
+  formatEstimatedCompact,
+  getHistoricalEventMetrics,
+  sumHistoricalEventMetrics,
+} from "@/lib/historical-estimates";
 import { formatCompact, formatNumber } from "@/lib/utils";
 import type { HistoricalDataSource, HistoricalEvent } from "@/lib/types";
 
@@ -159,19 +166,17 @@ export function HistoricalWorkspace() {
 
   const totals = useMemo(() => ({
     events: events.length,
-    people: events.reduce((sum, e) => sum + e.estimatedAffectedPeople, 0),
-    houses: events.reduce((sum, e) => sum + e.estimatedHousesDamaged, 0),
     districts: new Set(events.flatMap((e) => e.affectedDistricts)).size,
   }), [events]);
 
-  const affectedReported = events.some((event) => event.affectedPeopleReported ?? event.estimatedAffectedPeople > 0);
-  const housesReported = events.some((event) => event.housesDamagedReported ?? event.estimatedHousesDamaged > 0);
-  const activeAffectedReported = activeEvent
-    ? activeEvent.affectedPeopleReported ?? activeEvent.estimatedAffectedPeople > 0
-    : false;
-  const activeHousesReported = activeEvent
-    ? activeEvent.housesDamagedReported ?? activeEvent.estimatedHousesDamaged > 0
-    : false;
+  const metricTotals = useMemo(
+    () => sumHistoricalEventMetrics(events, isArchive),
+    [events, isArchive],
+  );
+  const activeMetrics = useMemo(
+    () => (activeEvent ? getHistoricalEventMetrics(activeEvent, isArchive) : null),
+    [activeEvent, isArchive],
+  );
 
   // Keep filters valid when switching between bundled sample records and the live archive.
   useEffect(() => {
@@ -189,6 +194,7 @@ export function HistoricalWorkspace() {
     appliedYearParamRef.current = yearParam;
     setYear(yearParam);
     setActiveEvent(event);
+    setCompareEvent(event);
     setDrawerOpen(true);
   }, [loading, records, searchParams]);
 
@@ -279,10 +285,18 @@ export function HistoricalWorkspace() {
         <div className="bg-card">
           <StatCard
             title="Affected people"
-            value={isArchive && !affectedReported ? "—" : formatCompact(totals.people)}
+            value={
+              metricTotals.affectedEstimated
+                ? formatEstimatedCompact(metricTotals.affectedPeople)
+                : formatCompact(metricTotals.affectedPeople)
+            }
             subtitle={
               isArchive
-                ? affectedReported ? "Reported where available" : "Not reported by source"
+                ? metricTotals.affectedEstimated
+                  ? ESTIMATE_NOTE
+                  : metricTotals.affectedReported
+                    ? "Reported where available"
+                    : "Not reported by source"
                 : "Illustrative sample figures"
             }
             icon={Users}
@@ -291,10 +305,18 @@ export function HistoricalWorkspace() {
         <div className="bg-card">
           <StatCard
             title="Houses damaged"
-            value={isArchive && !housesReported ? "—" : formatCompact(totals.houses)}
+            value={
+              metricTotals.housesEstimated
+                ? formatEstimatedCompact(metricTotals.housesDamaged)
+                : formatCompact(metricTotals.housesDamaged)
+            }
             subtitle={
               isArchive
-                ? housesReported ? "Reported where available" : "Not reported by source"
+                ? metricTotals.housesEstimated
+                  ? ESTIMATE_NOTE
+                  : metricTotals.housesReported
+                    ? "Reported where available"
+                    : "Not reported by source"
                 : "Illustrative sample figures"
             }
             icon={MapPinned}
@@ -366,8 +388,8 @@ export function HistoricalWorkspace() {
             <CardTitle>Map comparison view</CardTitle>
             <CardDescription className="mt-1">
               {isArchive
-                ? "Esri World Imagery satellite against OpenStreetMap for the selected archive event. Slide to compare or switch basemaps."
-                : "Esri World Imagery satellite against OpenStreetMap for the selected sample event. Slide to compare or switch basemaps."}
+                ? "Esri World Imagery satellite against OpenStreetMap for the selected archive event. Slide to compare, switch basemaps, or toggle river-flow paths."
+                : "Esri World Imagery satellite against OpenStreetMap for the selected sample event. Slide to compare, switch basemaps, or toggle river-flow paths."}
             </CardDescription>
           </div>
           <Select
@@ -400,7 +422,7 @@ export function HistoricalWorkspace() {
               {isArchive ? `Public archive record · ${HISTORICAL_ARCHIVE_SOURCE_LABEL}` : "Sample archive record"}
             </p>
           </SheetHeader>
-          {activeEvent && (
+          {activeEvent && activeMetrics && (
             <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5">
               <div>
                 <Badge variant={isArchive ? "brand" : "secondary"} className="gap-1">
@@ -417,23 +439,32 @@ export function HistoricalWorkspace() {
                 )}
               </div>
               <p className="text-[12px] leading-relaxed text-muted-foreground">{activeEvent.description}</p>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-border bg-surface-3 p-3">
-                  <p className="text-[11px] text-muted-foreground">
-                    Affected people {isArchive ? (activeAffectedReported ? "(reported)" : "(not reported)") : "(sample)"}
-                  </p>
-                  <p className="mt-1 text-base font-semibold tabular">
-                    {isArchive && !activeAffectedReported ? "—" : formatNumber(activeEvent.estimatedAffectedPeople)}
-                  </p>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-border bg-surface-3 p-3">
+                    <p className="text-[11px] text-muted-foreground">
+                      Affected people {isArchive ? (activeMetrics.affectedEstimated ? "(estimated)" : "(reported)") : "(sample)"}
+                    </p>
+                    <p className="mt-1 text-base font-semibold tabular">
+                      {activeMetrics.affectedEstimated
+                        ? formatEstimatedCompact(activeMetrics.affectedPeople)
+                        : formatNumber(activeMetrics.affectedPeople)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-3 p-3">
+                    <p className="text-[11px] text-muted-foreground">
+                      Houses damaged {isArchive ? (activeMetrics.housesEstimated ? "(estimated)" : "(reported)") : "(sample)"}
+                    </p>
+                    <p className="mt-1 text-base font-semibold tabular">
+                      {activeMetrics.housesEstimated
+                        ? formatEstimatedCompact(activeMetrics.housesDamaged)
+                        : formatNumber(activeMetrics.housesDamaged)}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-lg border border-border bg-surface-3 p-3">
-                  <p className="text-[11px] text-muted-foreground">
-                    Houses damaged {isArchive ? (activeHousesReported ? "(reported)" : "(not reported)") : "(sample)"}
-                  </p>
-                  <p className="mt-1 text-base font-semibold tabular">
-                    {isArchive && !activeHousesReported ? "—" : formatNumber(activeEvent.estimatedHousesDamaged)}
-                  </p>
-                </div>
+                {isArchive && (activeMetrics.affectedEstimated || activeMetrics.housesEstimated) && (
+                  <p className="text-[10px] leading-snug text-muted-foreground">{ESTIMATE_NOTE}</p>
+                )}
               </div>
               <div>
                 <p className="text-[12px] font-semibold">
@@ -455,19 +486,15 @@ export function HistoricalWorkspace() {
               </div>
               <div className="space-y-1.5">
                 <p className="text-[11px] italic text-muted-foreground">{activeEvent.sourceNote}</p>
-                {activeEvent.sourceUrl && (
-                  <a
-                    href={activeEvent.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                  >
-                    View public archive source <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
               </div>
-              <Button variant="outline" className="w-full" onClick={() => { setCompareEvent(activeEvent); setDrawerOpen(false); }}>
-                Show in comparison view
+              <Button asChild className="w-full">
+                <a
+                  href={activeEvent.sourceUrl ?? HISTORICAL_ARCHIVE_PAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View public archive source <ExternalLink className="h-4 w-4" />
+                </a>
               </Button>
             </div>
           )}
