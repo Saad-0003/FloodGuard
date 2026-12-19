@@ -20,7 +20,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, tone = "brand", t
   const riskTone = tone === "rose" || tone === "risk";
 
   return (
-    <div className={cn("flex min-w-0 flex-col justify-between gap-2 px-5 py-3", className)}>
+    <div className={cn("flex min-w-0 flex-col justify-between gap-2 px-5 py-3 max-sm:px-4", className)}>
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-[11px] font-medium text-muted-foreground">{title}</p>
         <Icon className={cn("h-3.5 w-3.5 shrink-0", riskTone ? "text-risk-veryhigh" : "text-muted-foreground/70")} />
