@@ -218,29 +218,29 @@ export function LocationSearch({
 
       {open && query.trim().length > 0 && (
         <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-[1200] overflow-hidden rounded-xl border border-border bg-popover shadow-float">
-          <div className="flex items-center justify-between border-b border-border px-3 py-2">
+          <div className="flex items-center justify-between border-b border-border px-3 py-2 max-sm:px-2.5">
             <span className="text-[11px] font-medium text-muted-foreground">Local city dataset</span>
             {showOnlineOption && (
-              <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground">
+              <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground max-sm:min-h-11 max-sm:gap-2 max-sm:px-1 max-sm:text-[11px]">
                 <Globe2 className="h-3 w-3" /> Web
                 <Switch
                   checked={onlineEnabled}
                   onCheckedChange={setOnlineEnabled}
-                  className="h-4 w-7 scale-90"
+                  className="h-4 w-7 scale-90 max-sm:scale-100"
                   aria-label="Enable online lookup"
                 />
               </label>
             )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto p-1.5">
+          <div className="max-h-72 overflow-y-auto p-1.5 max-sm:max-h-[min(18rem,45dvh)]">
             {results.length > 0 ? (
               results.map((result) => (
                 <button
                   key={`${result.source}-${result.id}`}
                   type="button"
                   onClick={() => handlePick(result)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-surface-3"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-surface-3 max-sm:min-h-11 max-sm:px-2.5 max-sm:py-2.5"
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <div className="min-w-0 flex-1">

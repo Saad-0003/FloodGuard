@@ -214,7 +214,7 @@ function OverlayButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground",
+        "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground max-sm:h-11 max-sm:w-11",
         active && "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20",
       )}
       style={{ zIndex: 900 }}
@@ -452,8 +452,8 @@ export default function MapCanvas({
                   <p className="mt-0.5 text-[11px] text-muted-foreground">{marker.category} · {marker.province}</p>
                   <p className="mt-2 text-[11px] text-muted-foreground">{marker.notes || "No notes added."}</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground">Edit</button>
-                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-medium text-foreground">Delete</button>
+                    <button type="button" onClick={() => onCustomEdit(marker)} className="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground max-sm:min-h-11 max-sm:px-3">Edit</button>
+                    <button type="button" onClick={() => onCustomDelete(marker.id)} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-medium text-foreground max-sm:min-h-11 max-sm:px-3">Delete</button>
                   </div>
                 </div>
               </Popup>
@@ -519,7 +519,7 @@ export default function MapCanvas({
                 type="button"
                 onClick={() => onStyleChange(style)}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150",
+                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-3",
                   mapStyle === style ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
                 )}
                 title={`${MAP_STYLE_LABELS[style]} basemap`}
