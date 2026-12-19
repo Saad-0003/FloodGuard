@@ -322,13 +322,13 @@ export default function OverviewPage() {
               New assessment
             </button>
           </div>
-          <Table className="max-md:min-w-[440px]">
+          <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Location</TableHead>
                 <TableHead>Score</TableHead>
                 <TableHead>Band</TableHead>
-                <TableHead className="text-right">When</TableHead>
+                <TableHead className="text-right max-md:hidden">When</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -341,10 +341,11 @@ export default function OverviewPage() {
                   <TableCell>
                     <p className="text-[12px] font-medium text-foreground">{obs.locationName}</p>
                     <p className="text-[11px] text-muted-foreground">{obs.province}</p>
+                    <p className="hidden text-[11px] text-muted-foreground max-md:block"><RelativeTime value={obs.date} /></p>
                   </TableCell>
                   <TableCell className="tabular text-[12px] text-foreground">{obs.score}/100</TableCell>
                   <TableCell><RiskBadge risk={obs.demoRisk} /></TableCell>
-                  <TableCell className="text-right text-[11px] text-muted-foreground"><RelativeTime value={obs.date} /></TableCell>
+                  <TableCell className="text-right text-[11px] text-muted-foreground max-md:hidden"><RelativeTime value={obs.date} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

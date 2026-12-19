@@ -409,9 +409,9 @@ export function ReportsWorkspace() {
 
             <div className="space-y-2">
               <Label>Included sections</Label>
-              <div className="space-y-0.5 rounded-lg border border-border p-1.5">
+              <div className="space-y-0.5 rounded-lg border border-border p-1.5 max-md:space-y-0 max-md:rounded-none max-md:border-0 max-md:p-0 max-md:divide-y max-md:divide-border">
                 {SECTIONS.map((section) => (
-                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:px-3 max-md:py-2">
+                  <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:px-1 max-md:py-2">
                     <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-md:mt-0" />
                     <span className="max-md:min-w-0 max-md:flex-1">
                       <span className="block text-[12px] font-medium max-md:text-[14px]">{section.label}</span>
@@ -459,27 +459,28 @@ export function ReportsWorkspace() {
             </CardHeader>
             <CardContent className="px-0">
               {filteredReports.length > 0 ? (
-                <Table className="max-md:min-w-[540px]">
+                <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Report</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Generated</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="max-md:px-2">Report</TableHead>
+                      <TableHead className="max-md:px-2">Status</TableHead>
+                      <TableHead className="max-md:hidden">Generated</TableHead>
+                      <TableHead className="text-right max-md:px-2">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredReports.map((report) => (
                       <TableRow key={report.id}>
-                        <TableCell>
-                          <p className="max-w-[240px] truncate text-xs font-medium max-md:max-w-[200px] max-md:text-[13px]">{report.title}</p>
+                        <TableCell className="max-md:px-2">
+                          <p className="max-w-[240px] truncate text-xs font-medium max-md:max-w-[108px] max-md:text-[13px]">{report.title}</p>
                           <p className="text-[10px] text-muted-foreground max-md:text-[12px]">{report.id} · {report.province}</p>
+                          <p className="hidden text-[12px] text-muted-foreground max-md:block">{formatDate(report.generatedAt, "dd MMM yyyy")}</p>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="max-md:px-2">
                           <Badge variant={report.status === "Ready" ? "brand" : "secondary"} className="text-[10px]">{report.status}</Badge>
                         </TableCell>
-                        <TableCell className="text-[11px] text-muted-foreground">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-[11px] text-muted-foreground max-md:hidden">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
+                        <TableCell className="text-right max-md:px-2">
                           <div className="flex justify-end gap-1">
                             <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11" title="Preview" aria-label="Preview report" onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
                             <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11" title="Download PDF" aria-label="Download PDF" disabled={downloadingId === report.id} onClick={() => void download(report)}><Download className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>

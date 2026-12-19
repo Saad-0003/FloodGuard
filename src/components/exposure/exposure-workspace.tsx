@@ -190,9 +190,6 @@ export function ExposureWorkspace() {
                 ))}
               </div>
             </form>
-            <Button size="sm" className="mt-4 hidden max-md:flex max-md:h-12 max-md:w-full" form="exposure-form" type="submit" disabled={loading}>
-              <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
-            </Button>
           </CardContent>
         </Card>
 

@@ -47,8 +47,8 @@ export function HistoricalEventCard({
           </span>
         </div>
         <p className="mt-3 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{event.description}</p>
-        <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
-          <div className="bg-surface-2 px-3 py-2">
+        <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-md:mt-3 max-md:gap-0 max-md:overflow-visible max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:bg-card">
+          <div className="bg-surface-2 px-3 py-2 max-md:bg-card max-md:px-0 max-md:py-2">
             <p className="text-[10px] font-medium text-muted-foreground">Affected</p>
             <p
               className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
@@ -60,7 +60,7 @@ export function HistoricalEventCard({
                 : formatCompact(metrics.affectedPeople)}
             </p>
           </div>
-          <div className="bg-surface-2 px-3 py-2">
+          <div className="bg-surface-2 px-3 py-2 max-md:bg-card max-md:px-0 max-md:py-2">
             <p className="text-[10px] font-medium text-muted-foreground">Houses</p>
             <p
               className="mt-0.5 text-[12px] font-semibold tabular text-foreground"
