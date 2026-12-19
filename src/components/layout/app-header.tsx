@@ -5,16 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
-  Bell, ChevronDown, ChevronRight, CircleHelp, Database, ExternalLink, LogOut, Menu,
-  PanelLeftClose, PanelLeftOpen, Settings2, UserRound,
+  Bell, ChevronDown, ChevronRight, Database, ExternalLink, Menu,
+  PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
-import { toast } from "sonner";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LocationSearch } from "@/components/map/location-search";
@@ -300,8 +294,6 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
           <span className="ml-1.5 text-muted-foreground/60">PKT</span>
         </div>
 
-        <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
-
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="relative h-8 w-8" aria-label="Notifications">
@@ -335,34 +327,6 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
             </div>
           </PopoverContent>
         </Popover>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="User menu">
-              <Avatar className="h-7 w-7 border border-border">
-                <AvatarFallback className="rounded-full bg-surface-3 text-[10px]">FG</AvatarFallback>
-              </Avatar>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 border-border bg-popover">
-            <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground">
-              <span className="block text-[12px] font-medium text-foreground">Demo user</span>
-              frontend@floodguard.demo
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push("/settings")}><UserRound /> Profile</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings")}><Settings2 /> Preferences</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings")}><CircleHelp /> About</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={() =>
-                toast.info("Demo mode", { description: "There is no account or sign-out in this frontend demo." })
-              }
-            >
-              <LogOut /> Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </header>
   );
