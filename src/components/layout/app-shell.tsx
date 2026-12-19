@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetContent side="left" className="w-[270px] border-0 bg-surface-1 p-0">
+          <SheetContent side="left" className="w-[270px] border-0 bg-surface-1 p-0 max-sm:w-[min(84vw,300px)]">
             <AppSidebar onNavigate={() => setMobileNavOpen(false)} className="h-full" />
           </SheetContent>
         </Sheet>
@@ -63,13 +63,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               setHoverOpen(false);
             }}
           />
-          <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
+          <main className="min-h-[calc(100vh-3.5rem)] max-sm:min-h-[calc(100dvh-3.5rem)]">{children}</main>
         </div>
 
         <Toaster
           position="bottom-right"
           theme={theme}
           closeButton
+          mobileOffset={{ bottom: "max(16px, env(safe-area-inset-bottom))", left: "12px", right: "12px" }}
           toastOptions={{ className: "text-sm" }}
         />
       </div>

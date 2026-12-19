@@ -121,7 +121,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4">
+    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4 max-sm:h-auto max-sm:min-h-14 max-sm:gap-1.5 max-sm:pb-0 max-sm:pl-[max(0.75rem,env(safe-area-inset-left))] max-sm:pr-[max(0.75rem,env(safe-area-inset-right))] max-sm:pt-[env(safe-area-inset-top)]">
       <Button
         variant="ghost"
         size="icon"
@@ -190,12 +190,12 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
               type="button"
               aria-label="Open data provenance"
               title="Data provenance"
-              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:inline-flex max-sm:min-h-11 max-sm:px-3 sm:flex"
             >
               <Database className="h-3 w-3" /> Info
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
+          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-sm:w-[calc(100vw-1.5rem)]">
             <div className="border-b border-border px-4 py-3">
               <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -216,7 +216,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
                   aria-expanded={datasetsOpen}
                   aria-controls="provenance-datasets"
                   onClick={() => setDatasetsOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-3/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-3/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:min-h-11"
                 >
                   <span className="text-muted-foreground">Datasets</span>
                   <span className="flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-foreground">
@@ -261,7 +261,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
                               rel="noopener noreferrer"
                               title={`Open: ${dataset.fullTitle}`}
                               aria-label={dataset.ariaLabel}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:px-2.5"
                             >
                               <ExternalLink className="h-3 w-3" aria-hidden="true" />
                               <span>Open</span>
@@ -308,7 +308,7 @@ export function AppHeader({ onMenuClick, sidebarCollapsed = false, onToggleSideb
               {unread > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-border bg-popover p-0">
+          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-sm:w-[calc(100vw-1.5rem)]">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
                 <p className="text-[12px] font-semibold text-foreground">Activity</p>

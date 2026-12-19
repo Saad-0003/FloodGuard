@@ -19,7 +19,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <div className={cn("flex h-full flex-col bg-surface-1 text-foreground", className)}>
+    <div className={cn("flex h-full flex-col bg-surface-1 text-foreground max-sm:pb-[env(safe-area-inset-bottom)] max-sm:pl-[env(safe-area-inset-left)] max-sm:pt-[env(safe-area-inset-top)]", className)}>
       <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
         <Link href="/" onClick={onNavigate} aria-label="FloodGuard AI home">
           <Logo tone="light" compact />
@@ -47,7 +47,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
                     onClick={onNavigate}
                     title={item.description}
                     className={cn(
-                      "relative flex h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150",
+                      "relative flex h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 max-sm:h-11",
                       active
                         ? "bg-surface-3 text-foreground"
                         : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
@@ -55,7 +55,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
                     aria-current={active ? "page" : undefined}
                   >
                     {active && (
-                      <span className="absolute left-0 top-2.5 h-5 w-[2px] rounded-full bg-primary" aria-hidden />
+                      <span className="absolute left-0 top-2.5 h-5 w-[2px] rounded-full bg-primary max-sm:top-3" aria-hidden />
                     )}
                     <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground/80")} />
                     <span className="truncate">{item.label}</span>
