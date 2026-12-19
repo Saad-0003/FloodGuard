@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { IS_DEMO_MODE } from "@/lib/api";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -70,23 +68,7 @@ export function AppSidebar({ onNavigate, className }: AppSidebarProps) {
       </nav>
 
       <div className="shrink-0 border-t border-border px-4 py-3.5">
-        <div className="flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 py-1.5 text-[11px] text-muted-foreground">
-          <Database className="h-3 w-3 shrink-0" />
-          <span className="truncate">
-            {IS_DEMO_MODE ? "Demo data · Tehsil model demo" : "Model live · other data demo"}
-          </span>
-        </div>
-        <div className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span>Basemap</span>
-            <span className="text-foreground/80">OpenStreetMap</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Data</span>
-            <span className="text-foreground/80">{IS_DEMO_MODE ? "Local demo" : "Model + demo"}</span>
-          </div>
-        </div>
-        <p className="mt-3 border-t border-border pt-2.5 text-[10px] text-muted-foreground/70">FloodGuard AI · v0.1.0</p>
+        <p className="text-[10px] text-muted-foreground/70">FloodGuard AI · v0.1.0</p>
       </div>
     </div>
   );
