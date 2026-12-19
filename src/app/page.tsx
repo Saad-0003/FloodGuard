@@ -132,14 +132,14 @@ export default function OverviewPage() {
             Pakistan · Level 1 tehsil-level Decision Tree · 2022–2025 observed flood frequency · other overlays demo
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => router.push("/risk-map")}>
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+          <Button size="sm" variant="outline" className="max-md:w-full" onClick={() => router.push("/risk-map")}>
             <MapPinned className="h-3.5 w-3.5" /> Open map
           </Button>
-          <Button size="sm" variant="outline" onClick={() => router.push("/ai-prediction")}>
+          <Button size="sm" variant="outline" className="max-md:w-full" onClick={() => router.push("/ai-prediction")}>
             <Play className="h-3.5 w-3.5" /> Analyze location
           </Button>
-          <Button size="sm" onClick={() => router.push("/reports")}>
+          <Button size="sm" className="max-md:order-first max-md:col-span-2 max-md:w-full" onClick={() => router.push("/reports")}>
             <FileBarChart className="h-3.5 w-3.5" /> Generate report
           </Button>
         </div>
@@ -160,7 +160,7 @@ export default function OverviewPage() {
           <StatCard title="Provinces covered" value={countValue(summary.provinceCount)} subtitle="Punjab · Sindh · KP · Balochistan" icon={Layers} />
         </div>
       </div>
-      <p className="mt-2 text-[10px] text-muted-foreground" data-testid="dashboard-level1-note">
+      <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground" data-testid="dashboard-level1-note">
         {loadingTehsils ? (
           "Loading Level 1 tehsil counts…"
         ) : tehsilError ? (
@@ -185,22 +185,22 @@ export default function OverviewPage() {
 
       <div className="mt-4 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="flex min-w-0 flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-3 px-5 py-3 max-sm:flex-wrap max-sm:gap-2 max-sm:px-4">
+          <div className="flex items-center justify-between gap-3 px-5 py-3 max-md:flex-wrap max-md:gap-1 max-md:px-4">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold tracking-tight text-foreground">Pakistan risk overview</p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground max-sm:whitespace-normal">
+              <p className="text-[13px] font-semibold tracking-tight text-foreground max-md:text-[16px]">Pakistan risk overview</p>
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground max-md:whitespace-normal max-md:leading-snug">
                 12 focus areas · schematic overlays · OSM tiles
               </p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => router.push("/risk-map")}>
+            <Button variant="ghost" size="sm" onClick={() => router.push("/risk-map")} className="max-md:min-h-11 max-md:px-2">
               Full workspace <ArrowUpRight className="h-3.5 w-3.5" />
             </Button>
           </div>
           <div className="fg-map-frame min-h-0">
-            <Suspense fallback={<LoadingSkeleton variant="map" className="h-[clamp(520px,calc(100dvh-320px),820px)] w-full rounded-none border-0 max-sm:h-[min(68dvh,520px)] max-sm:min-h-[320px]" />}>
+            <Suspense fallback={<LoadingSkeleton variant="map" className="h-[clamp(520px,calc(100dvh-320px),820px)] w-full rounded-none border-0 max-md:h-[min(56svh,480px)] max-md:min-h-[300px]" />}>
               <PakistanMap
                 variant="preview"
-                heightClassName="h-[clamp(520px,calc(100dvh-320px),820px)] max-sm:h-[min(68dvh,520px)] max-sm:min-h-[320px]"
+                heightClassName="h-[clamp(520px,calc(100dvh-320px),820px)] max-md:h-[min(56svh,480px)] max-md:min-h-[300px]"
                 className="rounded-none border-0"
               />
             </Suspense>
@@ -209,7 +209,7 @@ export default function OverviewPage() {
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1 xl:grid-rows-3">
           <ChartCard title="Level 1 class distribution" description={LEVEL1_LABEL}>
-            <div className="h-full min-h-[120px]">
+            <div className="h-full min-h-[120px] max-md:h-[190px] max-md:min-h-[190px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={classBars} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
@@ -235,7 +235,7 @@ export default function OverviewPage() {
                 </span>
               ))}
             </div>
-            <div className="min-h-[100px] flex-1">
+            <div className="min-h-[100px] flex-1 max-md:h-[170px] max-md:min-h-[170px] max-md:flex-none">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={summary.provinces} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
@@ -259,7 +259,7 @@ export default function OverviewPage() {
           </ChartCard>
 
           <ChartCard title="Seasonal signal" description="Illustrative monthly demo score" className="md:col-span-2 xl:col-span-1">
-            <div className="h-full min-h-[120px]">
+            <div className="h-full min-h-[120px] max-md:h-[190px] max-md:min-h-[190px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={DEMO_MONTHLY_TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
@@ -285,11 +285,11 @@ export default function OverviewPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-4">
         <Card className="lg:col-span-1">
-          <div className="flex items-center justify-between border-b border-border px-5 py-3.5 max-sm:px-4">
-            <p className="text-[13px] font-semibold tracking-tight">Historical activity</p>
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5 max-md:px-4 max-md:py-3">
+            <p className="text-[13px] font-semibold tracking-tight max-md:text-[15px]">Historical activity</p>
             <span className="text-[10px] text-muted-foreground">Sample</span>
           </div>
-          <div className="p-5">
+          <div className="p-5 max-md:p-4">
             <div className="relative space-y-4 pl-4">
               <div className="absolute bottom-2 left-[3px] top-2 w-px bg-border" />
               {DEMO_TIMELINE.map((event) => (
@@ -297,7 +297,7 @@ export default function OverviewPage() {
                   key={event.year}
                   type="button"
                   onClick={() => router.push(`/historical-floods?year=${event.year}`)}
-                  className="group relative block w-full text-left max-sm:min-h-11 max-sm:py-1"
+                  className="group relative block w-full text-left max-md:min-h-11 max-md:py-1"
                 >
                   <span className="absolute -left-[14px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary/70 transition-colors group-hover:bg-primary" />
                   <p className="text-[12px] font-medium tabular text-foreground transition-colors group-hover:text-primary">{event.year}</p>
@@ -308,7 +308,7 @@ export default function OverviewPage() {
             <button
               type="button"
               onClick={() => router.push("/historical-floods")}
-              className="mt-4 inline-flex items-center text-[11px] font-medium text-primary hover:underline max-sm:min-h-11 max-sm:px-1"
+              className="mt-4 inline-flex items-center text-[11px] font-medium text-primary hover:underline max-md:min-h-11 max-md:px-1"
             >
               Open archive →
             </button>
@@ -316,13 +316,13 @@ export default function OverviewPage() {
         </Card>
 
         <Card className="overflow-hidden lg:col-span-2">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 max-sm:flex-wrap max-sm:px-4">
-            <p className="text-[13px] font-semibold tracking-tight">Recent location assessments</p>
-            <button type="button" onClick={() => router.push("/ai-prediction")} className="inline-flex items-center text-[11px] font-medium text-primary hover:underline max-sm:min-h-11 max-sm:px-1">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 max-md:flex-wrap max-md:px-4 max-md:py-3">
+            <p className="text-[13px] font-semibold tracking-tight max-md:text-[15px]">Recent location assessments</p>
+            <button type="button" onClick={() => router.push("/ai-prediction")} className="inline-flex items-center text-[11px] font-medium text-primary hover:underline max-md:min-h-11 max-md:px-1">
               New assessment
             </button>
           </div>
-          <Table className="max-sm:min-w-[480px]">
+          <Table className="max-md:min-w-[440px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Location</TableHead>
@@ -352,13 +352,13 @@ export default function OverviewPage() {
         </Card>
 
         <Card className="lg:col-span-1">
-          <div className="flex items-center justify-between border-b border-border px-5 py-3.5 max-sm:px-4">
-            <p className="text-[13px] font-semibold tracking-tight">Activity feed</p>
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5 max-md:px-4 max-md:py-3">
+            <p className="text-[13px] font-semibold tracking-tight max-md:text-[15px]">Activity feed</p>
             <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
           </div>
           <div className="divide-y divide-border">
             {DEMO_NOTIFICATIONS.slice(0, 3).map((n) => (
-              <div key={n.id} className="px-5 py-3 max-sm:px-4">
+              <div key={n.id} className="px-5 py-3 max-md:px-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-[12px] font-medium text-foreground">{n.title}</p>
                   <RelativeTime value={n.time} className="shrink-0 text-[10px] text-muted-foreground/70" />
@@ -367,7 +367,7 @@ export default function OverviewPage() {
               </div>
             ))}
           </div>
-          <div className="border-t border-border px-5 py-2.5 text-[10px] text-muted-foreground max-sm:px-4">Demo events</div>
+          <div className="border-t border-border px-5 py-2.5 text-[10px] text-muted-foreground max-md:px-4">Demo events</div>
         </Card>
       </div>
     </div>
