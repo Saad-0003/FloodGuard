@@ -168,7 +168,7 @@
   }
 
   .fg-panel-head {
-    @apply flex items-center justify-between gap-3 border-b border-border px-5 py-3.5;
+    @apply flex items-center justify-between gap-3 border-b border-border px-5 py-3.5 max-sm:flex-wrap max-sm:gap-2 max-sm:px-4 max-sm:py-3;
   }
 
   .fg-hairline {
@@ -375,6 +375,36 @@
 .fg-river-arrow svg {
   display: block;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Touch-friendly map controls and popups on phones (desktop rules above untouched). */
+@media (max-width: 639.98px) {
+  .leaflet-bar a,
+  .leaflet-control-zoom a {
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    font-size: 18px !important;
+  }
+
+  .leaflet-popup-content {
+    width: min(240px, calc(100vw - 3.5rem)) !important;
+  }
+
+  .leaflet-popup-content-wrapper {
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .leaflet-popup-close-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    top: 0 !important;
+    right: 0 !important;
+    font-size: 20px !important;
+  }
 }
 
 /* Motion: state, not choreography. */
