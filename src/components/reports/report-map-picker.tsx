@@ -108,10 +108,10 @@ export function ReportMapPicker({
             Click anywhere on the map to use that point, or click a marker to copy its coordinates.
           </DialogDescription>
         </DialogHeader>
-        <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px]" />}>
+        <Suspense fallback={<LoadingSkeleton variant="map" className="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[260px]" />}>
           <PakistanMap
             variant="preview"
-            heightClassName="h-[420px]"
+            heightClassName="h-[420px] max-sm:h-[min(52dvh,420px)] max-sm:min-h-[260px]"
             onPreviewSelect={pickMarker}
             onMapClick={pickPoint}
           />
