@@ -241,35 +241,35 @@ export function HistoricalWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
           {loading ? (
-            <Badge variant="secondary" className="gap-1">
+            <Badge variant="secondary" className="gap-1 max-sm:self-start">
               <Loader2 className="h-3 w-3 animate-spin" />
               {dataSource === "archive" ? "Refreshing archive" : "Loading archive"}
             </Badge>
           ) : isArchive ? (
-            <Badge variant="brand" className="gap-1">
+            <Badge variant="brand" className="gap-1 max-sm:self-start">
               <ShieldCheck className="h-3 w-3" />
               Archive source
             </Badge>
           ) : (
-            <Badge variant="secondary" className="gap-1">Sample data</Badge>
+            <Badge variant="secondary" className="gap-1 max-sm:self-start">Sample data</Badge>
           )}
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-28 text-[12px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-28 text-[12px] max-sm:w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-8 w-44 text-[12px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-44 text-[12px] max-sm:w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          <Button variant="outline" size="sm" className="max-sm:w-full" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
         </div>
       </div>
 
@@ -355,13 +355,13 @@ export function HistoricalWorkspace() {
         </div>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle>Event timeline</CardTitle>
             <CardDescription>
               {isArchive ? "Archive records in chronological order." : "Sample records in chronological order."}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-4 max-sm:pb-4">
             <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-sm:max-h-[420px]">
               <div className="relative space-y-5 pl-5">
                 <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
@@ -383,7 +383,7 @@ export function HistoricalWorkspace() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-sm:gap-2 max-sm:p-4">
           <div className="min-w-0">
             <CardTitle>Event map view</CardTitle>
             <CardDescription className="mt-1">
@@ -409,7 +409,7 @@ export function HistoricalWorkspace() {
             </SelectContent>
           </Select>
         </CardHeader>
-        <CardContent>
+        <CardContent className="max-sm:px-4 max-sm:pb-4">
           <BeforeAfterCompare event={compareEvent} isArchive={isArchive} />
         </CardContent>
       </Card>
