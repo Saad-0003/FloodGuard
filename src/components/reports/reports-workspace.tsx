@@ -413,7 +413,7 @@ export function ReportsWorkspace() {
                 {SECTIONS.map((section) => (
                   <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-sm:min-h-11 max-sm:items-center max-sm:gap-3 max-sm:px-3 max-sm:py-2">
                     <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-sm:mt-0" />
-                    <span className="min-w-0 flex-1">
+                    <span className="max-sm:min-w-0 max-sm:flex-1">
                       <span className="block text-[12px] font-medium">{section.label}</span>
                       <span className="block text-[10px] text-muted-foreground">{section.description}</span>
                     </span>

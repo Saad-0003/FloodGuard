@@ -238,12 +238,12 @@ export function BeforeAfterCompare({
         </MapContainer>
 
         {mode === "satellite" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-1.5rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm max-sm:max-w-[calc(100%-1.5rem)] max-sm:truncate">
             Satellite · Esri World Imagery
           </span>
         )}
         {mode === "street" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-1.5rem)] truncate rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm max-sm:max-w-[calc(100%-1.5rem)] max-sm:truncate">
             Street · OpenStreetMap
           </span>
         )}

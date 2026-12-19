@@ -123,7 +123,7 @@ export default function SettingsPage() {
             <div className="grid gap-2 sm:grid-cols-2">
               {LAYER_LABELS.map((layer) => (
                 <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-sm:min-h-11 max-sm:py-2.5">
-                  <span className="min-w-0">{layer.label}</span>
+                  <span className="max-sm:min-w-0">{layer.label}</span>
                   <Switch checked={settings.layerVisibility[layer.id]} onCheckedChange={(value) => setLayerVisibility(layer.id, value)} />
                 </label>
               ))}
@@ -199,7 +199,7 @@ export default function SettingsPage() {
               <Badge variant="brand">Academic CCA project</Badge>
             </div>
             <p className="text-[13px] font-medium text-foreground">AI-powered flood intelligence for Pakistan</p>
-            <p className="break-words text-[12px] leading-relaxed text-muted-foreground">
+            <p className="text-[12px] leading-relaxed text-muted-foreground max-sm:break-words">
               FloodGuard AI combines a geospatial workspace with a shipped Level 1 tehsil-level Decision Tree
               model. When <code className="font-mono text-[11px]">NEXT_PUBLIC_DEMO_MODE=false</code>, the AI
               prediction page sends a GPS point to a local Flask API that looks up the containing tehsil and

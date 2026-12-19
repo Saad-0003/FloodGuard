@@ -146,7 +146,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 max-sm:px-4 max-sm:py-3.5">
           <div className="min-w-0">
             <p className="fg-label">Tehsil-level assessment</p>
-            <p className="mt-1 break-words text-[18px] font-semibold tracking-tight text-foreground">{location.tehsilName}</p>
+            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground max-sm:break-words">{location.tehsilName}</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               {location.district} · {location.province}
             </p>

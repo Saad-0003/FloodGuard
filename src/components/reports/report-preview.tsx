@@ -75,8 +75,8 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           </p>
           <div className="flex items-start justify-between gap-3 max-sm:flex-col max-sm:gap-2">
             <div className="min-w-0">
-              <h3 className="break-words text-lg font-semibold tracking-tight">{report.title}</h3>
-              <p className="mt-1 break-words text-[12px] text-muted-foreground">{report.province} · {report.district} · {report.locationName}</p>
+              <h3 className="text-lg font-semibold tracking-tight max-sm:break-words">{report.title}</h3>
+              <p className="mt-1 text-[12px] text-muted-foreground max-sm:break-words">{report.province} · {report.district} · {report.locationName}</p>
             </div>
             {report.assessment ? (
               <span

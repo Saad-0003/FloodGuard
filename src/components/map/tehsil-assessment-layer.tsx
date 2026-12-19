@@ -58,9 +58,9 @@ export function TehsilAssessmentLayer() {
             }}
           >
             <Popup>
-              <div className="w-64 max-w-full p-1 text-xs max-sm:w-full max-sm:p-0">
-                <p className="break-words font-semibold text-foreground max-sm:pr-10">{tehsil.tehsilName}</p>
-                <p className="mt-0.5 break-words text-[11px] text-muted-foreground">
+              <div className="w-64 p-1 text-xs max-sm:w-full max-sm:p-0">
+                <p className="font-semibold text-foreground max-sm:break-words max-sm:pr-10">{tehsil.tehsilName}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground max-sm:break-words">
                   {tehsil.district} · {tehsil.province} · {tehsil.tehsilCode}
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-foreground">

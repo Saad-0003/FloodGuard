@@ -322,7 +322,7 @@ export default function OverviewPage() {
               New assessment
             </button>
           </div>
-          <Table className="min-w-[480px]">
+          <Table className="max-sm:min-w-[480px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Location</TableHead>
