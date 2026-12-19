@@ -64,16 +64,16 @@ export default function SettingsPage() {
             Stored in this browser · no account · Level 1 predictions call the local Flask backend when demo mode is off
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={resetPreferences}><RotateCcw className="h-3.5 w-3.5" /> Reset preferences</Button>
+        <Button variant="outline" size="sm" className="max-sm:w-full" onClick={resetPreferences}><RotateCcw className="h-3.5 w-3.5" /> Reset preferences</Button>
       </div>
 
       <div className="space-y-4">
         <Card>
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle className="flex items-center gap-2"><Map className="h-4 w-4 text-muted-foreground" /> Map preferences</CardTitle>
             <CardDescription>Applied when the interactive demo map opens.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-2">
+          <CardContent className="grid gap-6 sm:grid-cols-2 max-sm:gap-4 max-sm:px-4 max-sm:pb-4">
             <div className="space-y-2">
               <Label>Default map style</Label>
               <Select value={settings.mapStyle} onValueChange={(value) => updateSettings({ mapStyle: value as MapStyle })}>
@@ -115,15 +115,15 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle>Layer visibility preferences</CardTitle>
             <CardDescription>Default on/off state for each map overlay.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="max-sm:px-4 max-sm:pb-4">
             <div className="grid gap-2 sm:grid-cols-2">
               {LAYER_LABELS.map((layer) => (
-                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px]">
-                  <span>{layer.label}</span>
+                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-sm:min-h-11 max-sm:py-2.5">
+                  <span className="min-w-0">{layer.label}</span>
                   <Switch checked={settings.layerVisibility[layer.id]} onCheckedChange={(value) => setLayerVisibility(layer.id, value)} />
                 </label>
               ))}
@@ -132,14 +132,14 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle>Appearance</CardTitle>
             <CardDescription>The sidebar stays dark in both themes for a consistent brand presence.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <RadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemePreference)} className="flex flex-wrap gap-4">
+          <CardContent className="max-sm:px-4 max-sm:pb-4">
+            <RadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemePreference)} className="flex flex-wrap gap-x-4 gap-y-1">
               {(["light", "dark", "system"] as ThemePreference[]).map((option) => (
-                <label key={option} className="flex cursor-pointer items-center gap-2 text-xs capitalize">
+                <label key={option} className="flex cursor-pointer items-center gap-2 text-xs capitalize max-sm:min-h-11 max-sm:gap-2.5 max-sm:text-[13px]">
                   <RadioGroupItem value={option} /> {option}
                 </label>
               ))}
@@ -148,16 +148,16 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="max-sm:p-4">
             <CardTitle className="flex items-center gap-2"><Trash2 className="h-4 w-4 text-muted-foreground" /> Local demo data</CardTitle>
             <CardDescription>Remove annotations you created in this browser.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between max-sm:px-4 max-sm:pb-4">
             <div className="text-xs text-muted-foreground">
               <p>{customMarkers.length} custom markers and {drawnShapes.length} drawn shapes saved locally.</p>
               <p className="mt-1">This does not affect the built-in demo dataset.</p>
             </div>
-            <Button variant="destructive" onClick={() => setConfirmClear(true)} disabled={customMarkers.length === 0 && drawnShapes.length === 0}>
+            <Button variant="destructive" className="max-sm:w-full" onClick={() => setConfirmClear(true)} disabled={customMarkers.length === 0 && drawnShapes.length === 0}>
               Clear demo annotations
             </Button>
           </CardContent>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
             aria-expanded={aboutOpen}
             aria-controls="about-floodguard-content"
             onClick={() => setAboutOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-3 p-5 text-left transition-colors hover:bg-surface-3/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex w-full items-center justify-between gap-3 p-5 text-left transition-colors hover:bg-surface-3/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:p-4"
           >
             <CardHeader className="min-w-0 p-0">
               <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4 text-muted-foreground" /> About FloodGuard AI</CardTitle>
@@ -193,13 +193,13 @@ export default function SettingsPage() {
             )}
           >
             <div className="min-h-0 overflow-hidden">
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-5 max-sm:space-y-4 max-sm:px-4 max-sm:pb-4">
             <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-surface-3 p-4">
               <Logo />
               <Badge variant="brand">Academic CCA project</Badge>
             </div>
             <p className="text-[13px] font-medium text-foreground">AI-powered flood intelligence for Pakistan</p>
-            <p className="text-[12px] leading-relaxed text-muted-foreground">
+            <p className="break-words text-[12px] leading-relaxed text-muted-foreground">
               FloodGuard AI combines a geospatial workspace with a shipped Level 1 tehsil-level Decision Tree
               model. When <code className="font-mono text-[11px]">NEXT_PUBLIC_DEMO_MODE=false</code>, the AI
               prediction page sends a GPS point to a local Flask API that looks up the containing tehsil and
@@ -258,8 +258,8 @@ export default function SettingsPage() {
                 {FEATURE_IMPORTANCES.map((entry) => {
                   const meta = getFeatureMeta(entry.feature);
                   return (
-                    <div key={entry.feature} className="flex items-center gap-3">
-                      <span className="w-44 shrink-0 truncate text-[11px] text-muted-foreground" title={entry.feature}>{meta.label}</span>
+                    <div key={entry.feature} className="flex items-center gap-3 max-sm:gap-2">
+                      <span className="w-44 shrink-0 truncate text-[11px] text-muted-foreground max-sm:w-24" title={entry.feature}>{meta.label}</span>
                       <span className="h-1.5 flex-1 overflow-hidden rounded-sm bg-surface-4">
                         <span
                           className="block h-full rounded-sm bg-primary"
