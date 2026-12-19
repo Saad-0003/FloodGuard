@@ -544,8 +544,8 @@ function MapSidebarContent({
         <RiskLegend compact className="mt-2" />
       </div>
 
-      <div className="space-y-3 rounded-lg border border-border bg-surface-3 p-3">
-        <div className="flex items-center justify-between">
+      <div className="space-y-3 rounded-lg border border-border bg-surface-3 p-3 max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-3 max-md:space-y-0 max-[339px]:grid-cols-1">
+        <div className="flex items-center justify-between max-md:col-span-2 max-[339px]:col-span-1">
           <p className="text-[11px] font-medium text-muted-foreground">Filters</p>
           {!showAll && (
             <button type="button" className="text-[11px] font-medium text-primary hover:underline" onClick={() => { setProvince(ALL_PROVINCES); setDistrict(ALL_DISTRICTS); setRisk(ALL_RISKS); }}>
@@ -554,7 +554,7 @@ function MapSidebarContent({
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label className="text-[11px] text-muted-foreground">Province</Label>
           <Select value={province} onValueChange={(v) => { setProvince(v); setDistrict(ALL_DISTRICTS); setShowAll(false); }}>
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
@@ -565,7 +565,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label className="text-[11px] text-muted-foreground">District</Label>
           <Select value={district} onValueChange={(v) => { setDistrict(v); setShowAll(false); }}>
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
@@ -576,7 +576,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5 max-md:col-span-2 max-[339px]:col-span-1">
           <Label className="text-[11px] text-muted-foreground">Demo risk level</Label>
           <Select value={risk} onValueChange={(v) => { setRisk(v); setShowAll(false); }}>
             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
@@ -587,7 +587,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] max-md:min-h-11 max-md:py-2.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] max-md:col-span-2 max-md:min-h-11 max-md:py-2.5 max-[339px]:col-span-1">
           <span>Show all focus areas</span>
           <Switch
             checked={showAll}

@@ -129,7 +129,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
                     {report.assessment.location.district} · {report.assessment.location.province} · {report.assessment.location.tehsilCode}
                   </p>
                 </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2 max-md:grid-cols-1">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 max-[339px]:grid-cols-1">
                   <div className="rounded-md border border-border bg-surface-3 p-2.5">
                     <p className="text-[10px] text-muted-foreground">Predicted class</p>
                     <p className="mt-0.5 text-[12px] font-semibold text-foreground">
@@ -152,7 +152,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
               </div>
             ) : (
               <div>
-                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-md:grid-cols-1">
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-[339px]:grid-cols-1">
                   <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo predicted class</p><p className="mt-0.5 text-[13px] font-semibold">{report.demoPrediction}</p></div>
                   <div className="bg-card p-3"><p className="text-[10px] text-muted-foreground">Demo score</p><p className="mt-0.5 text-[13px] font-semibold tabular">{report.demoScore}/100</p></div>
                 </div>
@@ -191,7 +191,7 @@ export function ReportPreview({ report, open, onOpenChange, onDownload }: Report
           </div>
         </div>
 
-        <DialogFooter className="max-md:[&>*]:h-11 max-md:[&>*]:w-full">
+        <DialogFooter className="max-md:flex-row max-md:[&>*]:h-11 max-md:[&>*]:min-w-0 max-md:[&>*]:flex-1 max-[339px]:flex-col-reverse">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
           <Button onClick={onDownload}><Download className="h-4 w-4" /> Download PDF</Button>
         </DialogFooter>

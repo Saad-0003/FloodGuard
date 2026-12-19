@@ -396,8 +396,8 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
         meta={<span className="text-[10px] text-muted-foreground">Single model</span>}
       >
         <div className="space-y-4 p-5 max-md:p-4">
-          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-            <div className="bg-card px-4 py-3">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border max-[339px]:grid-cols-1 sm:grid-cols-3">
+            <div className="bg-card px-4 py-3 max-sm:col-span-2 max-[339px]:col-span-1">
               <p className="text-[10px] text-muted-foreground">Model</p>
               <p className="mt-0.5 text-[13px] font-semibold text-foreground">{MODEL_INFO.name}</p>
             </div>

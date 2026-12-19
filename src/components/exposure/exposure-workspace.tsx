@@ -136,8 +136,8 @@ export function ExposureWorkspace() {
                 {form.formState.errors.locationId && <p className="text-[10px] text-destructive">Select a location.</p>}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 max-md:gap-3.5">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
+                <div className="min-w-0 space-y-1.5">
                   <Label className="max-md:text-[13px]">Property category</Label>
                   <Controller control={form.control} name="propertyCategory" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
@@ -148,7 +148,7 @@ export function ExposureWorkspace() {
                     </Select>
                   )} />
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label className="max-md:text-[13px]">Building type</Label>
                   <Controller control={form.control} name="buildingType" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
@@ -173,9 +173,12 @@ export function ExposureWorkspace() {
                 )} />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 max-md:gap-3.5">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
                 {numberFields.map((fieldItem) => (
-                  <div key={fieldItem.name} className="space-y-1.5">
+                  <div
+                    key={fieldItem.name}
+                    className={`min-w-0 space-y-1.5${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
+                  >
                     <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs max-md:text-[13px]">
                       {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({fieldItem.unit})</span>}
                     </Label>

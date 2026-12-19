@@ -306,12 +306,12 @@ export function ReportsWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Reports</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">Browser PDF export</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2 max-[339px]:grid-cols-1">
           <Button ref={mapButtonRef} variant="outline" size="sm" className="max-md:order-2 max-md:h-11 max-md:w-full" onClick={() => setMapOpen(true)}>
             <MapPinned className="h-3.5 w-3.5" /> Pick on map
           </Button>
           <Button variant="outline" size="sm" className="max-md:order-3 max-md:h-11 max-md:w-full" onClick={resetForm}><RotateCcw className="h-3.5 w-3.5" /> Reset form</Button>
-          <Button size="sm" className="max-md:order-first max-md:col-span-2 max-md:h-11 max-md:w-full" onClick={generate} disabled={generating}>
+          <Button size="sm" className="max-md:order-first max-md:col-span-2 max-md:h-11 max-md:w-full max-[339px]:col-span-1" onClick={generate} disabled={generating}>
             <FileBarChart className="h-3.5 w-3.5" /> {generating ? "Generating…" : "Generate report"}
           </Button>
         </div>
@@ -335,8 +335,8 @@ export function ReportsWorkspace() {
               <p className="text-[10px] text-muted-foreground">{REPORT_TEMPLATES.find((t) => t.id === template)?.description}</p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-4">
+              <div className="min-w-0 space-y-1.5">
                 <Label>Province</Label>
                 <Select value={province} onValueChange={handleProvinceChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -345,7 +345,7 @@ export function ReportsWorkspace() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label>District</Label>
                 <Select value={district} onValueChange={handleDistrictChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -367,8 +367,8 @@ export function ReportsWorkspace() {
               </Select>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-4">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="report-latitude">Latitude</Label>
                 <Input
                   id="report-latitude"
@@ -380,7 +380,7 @@ export function ReportsWorkspace() {
                   className="h-9 font-mono text-[12px]"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="report-longitude">Longitude</Label>
                 <Input
                   id="report-longitude"
@@ -439,7 +439,7 @@ export function ReportsWorkspace() {
                 <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><FileText className="h-4 w-4 text-muted-foreground" /> Report history</CardTitle>
                 <CardDescription className="mt-1">Demo records plus reports generated in this session.</CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+              <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2 max-[339px]:grid-cols-1">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="h-8 w-36 text-xs max-md:h-11 max-md:w-full max-md:text-[13px]"><SelectValue /></SelectTrigger>
                   <SelectContent>

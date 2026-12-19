@@ -113,8 +113,8 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
             {form.formState.errors.name && <p className="text-[11px] text-destructive">{form.formState.errors.name.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1">
+            <div className="min-w-0 space-y-1.5">
               <Label>Category</Label>
               <Controller
                 control={form.control}
@@ -129,7 +129,7 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
                 )}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <Label>Province</Label>
               <Controller
                 control={form.control}
@@ -168,7 +168,7 @@ export function CustomMarkerForm({ open, onOpenChange, coordinates, initialMarke
             {form.formState.errors.notes && <p className="text-[11px] text-destructive">{form.formState.errors.notes.message}</p>}
           </div>
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="pt-2 max-md:flex-row max-md:[&>*]:min-w-0 max-md:[&>*]:flex-1 max-[339px]:flex-col-reverse">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" variant="brand"><Save className="h-4 w-4" /> Save marker</Button>
           </DialogFooter>

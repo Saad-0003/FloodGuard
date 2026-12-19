@@ -73,8 +73,8 @@ export default function SettingsPage() {
             <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><Map className="h-4 w-4 text-muted-foreground" /> Map preferences</CardTitle>
             <CardDescription>Applied when the interactive demo map opens.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-2 max-md:gap-4 max-md:px-4 max-md:pb-4">
-            <div className="space-y-2">
+          <CardContent className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-4 md:gap-6 max-md:px-4 max-md:pb-4">
+            <div className="min-w-0 space-y-2">
               <Label>Default map style</Label>
               <Select value={settings.mapStyle} onValueChange={(value) => updateSettings({ mapStyle: value as MapStyle })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -85,7 +85,7 @@ export default function SettingsPage() {
               <p className="text-[10px] text-muted-foreground">Standard uses OpenStreetMap tiles with visible attribution.</p>
             </div>
 
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label>Default location</Label>
               <Select value={defaultLocationId} onValueChange={(id) => {
                 if (id === "pakistan-overview") {
@@ -103,7 +103,7 @@ export default function SettingsPage() {
               </Select>
             </div>
 
-            <div className="space-y-3 sm:col-span-2">
+            <div className="col-span-2 min-w-0 space-y-3 max-[339px]:col-span-1">
               <div className="flex items-center justify-between">
                 <Label>Default map zoom</Label>
                 <span className="text-xs font-semibold text-foreground">Level {settings.defaultZoom}</span>
@@ -338,7 +338,7 @@ export default function SettingsPage() {
             <DialogTitle>Clear locally saved annotations?</DialogTitle>
             <DialogDescription>All custom markers and drawn shapes stored in this browser will be removed. The built-in demo dataset is unaffected.</DialogDescription>
           </DialogHeader>
-          <DialogFooter className="max-md:[&>*]:h-11 max-md:[&>*]:w-full">
+          <DialogFooter className="max-md:flex-row max-md:[&>*]:h-11 max-md:[&>*]:min-w-0 max-md:[&>*]:flex-1 max-[339px]:flex-col-reverse">
             <Button variant="outline" onClick={() => setConfirmClear(false)}>Cancel</Button>
             <Button variant="destructive" onClick={() => {
               clearCustomMarkers();

@@ -379,7 +379,7 @@ export function PredictionWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI prediction</h1>
           <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2 max-[339px]:grid-cols-1">
           <Button
             ref={mapButtonRef}
             variant="outline"
@@ -392,10 +392,10 @@ export function PredictionWorkspace() {
           <Button variant="outline" size="sm" onClick={useMyLocation} className="max-md:w-full">
             <LocateFixed className="h-3.5 w-3.5" /> Use my location
           </Button>
-          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:col-span-2 max-md:w-full">
+          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:col-span-2 max-md:w-full max-[339px]:col-span-1">
             <Eraser className="h-3.5 w-3.5" /> Clear form
           </Button>
-          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:col-span-2 max-md:w-full">
+          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:col-span-2 max-md:w-full max-[339px]:col-span-1">
             <Play className="h-3.5 w-3.5" /> {loading ? "Assessing…" : "Analyze location"}
           </Button>
         </div>
@@ -435,8 +435,8 @@ export function PredictionWorkspace() {
             </div>
 
             <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-4" noValidate>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="field-latitude" className="text-xs">
                     Latitude
                   </Label>
@@ -457,7 +457,7 @@ export function PredictionWorkspace() {
                     </p>
                   )}
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="field-longitude" className="text-xs">
                     Longitude
                   </Label>
