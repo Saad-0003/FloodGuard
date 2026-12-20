@@ -392,7 +392,7 @@ export function AppHeader({
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
 
-          <div className="px-2 py-1 max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain">
+          <div className="px-2 py-1 max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-3">
             <AppMobileNav onNavigate={() => onMobileNavOpenChange?.(false)} />
 
             <div className="mt-1 space-y-0 border-t border-border px-0 pb-0 pt-1">
