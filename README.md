@@ -14,7 +14,6 @@ Enter a latitude and longitude. FloodGuard AI finds the containing tehsil and te
 
 [**Live demo**](https://flood-guard-orpin.vercel.app/) · [**Full report (SRS)**](docs/FloodGuard_AI_SRS_Final.pdf) · [**Notebooks**](Colab%20Notebooks/) · [**API guide**](backend/README.md)
 
-![FloodGuard AI overview](docs/screenshots/01-overview.png)
 
 </div>
 
