@@ -128,7 +128,7 @@ export function BeforeAfterCompare({
 
   return (
     <div className="space-y-3">
-      <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-border bg-surface-3 sm:h-[430px] max-md:h-[min(50svh,320px)] max-md:min-h-[220px]">
+      <div className="fg-map-frame relative h-[340px] w-full overflow-hidden rounded-xl border border-border bg-surface-3 sm:h-[430px] max-md:h-[min(38svh,240px)] max-md:min-h-[180px]">
         <MapContainer
           center={center}
           zoom={zoom}

@@ -239,7 +239,7 @@ export function HistoricalWorkspace() {
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
+          <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-2 max-md:leading-snug">{subtitle}</p>
         </div>
         <div className="fg-no-scrollbar flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-nowrap max-md:items-center max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-1 [&>*]:max-md:shrink-0">
           {loading ? (
@@ -256,14 +256,14 @@ export function HistoricalWorkspace() {
             <Badge variant="secondary" className="gap-1 self-start">Sample data</Badge>
           )}
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-28 text-[12px] max-md:w-[124px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-28 text-[12px] max-md:h-10 max-md:w-[124px] max-md:text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-8 w-44 text-[12px] max-md:w-[168px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-44 text-[12px] max-md:h-10 max-md:w-[168px] max-md:text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -332,14 +332,14 @@ export function HistoricalWorkspace() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 max-md:mt-3 max-md:gap-3 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between max-md:mb-2">
             <h2 className="fg-section-title">Event archive</h2>
             <span className="text-[11px] text-muted-foreground">{events.length} shown</span>
           </div>
           {events.length > 0 ? (
-            <div className="grid gap-4 max-md:gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 max-md:gap-2 sm:grid-cols-2">
               {events.map((event) => (
                 <HistoricalEventCard
                   key={event.id}
@@ -355,25 +355,25 @@ export function HistoricalWorkspace() {
         </div>
 
         <Card>
-          <CardHeader className="max-md:px-4 max-md:pb-3 max-md:pt-4">
-            <CardTitle className="max-md:text-[16px]">Event timeline</CardTitle>
-            <CardDescription>
+          <CardHeader className="max-md:px-3 max-md:pb-2 max-md:pt-3">
+            <CardTitle className="max-md:text-[14px]">Event timeline</CardTitle>
+            <CardDescription className="max-md:hidden">
               {isArchive ? "Archive records in chronological order." : "Sample records in chronological order."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="max-md:px-4 max-md:pb-4">
-            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-md:max-h-[400px]">
-              <div className="relative space-y-5 pl-5">
+          <CardContent className="max-md:px-3 max-md:pb-3">
+            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-md:max-h-[200px]">
+              <div className="relative space-y-5 pl-5 max-md:space-y-1.5">
                 <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
                 {records.map((event) => (
-                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-md:min-h-11 max-md:py-1">
+                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-md:min-h-0 max-md:py-0.5">
                     <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary">{event.year}</p>
+                      <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary max-md:text-[12px]">{event.year}</p>
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </div>
-                    <p className="text-[12px] text-foreground">{event.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{event.province}</p>
+                    <p className="text-[12px] text-foreground max-md:truncate max-md:text-[11px]">{event.name}</p>
+                    <p className="text-[11px] text-muted-foreground max-md:hidden">{event.province}</p>
                   </button>
                 ))}
               </div>
@@ -382,11 +382,11 @@ export function HistoricalWorkspace() {
         </Card>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-4 max-md:pb-3">
+      <Card className="mt-6 max-md:mt-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:p-3">
           <div className="min-w-0">
-            <CardTitle className="max-md:text-[16px]">Event map view</CardTitle>
-            <CardDescription className="mt-1">
+            <CardTitle className="max-md:text-[14px]">Event map view</CardTitle>
+            <CardDescription className="mt-1 max-md:hidden">
               {isArchive
                 ? "Esri World Imagery satellite or OpenStreetMap street basemap for the selected archive event. Switch basemaps or toggle river-flow paths."
                 : "Esri World Imagery satellite or OpenStreetMap street basemap for the selected sample event. Switch basemaps or toggle river-flow paths."}
@@ -399,7 +399,7 @@ export function HistoricalWorkspace() {
               if (event) setCompareEvent(event);
             }}
           >
-            <SelectTrigger className="w-64 max-md:w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-64 max-md:w-full max-md:h-10 max-md:text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {records.map((event) => (
                 <SelectItem key={event.id} value={event.id}>
@@ -409,7 +409,7 @@ export function HistoricalWorkspace() {
             </SelectContent>
           </Select>
         </CardHeader>
-        <CardContent className="max-md:px-4 max-md:pb-4">
+        <CardContent className="max-md:px-3 max-md:pb-3">
           <BeforeAfterCompare event={compareEvent} isArchive={isArchive} />
         </CardContent>
       </Card>
