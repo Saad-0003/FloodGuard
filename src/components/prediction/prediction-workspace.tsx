@@ -496,7 +496,7 @@ export function PredictionWorkspace() {
               )}
             </form>
 
-            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5 max-md:mt-3 max-md:p-3">
+            <div className="mt-6 hidden rounded-lg border border-border bg-surface-3 p-3.5 md:block">
               <p className="text-[11px] font-semibold text-foreground max-md:text-[12px]">How this works</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground max-md:mt-1 max-md:leading-snug">
                 <li>You give a GPS point (latitude and longitude).</li>
