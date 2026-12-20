@@ -368,19 +368,31 @@ export function AppHeader({
         </Popover>
       </div>
 
+      {mobileNavOpen && (
+        <div
+          aria-hidden="true"
+          data-fg-menu-backdrop=""
+          className="pointer-events-none fixed inset-x-0 bottom-0 top-[calc(48px+env(safe-area-inset-top))] z-[1002] bg-black/40 duration-200 animate-in fade-in-0 motion-reduce:animate-none md:hidden"
+        />
+      )}
+
       <Sheet open={mobileNavOpen} onOpenChange={onMobileNavOpenChange} modal={false}>
         <SheetContent
-          side="top"
+          side="right"
           hideClose
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+          }}
           onInteractOutside={(event) => {
             if (menuButtonRef.current?.contains(event.target as Node)) event.preventDefault();
           }}
           overlayClassName="max-md:top-[calc(48px+env(safe-area-inset-top))] max-md:bg-black/40"
-          className="gap-0 rounded-b-2xl border-b border-border bg-surface-2 p-0"
+          className="gap-0 p-0 max-md:bottom-auto max-md:right-2 max-md:top-[calc(48px+env(safe-area-inset-top)+8px)] max-md:h-auto max-md:max-h-[calc(100svh-48px-env(safe-area-inset-top)-24px)] max-md:w-[min(17rem,80vw)] max-md:overflow-hidden max-md:overscroll-contain max-md:rounded-xl max-md:border max-md:border-border max-md:data-[state=open]:duration-200 max-md:data-[state=closed]:duration-200 max-md:motion-reduce:animate-none max-md:motion-reduce:transition-none md:inset-x-0 md:inset-y-auto md:top-[calc(56px+env(safe-area-inset-top))] md:h-auto md:w-auto md:max-w-none md:max-h-[calc(100svh-72px-env(safe-area-inset-top))] md:rounded-b-2xl md:border-b md:border-l-0 md:border-border md:data-[state=closed]:slide-out-to-top md:data-[state=open]:slide-in-from-top md:data-[state=closed]:[--tw-exit-translate-x:0] md:data-[state=open]:[--tw-enter-translate-x:0]"
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
 
-          <div className="px-2 py-1">
+          <div className="px-2 py-1 max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain">
             <AppMobileNav onNavigate={() => onMobileNavOpenChange?.(false)} />
 
             <div className="mt-1 space-y-0 border-t border-border px-0 pb-0 pt-1">
@@ -409,7 +421,7 @@ export function AppHeader({
                 aria-expanded={menuProvenanceOpen}
                 aria-controls="mobile-provenance"
                 onClick={() => setMenuProvenanceOpen((prev) => !prev)}
-                className="relative flex min-h-8 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[12px] font-medium text-muted-foreground transition-colors duration-150 after:absolute after:-inset-y-1 after:content-[''] hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[12px] font-medium text-muted-foreground transition-colors duration-150 after:absolute after:-inset-y-1 after:content-[''] hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex items-center gap-2.5">
                   <Database className="h-4 w-4 shrink-0" aria-hidden />
