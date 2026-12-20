@@ -45,11 +45,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div
-          className="transition-[padding] duration-200 ease-survey lg:pl-[var(--fg-sidebar-w)]"
+          className="transition-[padding] duration-200 ease-survey max-md:pt-[calc(48px+env(safe-area-inset-top))] lg:pl-[var(--fg-sidebar-w)]"
           style={{ "--fg-sidebar-w": collapsed ? "0px" : "248px" } as React.CSSProperties}
         >
           <AppHeader
-            onMenuClick={() => setMobileNavOpen(true)}
+            onMenuClick={() => setMobileNavOpen((open) => !open)}
             mobileNavOpen={mobileNavOpen}
             onMobileNavOpenChange={setMobileNavOpen}
             sidebarCollapsed={collapsed}
@@ -58,15 +58,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               setHoverOpen(false);
             }}
           />
-          <main className="min-h-[calc(100vh-3.5rem)] max-md:min-h-[calc(100dvh-3.5rem)]">{children}</main>
+          <main className="min-h-[calc(100vh-3.5rem)] max-md:min-h-[calc(100dvh-48px-env(safe-area-inset-top))]">{children}</main>
         </div>
 
         <Toaster
           position="bottom-right"
           theme={theme}
           closeButton
-          mobileOffset={{ bottom: "max(16px, env(safe-area-inset-bottom))", left: "12px", right: "12px" }}
-          toastOptions={{ className: "text-sm" }}
+          mobileOffset={{ bottom: "max(12px, env(safe-area-inset-bottom))", left: "12px", right: "12px" }}
+          toastOptions={{ className: "text-sm max-md:text-[13px]" }}
         />
       </div>
     </TooltipProvider>

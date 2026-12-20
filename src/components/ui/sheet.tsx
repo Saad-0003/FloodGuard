@@ -18,7 +18,7 @@ const sheetVariants = cva(
         right: "inset-y-0 right-0 h-full w-3/4 border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-md",
         left: "inset-y-0 left-0 h-full w-3/4 border-r border-border data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
         bottom: "inset-x-0 bottom-0 h-auto border-t border-border data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-        top: "inset-x-0 top-[calc(53px+env(safe-area-inset-top))] h-auto max-h-[65svh] rounded-b-2xl border-b border-border data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:duration-200 data-[state=closed]:duration-150",
+        top: "inset-x-0 top-[calc(48px+env(safe-area-inset-top))] h-auto max-h-[calc(100svh-64px-env(safe-area-inset-top))] rounded-b-2xl border-b border-border data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:duration-200 data-[state=closed]:duration-150 md:top-[calc(56px+env(safe-area-inset-top))] md:max-h-[calc(100svh-72px-env(safe-area-inset-top))]",
       },
     },
     defaultVariants: {
@@ -31,10 +31,11 @@ interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
     VariantProps<typeof sheetVariants> {
   overlayClassName?: string;
+  hideClose?: boolean;
 }
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, overlayClassName, ...props }, ref) => (
+  ({ side = "right", className, children, overlayClassName, hideClose, ...props }, ref) => (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
         className={cn(
@@ -44,10 +45,12 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
       />
       <DialogPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), "flex flex-col overflow-y-auto", className)} {...props}>
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:right-2 max-md:top-[max(0.5rem,env(safe-area-inset-top))] max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0">
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        {!hideClose && (
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:right-2 max-md:top-[max(0.375rem,env(safe-area-inset-top))] max-md:inline-flex max-md:h-10 max-md:w-10 max-md:items-center max-md:justify-center max-md:p-0">
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   ),

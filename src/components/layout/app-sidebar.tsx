@@ -19,11 +19,11 @@ export function AppMobileNav({ onNavigate, className }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main navigation" className={cn("flex flex-col gap-3", className)}>
+    <nav aria-label="Main navigation" className={cn("flex flex-col gap-1", className)}>
       {GROUPS.map((group) => (
         <div key={group}>
-          <p className="mb-1 px-3 text-[12px] font-medium text-muted-foreground/80">{group}</p>
-          <div className="flex flex-col gap-0.5">
+          <p className="mb-0.5 px-3 text-[11px] font-medium uppercase leading-none tracking-wide text-muted-foreground/80">{group}</p>
+          <div className="flex flex-col">
             {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
               const active = pathname === item.href;
               const Icon = item.icon;
@@ -34,13 +34,13 @@ export function AppMobileNav({ onNavigate, className }: AppSidebarProps) {
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-12 items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex h-10 items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
                   )}
                 >
-                  <Icon className={cn("h-5 w-5 shrink-0", active ? "text-primary" : "text-muted-foreground/80")} />
+                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground/80")} />
                   <span className="truncate">{item.label}</span>
                 </Link>
               );

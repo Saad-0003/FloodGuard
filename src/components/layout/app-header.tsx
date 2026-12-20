@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
   Bell, ChevronDown, ChevronRight, Database, ExternalLink, Menu,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -71,6 +71,7 @@ export function AppHeader({
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(IS_DEMO_MODE ? "demo" : "checking");
   const lastHealthCheckRef = useRef(0);
   const healthInFlightRef = useRef(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const unread = notifications.filter((n) => !n.read).length;
   const meta = PAGE_META[pathname] ?? { title: "Workspace", description: "FloodGuard AI" };
 
@@ -140,26 +141,27 @@ export function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4 max-md:h-auto max-md:min-h-[calc(52px+env(safe-area-inset-top))] max-md:gap-1 max-md:pb-0 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4 max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[60] max-md:h-[calc(48px+env(safe-area-inset-top))] max-md:gap-1 max-md:pb-0 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pt-[env(safe-area-inset-top)]">
       <Button
+        ref={menuButtonRef}
         variant="ghost"
         size="icon"
-        className="h-8 w-8 lg:hidden max-md:order-last max-md:h-11 max-md:w-11 max-md:rounded-lg max-md:[&_svg]:size-5"
+        className="relative h-8 w-8 lg:hidden max-md:order-last max-md:h-9 max-md:w-9 max-md:rounded-lg max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[''] max-md:[&_svg]:size-[18px]"
         onClick={onMenuClick}
-        aria-label="Open navigation"
+        aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={mobileNavOpen}
       >
-        <Menu className="h-4 w-4" />
+        {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
       </Button>
 
       <Link
         href="/"
-        className="flex min-w-0 items-center gap-2 md:hidden max-md:order-first max-md:mr-auto max-md:min-h-11"
+        className="flex min-w-0 items-center gap-2 md:hidden max-md:order-first max-md:mr-auto max-md:min-h-9"
       >
-        <Logo compact showText={false} className="max-md:gap-0" />
+        <Logo compact showText={false} className="max-md:gap-0" iconClassName="max-md:h-7 max-md:w-7" />
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-[12px] font-medium text-muted-foreground">FloodGuard AI</span>
-          <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">{meta.title}</span>
+          <span className="truncate text-[12px] font-medium text-muted-foreground max-md:hidden">FloodGuard AI</span>
+          <span className="truncate text-[15px] font-semibold tracking-tight text-foreground max-md:text-[15px]">{meta.title}</span>
         </span>
       </Link>
 
@@ -198,7 +200,7 @@ export function AppHeader({
           onClick={() => void checkHealth(true)}
           title={statusAriaLabel}
           aria-label={statusAriaLabel}
-          className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex max-md:hidden"
+          className="relative hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex max-md:inline-flex max-md:h-9 max-md:w-9 max-md:justify-center max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:absolute max-md:after:-inset-1 max-md:after:content-['']"
           data-testid="backend-status-chip"
         >
           <span
@@ -206,7 +208,7 @@ export function AppHeader({
             style={statusDotStyle}
             aria-hidden
           />
-          AI model
+          <span className="max-md:hidden">AI model</span>
         </button>
 
         <Popover>
@@ -220,7 +222,7 @@ export function AppHeader({
               <Database className="h-3 w-3" /> Info
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-md:w-[calc(100vw-1.5rem)]">
+          <PopoverContent align="end" collisionPadding={8} className="w-80 border-border bg-popover p-0 max-md:w-[min(22rem,calc(100vw-16px))]">
             <div className="border-b border-border px-4 py-3">
               <p className="text-[12px] font-semibold text-foreground">Data provenance</p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -331,33 +333,33 @@ export function AppHeader({
             <Button
               variant="ghost"
               size="icon"
-              className="relative h-8 w-8 max-md:h-11 max-md:w-11 max-md:rounded-lg max-md:[&_svg]:size-5"
+              className="relative h-8 w-8 max-md:h-9 max-md:w-9 max-md:rounded-lg max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[''] max-md:[&_svg]:size-[18px]"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
-              {unread > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary max-md:right-2.5 max-md:top-2.5" />}
+              {unread > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary max-md:right-2 max-md:top-2" />}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 border-border bg-popover p-0 max-md:w-[calc(100vw-1.5rem)]">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <PopoverContent align="end" sideOffset={6} collisionPadding={8} className="w-80 border-border bg-popover p-0 max-md:w-[min(22rem,calc(100vw-16px))] max-md:max-h-[60svh] max-md:overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 max-md:px-3 max-md:py-2.5">
               <div>
-                <p className="text-[12px] font-semibold text-foreground">Activity</p>
+                <p className="text-[12px] font-semibold text-foreground max-md:text-[13px]">Activity</p>
                 <p className="text-[11px] text-muted-foreground">Demo workspace events</p>
               </div>
               {unread > 0 && (
-                <Button variant="link" className="h-auto p-0 text-[11px] text-primary" onClick={markNotificationsRead}>
+                <Button variant="link" className="h-auto p-0 text-[11px] text-primary max-md:h-7 max-md:rounded-md max-md:px-2 max-md:py-0 max-md:text-[12px] max-md:hover:bg-surface-3 max-md:hover:no-underline" onClick={markNotificationsRead}>
                   Mark read
                 </Button>
               )}
             </div>
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-80 overflow-y-auto max-md:max-h-[calc(60svh-52px)]">
               {notifications.map((n) => (
-                <div key={n.id} className="flex gap-2.5 border-b border-border/70 px-4 py-2.5 last:border-0">
+                <div key={n.id} className="flex gap-2.5 border-b border-border/70 px-4 py-2.5 last:border-0 max-md:gap-2 max-md:px-3 max-md:py-2">
                   <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-surface-4" : "bg-primary"}`} />
                   <div className="min-w-0">
-                    <p className="text-[12px] font-medium text-foreground">{n.title}</p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{n.description}</p>
-                    <RelativeTime value={n.time} className="mt-1 block text-[10px] text-muted-foreground/70" />
+                    <p className="text-[12px] font-medium text-foreground max-md:text-[13px] max-md:leading-snug">{n.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground max-md:line-clamp-2 max-md:text-[12px] max-md:leading-snug">{n.description}</p>
+                    <RelativeTime value={n.time} className="mt-1 block text-[10px] text-muted-foreground/70 max-md:mt-0.5 max-md:text-[11px]" />
                   </div>
                 </div>
               ))}
@@ -366,28 +368,28 @@ export function AppHeader({
         </Popover>
       </div>
 
-      <Sheet open={mobileNavOpen} onOpenChange={onMobileNavOpenChange}>
+      <Sheet open={mobileNavOpen} onOpenChange={onMobileNavOpenChange} modal={false}>
         <SheetContent
           side="top"
-          overlayClassName="max-md:bg-black/40"
+          hideClose
+          onInteractOutside={(event) => {
+            if (menuButtonRef.current?.contains(event.target as Node)) event.preventDefault();
+          }}
+          overlayClassName="max-md:top-[calc(48px+env(safe-area-inset-top))] max-md:bg-black/40"
           className="gap-0 rounded-b-2xl border-b border-border bg-surface-2 p-0"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 pr-14">
-            <div className="min-w-0">
-              <SheetTitle className="text-[16px]">Menu</SheetTitle>
-              <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{meta.title}</p>
-            </div>
-          </div>
+          <SheetTitle className="sr-only">Menu</SheetTitle>
 
-          <div className="px-2 py-2">
+          <div className="px-2 py-1">
             <AppMobileNav onNavigate={() => onMobileNavOpenChange?.(false)} />
 
-            <div className="mt-2 space-y-0.5 border-t border-border px-0 pb-1 pt-3">
+            <div className="mt-1 space-y-0 border-t border-border px-0 pb-0 pt-1">
+              {/* Phone menu is nav-first: model status lives as the header dot. */}
               <button
                 type="button"
                 onClick={() => void checkHealth(true)}
                 aria-label={statusAriaLabel}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[12px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:hidden"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={statusDotStyle} aria-hidden />
                 <span>AI model</span>
@@ -407,7 +409,7 @@ export function AppHeader({
                 aria-expanded={menuProvenanceOpen}
                 aria-controls="mobile-provenance"
                 onClick={() => setMenuProvenanceOpen((prev) => !prev)}
-                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex min-h-8 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[12px] font-medium text-muted-foreground transition-colors duration-150 after:absolute after:-inset-y-1 after:content-[''] hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex items-center gap-2.5">
                   <Database className="h-4 w-4 shrink-0" aria-hidden />
