@@ -65,6 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           position="bottom-right"
           theme={theme}
           closeButton
+          duration={3000}
           mobileOffset={{ bottom: "max(12px, env(safe-area-inset-bottom))", left: "12px", right: "12px" }}
           toastOptions={{ className: "text-sm max-md:text-[13px]" }}
         />
