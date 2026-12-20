@@ -97,28 +97,28 @@ export function ExposureWorkspace() {
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Property exposure</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">
+          <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-1 max-md:leading-snug">
             Building profile · illustrative calculation · local demo source
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-1 max-md:gap-2">
-          <Button size="sm" className="max-md:order-first max-md:h-12 max-md:w-full" form="exposure-form" type="submit" disabled={loading}>
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+          <Button size="sm" className="max-md:order-first max-md:w-full max-md:px-2" form="exposure-form" type="submit" disabled={loading}>
             <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
-          <Button variant="outline" size="sm" className="max-md:h-10 max-md:w-full" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
+          <Button variant="outline" size="sm" className="max-md:w-full max-md:px-2" onClick={clear}><Eraser className="h-3.5 w-3.5" /> Clear</Button>
         </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="min-w-0 xl:col-span-2">
-          <CardHeader className="max-md:p-4">
-            <CardTitle className="flex items-center gap-2 max-md:text-[16px]"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
-            <CardDescription>Choose a demo location and describe the building.</CardDescription>
+          <CardHeader className="max-md:p-3 max-md:pb-2">
+            <CardTitle className="flex items-center gap-2 max-md:text-[14px]"><Building2 className="h-4 w-4 text-muted-foreground" /> Property profile</CardTitle>
+            <CardDescription className="max-md:hidden">Choose a demo location and describe the building.</CardDescription>
           </CardHeader>
-          <CardContent className="max-md:px-4 max-md:pb-4">
-            <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-md:space-y-3.5">
-              <div className="space-y-1.5">
-                <Label className="max-md:text-[13px]">Location</Label>
+          <CardContent className="max-md:p-3 max-md:pt-0">
+            <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-md:space-y-2.5">
+              <div className="space-y-1.5 max-md:space-y-1">
+                <Label className="max-md:text-[12px]">Location</Label>
                 <Controller control={form.control} name="locationId" render={({ field }) => (
                   <Select value={field.value} onValueChange={(value) => {
                     field.onChange(value);
@@ -136,9 +136,9 @@ export function ExposureWorkspace() {
                 {form.formState.errors.locationId && <p className="text-[10px] text-destructive">Select a location.</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
-                <div className="min-w-0 space-y-1.5">
-                  <Label className="max-md:text-[13px]">Property category</Label>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 max-md:gap-x-2.5 max-md:gap-y-3 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
+                <div className="min-w-0 space-y-1.5 max-md:space-y-1">
+                  <Label className="max-md:text-[12px]">Property category</Label>
                   <Controller control={form.control} name="propertyCategory" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -148,8 +148,8 @@ export function ExposureWorkspace() {
                     </Select>
                   )} />
                 </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label className="max-md:text-[13px]">Building type</Label>
+                <div className="min-w-0 space-y-1.5 max-md:space-y-1">
+                  <Label className="max-md:text-[12px]">Building type</Label>
                   <Controller control={form.control} name="buildingType" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -161,8 +161,8 @@ export function ExposureWorkspace() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="max-md:text-[13px]">Construction material</Label>
+              <div className="space-y-1.5 max-md:space-y-1">
+                <Label className="max-md:text-[12px]">Construction material</Label>
                 <Controller control={form.control} name="constructionMaterial" render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -173,19 +173,19 @@ export function ExposureWorkspace() {
                 )} />
               </div>
 
-              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 max-md:gap-x-2.5 max-md:gap-y-3 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
                 {numberFields.map((fieldItem) => (
                   <div
                     key={fieldItem.name}
-                    className={`min-w-0 space-y-1.5${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
+                    className={`min-w-0 space-y-1.5 max-md:space-y-1${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
                   >
-                    <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs max-md:text-[13px]">
+                    <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs max-md:text-[12px]">
                       {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({fieldItem.unit})</span>}
                     </Label>
                     <Input id={`exposure-${fieldItem.name}`} type="number" step="1" {...form.register(fieldItem.name)} />
                     {form.formState.errors[fieldItem.name] && <p className="text-[10px] text-destructive">Enter a valid value.</p>}
                     {fieldItem.name === "susceptibilityScore" && (
-                      <p className="text-[10px] leading-relaxed text-muted-foreground">
+                      <p className="text-[10px] leading-relaxed text-muted-foreground max-md:leading-snug">
                         Illustrative scenario input — not produced by the flood model.
                       </p>
                     )}
@@ -197,7 +197,7 @@ export function ExposureWorkspace() {
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-md:mb-2">
             <h2 className="fg-section-title">Exposure result</h2>
             {result && <span className="text-[11px] text-muted-foreground">Illustrative · demo</span>}
           </div>
@@ -206,7 +206,7 @@ export function ExposureWorkspace() {
           ) : result ? (
             <ExposureCard exposure={result} />
           ) : (
-            <Card className="min-h-[380px] max-md:min-h-[220px]">
+            <Card className="min-h-[380px] max-md:min-h-[150px]">
               <EmptyState icon={Building2} title="No exposure estimate yet" description="Complete the property profile and choose Assess exposure to preview a demo estimate." action={<Button variant="outline" form="exposure-form" type="submit">Assess exposure</Button>} />
             </Card>
           )}

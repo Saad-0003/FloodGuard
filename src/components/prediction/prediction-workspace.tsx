@@ -385,17 +385,17 @@ export function PredictionWorkspace() {
             variant="outline"
             size="sm"
             onClick={() => setMapOpen(true)}
-            className="max-md:w-full"
+            className="max-md:w-full max-md:px-2"
           >
             <MapPinned className="h-3.5 w-3.5" /> Pick on map
           </Button>
-          <Button variant="outline" size="sm" onClick={useMyLocation} className="max-md:w-full">
+          <Button variant="outline" size="sm" onClick={useMyLocation} className="max-md:w-full max-md:px-2">
             <LocateFixed className="h-3.5 w-3.5" /> Use my location
           </Button>
-          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:col-span-2 max-md:w-full max-[339px]:col-span-1">
+          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:w-full max-md:px-2">
             <Eraser className="h-3.5 w-3.5" /> Clear form
           </Button>
-          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:col-span-2 max-md:w-full max-[339px]:col-span-1">
+          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:w-full max-md:px-2">
             <Play className="h-3.5 w-3.5" /> {loading ? "Assessing…" : "Analyze location"}
           </Button>
         </div>
@@ -405,17 +405,17 @@ export function PredictionWorkspace() {
 
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
-          <CardHeader className="max-md:p-4 max-md:pb-3">
-            <CardTitle className="flex items-center gap-2 max-md:text-[16px]">
+          <CardHeader className="max-md:p-3 max-md:pb-2">
+            <CardTitle className="flex items-center gap-2 max-md:text-[14px]">
               <MapPin className="h-4 w-4 text-muted-foreground" /> GPS point
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="max-md:hidden">
               Enter a latitude and longitude. The containing tehsil is looked up automatically — no
               environmental values are entered here.
             </CardDescription>
           </CardHeader>
-          <CardContent className="max-md:p-4 max-md:pt-0">
-            <div className="mb-5 space-y-1.5 max-md:mb-4">
+          <CardContent className="max-md:p-3 max-md:pt-0">
+            <div className="mb-5 space-y-1.5 max-md:mb-3 max-md:space-y-1">
               <Label className="text-[11px] text-muted-foreground">Sample point</Label>
               <Select value={preset} onValueChange={applyPreset}>
                 <SelectTrigger>
@@ -434,8 +434,8 @@ export function PredictionWorkspace() {
               </p>
             </div>
 
-            <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-4" noValidate>
-              <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1">
+            <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-4 max-md:space-y-3" noValidate>
+              <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 max-md:gap-2">
                 <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="field-latitude" className="text-xs">
                     Latitude
@@ -496,9 +496,9 @@ export function PredictionWorkspace() {
               )}
             </form>
 
-            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5 max-md:mt-4">
-              <p className="text-[11px] font-semibold text-foreground">How this works</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="mt-6 rounded-lg border border-border bg-surface-3 p-3.5 max-md:mt-3 max-md:p-3">
+              <p className="text-[11px] font-semibold text-foreground max-md:text-[12px]">How this works</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground max-md:mt-1 max-md:leading-snug">
                 <li>You give a GPS point (latitude and longitude).</li>
                 <li>FloodGuard finds the tehsil that contains it.</li>
                 <li>
@@ -511,7 +511,7 @@ export function PredictionWorkspace() {
         </Card>
 
         <div className="xl:col-span-3">
-          <div className="mb-3 flex items-center justify-between gap-3 max-md:flex-wrap max-md:gap-1">
+          <div className="mb-3 flex items-center justify-between gap-3 max-md:mb-2 max-md:flex-wrap max-md:gap-1">
             <h2 className="fg-section-title">Assessment result</h2>
             {outcome?.status === "success" && (
               <span className="text-[11px] text-muted-foreground">
@@ -548,7 +548,7 @@ export function PredictionWorkspace() {
                 onTrySample={trySampleLocation}
               />
             ) : (
-              <Card className="min-h-[420px] max-md:min-h-[220px]">
+              <Card className="min-h-[420px] max-md:min-h-[160px]">
                 <EmptyState
                   icon={Activity}
                   title="No assessment yet"
