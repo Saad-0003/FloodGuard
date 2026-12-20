@@ -241,35 +241,45 @@ export function HistoricalWorkspace() {
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
           <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-2 max-md:leading-snug">{subtitle}</p>
         </div>
-        <div className="fg-no-scrollbar flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-nowrap max-md:items-center max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-1 [&>*]:max-md:shrink-0">
+        <div className="fg-no-scrollbar flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-[1fr_1fr_auto] max-md:items-center max-md:gap-2">
           {loading ? (
-            <Badge variant="secondary" className="gap-1 self-start">
+            <Badge variant="secondary" className="hidden gap-1 self-start md:inline-flex">
               <Loader2 className="h-3 w-3 animate-spin" />
               {dataSource === "archive" ? "Refreshing archive" : "Loading archive"}
             </Badge>
           ) : isArchive ? (
-            <Badge variant="brand" className="gap-1 self-start">
+            <Badge variant="brand" className="hidden gap-1 self-start md:inline-flex">
               <ShieldCheck className="h-3 w-3" />
               Archive source
             </Badge>
           ) : (
-            <Badge variant="secondary" className="gap-1 self-start">Sample data</Badge>
+            <Badge variant="secondary" className="hidden gap-1 self-start md:inline-flex">Sample data</Badge>
           )}
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-28 text-[12px] max-md:h-10 max-md:w-[124px] max-md:text-[13px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-28 text-[12px] max-md:h-10 max-md:w-full max-md:min-w-0 max-md:text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-8 w-44 text-[12px] max-md:h-10 max-md:w-[168px] max-md:text-[13px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-44 text-[12px] max-md:h-10 max-md:w-full max-md:min-w-0 max-md:text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={resetFilters}><RotateCcw className="h-3.5 w-3.5" /> Reset</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={resetFilters}
+            aria-label="Reset filters"
+            title="Reset filters"
+            className="max-md:h-10 max-md:w-10 max-md:shrink-0 max-md:px-0 max-md:[&_svg]:size-[17px]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="sr-only md:not-sr-only">Reset</span>
+          </Button>
         </div>
       </div>
 
