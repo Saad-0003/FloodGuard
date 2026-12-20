@@ -427,6 +427,12 @@
     font-size: 0.6875rem;
   }
 
+  /* Risk Map phone layout: fill the viewport below the sticky header. */
+  .fg-risk-map-fill {
+    min-height: calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
   /* Phone meta floor: 9–10px steps up to 11px, 11px stays 11px.
      Secondary/body text keeps its own 12–14px utilities. */
   [class*="text-[9px]"],
