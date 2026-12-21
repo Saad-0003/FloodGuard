@@ -298,6 +298,7 @@ export interface TehsilLocation {
 }
 
 export interface AssessmentRequest {
+  includeExplanation?: boolean;
   latitude: number;
   longitude: number;
 }

@@ -41,6 +41,7 @@ export interface MapApi {
 }
 
 interface MapCanvasProps {
+  point?: [number, number];
   mapStyle: MapStyle;
   onStyleChange: (style: MapStyle) => void;
   layers: Record<MapLayerId, boolean>;
@@ -228,10 +229,24 @@ function OverlayButton({
   );
 }
 
+function SelectedPoint({latitude, longitude}: {latitude: number; longitude: number}) {
+  const map = useMap();
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      map.flyTo([latitude, longitude], Math.max(7, map.getZoom()), {
+        duration: 0.35, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [latitude, longitude, map]);
+  return <CircleMarker center={[latitude, longitude]} radius={9} interactive={false}
+    pathOptions={{color: "#fff", weight: 3, fillColor: "#087cc1", fillOpacity: 1}} />;
+}
+
 export default function MapCanvas({
   mapStyle, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
   selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
-  initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
+  point, initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
   mapApiRef, onMapClick, onMapInspect, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -514,6 +529,7 @@ export default function MapCanvas({
             })}
           </>
         )}
+        {point && <SelectedPoint latitude={point[0]} longitude={point[1]} />}
       </MapContainer>
 
       {/* Map overlay controls */}

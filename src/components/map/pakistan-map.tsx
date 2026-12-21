@@ -41,6 +41,7 @@ interface PakistanMapProps {
   variant?: "full" | "preview";
   className?: string;
   heightClassName?: string;
+  point?: [number, number];
   /** Optional preview override: called instead of navigating to the full map. */
   onPreviewSelect?: (item: ActiveSelection) => void;
   /** Preview-only click-to-pick handler. Ignored by the full map. */
@@ -51,7 +52,7 @@ const ALL_RISKS = "All levels";
 const ALL_PROVINCES = "All provinces";
 const ALL_DISTRICTS = "All districts";
 
-export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick }: PakistanMapProps) {
+export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick, point }: PakistanMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -81,6 +82,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
 
   /* ---------- URL-driven selection (header search / cross-page links) ---------- */
   useEffect(() => {
+    if (variant === "preview") return;
     const id = searchParams.get("loc");
     const hasCoords = searchParams.has("lat") && searchParams.has("lng");
     const lat = Number(searchParams.get("lat"));
@@ -107,7 +109,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
     setSelection(selectionFromUrl);
     setSelectedLocationId(selectionFromUrl.id);
     setDrawerOpen(true);
-  }, [searchParams, setSelectedLocationId]);
+  }, [searchParams, setSelectedLocationId, variant]);
 
   const filteredFocusAreas = useMemo(
     () => FOCUS_AREAS.filter((area) => {
@@ -239,6 +241,8 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
         <MapCanvas
           {...layerProps}
           compact
+          point={point}
+          layers={onMapClick ? {...layerProps.layers, tehsilAssessment: false} : layerProps.layers}
           focusAreas={FOCUS_AREAS}
           pickOnClick={Boolean(onMapClick)}
           onMapClick={(latlng) => {

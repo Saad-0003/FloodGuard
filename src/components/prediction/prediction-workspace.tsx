@@ -5,16 +5,16 @@ import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity, AlertCircle, Eraser, LocateFixed, MapPin, MapPinned, Play, RotateCcw } from "lucide-react";
+import { AlertCircle, Eraser, LocateFixed, MapPinned, Play, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DemoDataBanner } from "@/components/common/demo-data-banner";
-import { EmptyState } from "@/components/common/empty-state";
+import { LocationSearch } from "@/components/map/location-search";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { PakistanMap } from "@/components/map/pakistan-map";
 import { OutsideCoverageCard } from "@/components/prediction/outside-coverage-card";
@@ -220,7 +220,7 @@ export function PredictionWorkspace() {
     setError(null);
     form.clearErrors(["latitude", "longitude"]);
     try {
-      const result = await api.assess(req);
+      const result = await api.assess({ ...req, includeExplanation: true });
       if (requestId !== activeRequestRef.current) return;
       setOutcome(result);
       if (result.status === "success") {
@@ -372,67 +372,64 @@ export function PredictionWorkspace() {
     ? "Tehsil-level assessment · demo data"
     : "Tehsil-level historical flood-frequency assessment";
 
+
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [slow, setSlow] = useState(false);
+  const point: [number, number] | undefined = latNumber !== null && lngNumber !== null &&
+    Math.abs(latNumber) <= 90 && Math.abs(lngNumber) <= 180 ? [latNumber, lngNumber] : undefined;
+
+  useEffect(() => {
+    if (!loading) { setSlow(false); return; }
+    const timer = window.setTimeout(() => setSlow(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+
+  useEffect(() => {
+    if (outcome || error) resultRef.current?.focus();
+  }, [outcome, error]);
+
+  useEffect(() => {
+    const previous = lastRequestRef.current;
+    if (previous && (latNumber !== previous.latitude || lngNumber !== previous.longitude)) {
+      cancelPending();
+      setOutcome(null);
+      setError(null);
+      lastRequestRef.current = null;
+    }
+  }, [latNumber, lngNumber]);
+
+  function editLocation() {
+    setOutcome(null);
+    setError(null);
+    requestAnimationFrame(() => form.setFocus("latitude"));
+  }
+
   return (
-    <div className="fg-page">
-      <div className="fg-page-header">
-        <div className="min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI prediction</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2 max-[339px]:grid-cols-1">
-          <Button
-            ref={mapButtonRef}
-            variant="outline"
-            size="sm"
-            onClick={() => setMapOpen(true)}
-            className="max-md:w-full max-md:px-2"
-          >
-            <MapPinned className="h-3.5 w-3.5" /> Pick on map
-          </Button>
-          <Button variant="outline" size="sm" onClick={useMyLocation} className="max-md:w-full max-md:px-2">
-            <LocateFixed className="h-3.5 w-3.5" /> Use my location
-          </Button>
-          <Button variant="outline" size="sm" onClick={clearForm} className="max-md:order-last max-md:w-full max-md:px-2">
-            <Eraser className="h-3.5 w-3.5" /> Clear form
-          </Button>
-          <Button size="sm" form="prediction-form" type="submit" disabled={loading} className="max-md:order-first max-md:w-full max-md:px-2">
-            <Play className="h-3.5 w-3.5" /> {loading ? "Assessing…" : "Analyze location"}
-          </Button>
-        </div>
+    <div className="fg-page space-y-5 md:py-7">
+      <div>
+        <h1 className="atlas-title">AI Prediction</h1>
+        <p className="atlas-caption">{subtitle} · 2022–2025</p>
       </div>
-
-      {isMockData && <DemoDataBanner compact variant="model-output" className="mb-3" />}
-
-      <div className="grid gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-2">
-          <CardHeader className="max-md:p-3 max-md:pb-2">
-            <CardTitle className="flex items-center gap-2 max-md:text-[14px]">
-              <MapPin className="h-4 w-4 text-muted-foreground" /> GPS point
-            </CardTitle>
-            <CardDescription className="max-md:hidden">
-              Enter a latitude and longitude. The containing tehsil is looked up automatically — no
-              environmental values are entered here.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="max-md:p-3 max-md:pt-0">
-            <div className="mb-5 space-y-1.5 max-md:mb-3 max-md:space-y-1">
-              <Label className="text-[11px] text-muted-foreground">Sample point</Label>
-              <Select value={preset} onValueChange={applyPreset}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a sample point" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PREDICTION_PRESETS.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-[10px] text-muted-foreground">
-                Sample points only fill latitude and longitude.
-              </p>
-            </div>
+      {isMockData && <DemoDataBanner compact variant="model-output" />}
+      {outcome ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-y py-2">
+          <span className="fg-mono">{latitudeRaw}, {longitudeRaw}</span>
+          <Button variant="outline" onClick={editLocation}>Edit location</Button>
+        </div>
+      ) : (
+        <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(320px,36%)_1fr] md:grid-rows-[auto_1fr] md:gap-x-6">
+          <div className="relative z-10 min-w-0 space-y-3">
+            <h2 className="fg-section-title">Select a location</h2>
+            <LocationSearch onSelect={pickFromPoint} placeholder="Search city or district…" showOnlineOption />
+          </div>
+          <div className="relative isolate min-h-[clamp(250px,35dvh,380px)] md:col-start-2 md:row-span-2 md:row-start-1 md:min-h-[clamp(480px,58vh,720px)]">
+            <PakistanMap variant="preview" heightClassName="!absolute inset-0 rounded-xl"
+              point={point} onPreviewSelect={pickFromMap} onMapClick={pickFromPoint} />
+            <Button variant="outline" className="absolute left-3 top-3 z-10" ref={mapButtonRef} onClick={() => setMapOpen(true)}>
+              <MapPinned />Expand map
+            </Button>
+          </div>
+          <div className="min-w-0 space-y-4">
 
             <form id="prediction-form" onSubmit={form.handleSubmit(submit)} className="space-y-4 max-md:space-y-3" noValidate>
               <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 max-md:gap-2">
@@ -449,10 +446,10 @@ export function PredictionWorkspace() {
                     aria-invalid={Boolean(latitudeError)}
                     aria-describedby={latitudeDescribedBy}
                     {...form.register("latitude")}
-                    className="h-9 font-mono text-[12px]"
+                    className="h-11 font-mono text-sm"
                   />
                   {latitudeError && (
-                    <p id="latitude-error" className="text-[10px] text-destructive">
+                    <p id="latitude-error" className="text-xs text-destructive">
                       {latitudeError}
                     </p>
                   )}
@@ -470,10 +467,10 @@ export function PredictionWorkspace() {
                     aria-invalid={Boolean(longitudeError)}
                     aria-describedby={longitudeDescribedBy}
                     {...form.register("longitude")}
-                    className="h-9 font-mono text-[12px]"
+                    className="h-11 font-mono text-sm"
                   />
                   {longitudeError && (
-                    <p id="longitude-error" className="text-[10px] text-destructive">
+                    <p id="longitude-error" className="text-xs text-destructive">
                       {longitudeError}
                     </p>
                   )}
@@ -483,12 +480,12 @@ export function PredictionWorkspace() {
               {hasCoordinateHints && (
                 <div id="coordinate-hints" className="space-y-1">
                   {outsidePakistanHint && (
-                    <p className="text-[11px] font-medium text-signal-amber">
+                    <p className="text-sm font-medium text-signal-amber">
                       This point looks outside Pakistan.
                     </p>
                   )}
                   {swappedHint && (
-                    <p className="text-[11px] font-medium text-signal-amber">
+                    <p className="text-sm font-medium text-signal-amber">
                       Latitude and longitude may be swapped.
                     </p>
                   )}
@@ -496,25 +493,47 @@ export function PredictionWorkspace() {
               )}
             </form>
 
-            <div className="mt-6 hidden rounded-lg border border-border bg-surface-3 p-3.5 md:block">
-              <p className="text-[11px] font-semibold text-foreground max-md:text-[12px]">How this works</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted-foreground max-md:mt-1 max-md:leading-snug">
-                <li>You give a GPS point (latitude and longitude).</li>
-                <li>FloodGuard finds the tehsil that contains it.</li>
-                <li>
-                  The Decision Tree classifies that tehsil from 14 stored terrain, rainfall and vegetation
-                  features.
-                </li>
-              </ol>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={useMyLocation}><LocateFixed />Use my location</Button>
+              <Button variant="ghost" onClick={clearForm}><Eraser />Clear</Button>
             </div>
-          </CardContent>
-        </Card>
+            <div className="mb-5 space-y-1.5 max-md:mb-3 max-md:space-y-1">
+              <Label className="text-sm text-muted-foreground">Sample point</Label>
+              <Select value={preset} onValueChange={applyPreset}>
+                <SelectTrigger aria-label="Sample point" className="h-11">
+                  <SelectValue placeholder="Choose a sample point" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PREDICTION_PRESETS.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Sample points only fill latitude and longitude.
+              </p>
 
-        <div className="xl:col-span-3">
+            </div>
+            <Button className="h-12 w-full" form="prediction-form" type="submit" disabled={loading}>
+              <Play />{loading ? "Assessing…" : "Analyze location"}
+            </Button>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Choose a point on the map or enter coordinates. The Decision Tree uses 14 stored environmental features to classify the entire tehsil containing that point.
+            </p>
+          </div>
+        </div>
+      )}
+      <div role="status" className="sr-only">
+        {loading ? "Assessing location" : outcome?.status === "success" ? outcome.location.tehsilName + " · " + outcome.prediction.predictedCategory : outcome ? "Outside coverage" : ""}
+      </div>
+      {(loading || error || outcome) && (
+        <div tabIndex={-1} ref={resultRef} className="scroll-mt-20 focus:outline-none">
           <div className="mb-3 flex items-center justify-between gap-3 max-md:mb-2 max-md:flex-wrap max-md:gap-1">
             <h2 className="fg-section-title">Assessment result</h2>
             {outcome?.status === "success" && (
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {outcome.meta.isMock ? "Demo result" : "Tehsil-level result"} · {outcome.meta.observationPeriod}
               </span>
             )}
@@ -522,6 +541,7 @@ export function PredictionWorkspace() {
           <div aria-live="polite" aria-busy={loading}>
             {loading ? (
               <div className="space-y-4">
+                <p role="status">{slow ? "Still waiting for the assessment service. Startup can take a moment." : "Assessing this location…"}</p>
                 <LoadingSkeleton variant="card" className="h-48" />
                 <LoadingSkeleton variant="card" className="h-32" />
                 <LoadingSkeleton variant="table" />
@@ -544,27 +564,13 @@ export function PredictionWorkspace() {
             ) : outcome?.status === "outside_coverage" ? (
               <OutsideCoverageCard
                 outcome={outcome}
-                onPickAnother={() => setMapOpen(true)}
+                onPickAnother={editLocation}
                 onTrySample={trySampleLocation}
               />
-            ) : (
-              <Card className="min-h-[420px] max-md:min-h-[160px]">
-                <EmptyState
-                  icon={Activity}
-                  title="No assessment yet"
-                  description="Enter latitude and longitude, pick a point on the map, or choose a sample point, then choose Analyze location."
-                  action={
-                    <Button variant="outline" form="prediction-form" type="submit">
-                      <Play className="h-4 w-4" /> Analyze location
-                    </Button>
-                  }
-                />
-              </Card>
-            )}
+            ) : null}
           </div>
         </div>
-      </div>
-
+      )}
       <Dialog open={mapOpen} onOpenChange={setMapOpen}>
         <DialogContent
           className="max-w-4xl"
@@ -583,7 +589,7 @@ export function PredictionWorkspace() {
             <PakistanMap
               variant="preview"
               heightClassName="h-[420px] max-md:h-[min(52svh,420px)] max-md:min-h-[240px]"
-              onPreviewSelect={pickFromMap}
+              point={point} onPreviewSelect={pickFromMap}
               onMapClick={pickFromPoint}
             />
           </Suspense>
