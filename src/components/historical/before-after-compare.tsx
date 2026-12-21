@@ -76,11 +76,12 @@ function MapFocus({ event }: { event: HistoricalEvent }) {
     const container = map.getContainer();
     map.invalidateSize({ animate: false });
     const visible = container.clientWidth > 0 && container.clientHeight > 0;
+    // flyTo and MapContainer's remove() both cancel prior flights.
+    // Calling stop() in child cleanup can read an already removed map pane.
     map.flyTo(center, getEventMapZoom(event), {
       duration: 0.35,
       animate: visible && !matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
-    return () => { map.stop(); };
   }, [event, map]);
 
   return null;
