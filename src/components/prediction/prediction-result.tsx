@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
-import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned, Maximize2, Minimize2 } from "lucide-react";
+import { BarChart3, ChevronDown, GitBranch, Info, ListChecks, MapPinned } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FLOOD_CLASS_COLORS, FLOOD_CLASS_LABELS } from "@/data/modelInfo";
@@ -23,7 +23,7 @@ const TehsilPreviewMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[220px] w-full animate-pulse rounded-lg border border-border bg-surface-3" />
+      <div className="min-h-[220px] w-full flex-1 animate-pulse rounded-lg border border-border bg-surface-3" />
     ),
   },
 );
@@ -121,7 +121,6 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
     ? Object.entries(assessment.tehsilFeatures).filter(([, value]) => typeof value === "number")
     : [];
   const [tehsilGeometry, setTehsilGeometry] = useState<GeoJSONFeature | null>(null);
-  const [isMapExpanded, setIsMapExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +141,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card className="overflow-hidden">
           <div className="space-y-2 px-5 py-5">
             <p className="text-sm text-muted-foreground">{meta.isMock ? "Demo · " : ""}{meta.observationPeriod} observations</p>
@@ -201,33 +200,18 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
 
         {/* 2b. Tehsil boundary preview (best-effort; silently skipped on failure) */}
         {tehsilGeometry && (
-          <Card className="overflow-hidden">
+          <Card className="flex min-w-0 flex-col overflow-hidden">
             <div className="fg-panel-head">
-              <p className="fg-label flex items-center gap-1.5">
-                <MapPinned className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil boundary (assessment area)
-              </p>
-              <button
-                type="button"
-                aria-expanded={isMapExpanded}
-                aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
-                title={isMapExpanded ? "Collapse map height" : "Expand map height"}
-                onClick={() => setIsMapExpanded((prev) => !prev)}
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
-              >
-                {isMapExpanded ? (
-                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-              </button>
+              <h3 className="fg-label flex items-center gap-1.5">
+                <MapPinned className="size-4 shrink-0" aria-hidden="true" />
+                Tehsil boundary · {location.tehsilName}
+              </h3>
             </div>
-            <div className="p-3 max-md:p-2.5">
+            <div className="flex flex-1 flex-col p-3 max-md:p-2.5">
               <TehsilPreviewMap
                 geometry={tehsilGeometry.geometry}
                 latitude={query.latitude}
                 longitude={query.longitude}
-                tehsilName={location.tehsilName}
-                isExpanded={isMapExpanded}
               />
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Highlighted boundary is simplified for display. The assessment applies to the entire
