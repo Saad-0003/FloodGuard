@@ -130,7 +130,7 @@ export function BeforeAfterCompare({
   return (
     <div className="space-y-3">
       <div data-basemap={mode === "street" ? "standard" : "satellite"}
-        className="fg-map-frame h-[clamp(270px,42svh,420px)] w-full overflow-hidden rounded-xl border bg-surface-3 lg:h-[clamp(280px,48vh,540px)]">
+        className="fg-map-frame h-[clamp(270px,42svh,420px)] w-full overflow-hidden rounded-xl border bg-surface-3 lg:h-[clamp(260px,calc(100dvh-370px),680px)]">
         <MapContainer
           center={center}
           zoom={zoom}
@@ -260,7 +260,7 @@ export function BeforeAfterCompare({
               onClick={() => setMode(item.id)}
               aria-pressed={mode === item.id}
               className={cn(
-                "flex min-h-11 flex-1 items-center justify-center rounded-md px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-11 flex-1 items-center justify-center rounded-md px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9",
                 mode === item.id
                   ? "bg-primary/15 text-primary"
                   : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
@@ -276,7 +276,7 @@ export function BeforeAfterCompare({
           aria-pressed={showFlows}
           title="Show upstream-to-downstream river flow paths"
           className={cn(
-            "inline-flex min-h-12 items-center justify-center gap-1 rounded-lg border border-line-strong px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex min-h-12 items-center justify-center gap-1 rounded-lg border border-line-strong px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-[42px] lg:gap-2 lg:px-3",
             showFlows
               ? "bg-primary/15 text-primary"
               : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",

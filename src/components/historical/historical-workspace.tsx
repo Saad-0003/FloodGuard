@@ -41,7 +41,7 @@ const BeforeAfterCompare = dynamic(
     ssr: false,
     loading: () => (
       <div className="space-y-3">
-        <div className="h-[clamp(270px,42svh,420px)] w-full animate-pulse rounded-xl border bg-surface-3 lg:h-[clamp(280px,48vh,540px)]" />
+        <div className="h-[clamp(270px,42svh,420px)] w-full animate-pulse rounded-xl border bg-surface-3 lg:h-[clamp(260px,calc(100dvh-370px),680px)]" />
         <div className="h-7 w-full animate-pulse rounded-lg bg-surface-3" />
       </div>
     ),
@@ -75,6 +75,7 @@ export function HistoricalWorkspace() {
     return () => wide.removeEventListener("change", mount);
   }, [mapView, mapMounted]);
   const mapSelect = useRef<HTMLButtonElement>(null);
+  const mappedRow = useRef<HTMLLIElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const showMapAfterClose = useRef(false);
   const loadTokenRef = useRef(0);
@@ -258,14 +259,14 @@ export function HistoricalWorkspace() {
         </div>
         <div className="grid w-full grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2 sm:w-auto sm:grid-cols-[124px_210px_auto]">
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger aria-label="Filter by year" className="min-h-11 min-w-0 px-2 max-md:text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by year" className={cn("min-h-11 min-w-0 px-2 max-md:text-sm lg:px-3", year !== ALL && "lg:border-primary/60")}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
               {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger aria-label="Filter by region" className="h-auto min-h-11 min-w-0 gap-1 whitespace-normal px-2 text-left max-md:text-sm [&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by region" className={cn("h-auto min-h-11 min-w-0 gap-1 whitespace-normal px-2 text-left max-md:text-sm [&>span]:whitespace-normal lg:px-3", province !== ALL_PROVINCES && "lg:border-primary/60")}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {provinces.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -277,12 +278,12 @@ export function HistoricalWorkspace() {
         </div>
       </div>
 
-      <section aria-label="Filtered flood impact" className="fg-panel p-4 md:px-6">
-        <p aria-live="polite" className="mb-3 text-sm font-medium">
+      <section aria-label="Filtered flood impact" className="fg-panel p-4 md:px-6 lg:grid lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-x-6 lg:gap-y-1">
+        <p aria-live="polite" className={cn("mb-3 text-sm font-medium lg:mb-0 lg:text-base lg:tabular-nums", !estimated && "lg:row-span-2")}>
           {totals.events} {totals.events === 1 ? "event" : "events"} · {totals.districts} {locationNoun}{totals.districts !== 1 && "s"} referenced
         </p>
-        <dl className="grid grid-cols-2 divide-x border-t pt-3">
-          <div className="pr-2">
+        <dl className="grid grid-cols-2 divide-x border-t pt-3 lg:col-start-2 lg:row-[1/3] lg:border-l lg:border-t-0 lg:pt-0">
+          <div className="pr-2 lg:pl-6">
             <dt className="text-[13px] text-muted-foreground md:text-sm">People affected</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight md:text-3xl">
               {metricTotals.affectedEstimated && "≈ "}{formatCompact(metricTotals.affectedPeople)}
@@ -295,7 +296,7 @@ export function HistoricalWorkspace() {
             </dd>
           </div>
         </dl>
-        {estimated && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">≈ Includes unverified estimates based on alerts and regions.</p>}
+        {estimated && <p className="mt-3 text-xs leading-relaxed text-muted-foreground lg:mt-0 lg:max-w-[46ch] lg:text-[13px]">≈ Includes unverified estimates based on alerts and regions.</p>}
       </section>
 
       {!mapped ? (
@@ -314,14 +315,29 @@ export function HistoricalWorkspace() {
             <h2 className="fg-section-title mb-3 hidden lg:block">Event timeline</h2>
             <ol className="divide-y">
               {events.map(event => (
-                <li key={event.id}>
-                  <HistoricalEventCard event={event} isArchive={isArchive} onOpen={() => openEvent(event)} />
+                <li key={event.id} ref={mapped.id === event.id ? mappedRow : null}
+                  className="lg:flex lg:items-center lg:gap-2 lg:py-1">
+                  <HistoricalEventCard event={event} isArchive={isArchive} onOpen={() => openEvent(event)} selected={mapped.id === event.id} />
+                  <button type="button" onClick={() => setCompareEvent(event)}
+                    title="Show on map" aria-label={`Show ${event.name}, ${event.eventDateLabel ?? event.year} on map`}
+                    aria-pressed={mapped.id === event.id}
+                    className="hidden size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary lg:flex">
+                    <MapPinned aria-hidden size={18} />
+                  </button>
                 </li>
               ))}
             </ol>
           </section>
           <section aria-label="Event map" className={cn("min-w-0 space-y-3 lg:sticky lg:top-20", !mapView && "max-lg:hidden")}>
-            <h2 className="fg-section-title max-lg:hidden">Event map</h2>
+            <div className="hidden items-center justify-between gap-3 lg:flex">
+              <h2 className="fg-section-title">Event map</h2>
+              <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline" onClick={() => {
+                mappedRow.current?.querySelector("button")?.focus({ preventScroll: true });
+                mappedRow.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+              }}>
+                <List aria-hidden size={16} /> Find in timeline
+              </button>
+            </div>
             <Select value={mapped.id} onValueChange={id => {
               const selected = events.find(item => item.id === id);
               if (selected) setCompareEvent(selected);
@@ -358,9 +374,9 @@ export function HistoricalWorkspace() {
             </p>
           </SheetHeader>
           {activeEvent && activeMetrics && (
-            <div className="fg-scrollbar min-h-0 flex-1 space-y-5 break-words overflow-y-auto p-5 max-md:p-4">
+            <div className="fg-scrollbar min-h-0 flex-1 space-y-5 break-words overflow-y-auto p-5 max-md:p-4 lg:space-y-6 lg:p-6">
               <div>
-                <h3 className="text-xl font-semibold tracking-tight">{activeEvent.name.replace(/^Flood event — /, "")}</h3>
+                <h3 className="text-xl font-semibold tracking-tight lg:text-2xl">{activeEvent.name.replace(/^Flood event — /, "")}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {activeEvent.eventDateLabel ?? activeEvent.locationLabel ?? activeEvent.province}
                 </p>
@@ -382,7 +398,7 @@ export function HistoricalWorkspace() {
                     <p className="text-[13px] text-muted-foreground">
                       Affected people {isArchive ? (activeMetrics.affectedEstimated ? "(estimated)" : "(reported)") : "(sample)"}
                     </p>
-                    <p className="mt-1 text-base font-semibold tabular">
+                    <p className="mt-1 text-base font-semibold tabular lg:text-xl">
                       {activeMetrics.affectedEstimated
                         ? formatEstimatedCompact(activeMetrics.affectedPeople)
                         : formatNumber(activeMetrics.affectedPeople)}
@@ -392,7 +408,7 @@ export function HistoricalWorkspace() {
                     <p className="text-[13px] text-muted-foreground">
                       Houses damaged {isArchive ? (activeMetrics.housesEstimated ? "(estimated)" : "(reported)") : "(sample)"}
                     </p>
-                    <p className="mt-1 text-base font-semibold tabular">
+                    <p className="mt-1 text-base font-semibold tabular lg:text-xl">
                       {activeMetrics.housesEstimated
                         ? formatEstimatedCompact(activeMetrics.housesDamaged)
                         : formatNumber(activeMetrics.housesDamaged)}

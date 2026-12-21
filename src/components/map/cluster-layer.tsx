@@ -51,7 +51,10 @@ export function ClusterLayer({ desktop, items, selectedId, onSelect }: ClusterLa
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         });
-        const marker = L.marker([item.latitude, item.longitude], { icon });
+        const marker = L.marker([item.latitude, item.longitude], {
+          icon,
+          ...(desktop && { title: item.name + " (demo)" }),
+        });
         marker.bindPopup(
           `<div style="padding:10px 12px;font-family:inherit"><strong style="font-size:13px">${item.name}</strong><br/><span style="font-size:11px;color:#A4B4BC">${item.province}</span><br/><span style="font-size:11px;margin-top:6px;display:inline-block">Demo score ${item.demoSusceptibility}/100 · ${item.demoRisk}</span></div>`,
         );

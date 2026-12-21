@@ -590,3 +590,10 @@ input, textarea { caret-color: hsl(var(--primary)); }
     font-variant-numeric: tabular-nums;
   }
 }
+
+@media (min-width: 1024px) {
+  .atlas-picked-point {
+    filter: drop-shadow(0 0 3px #052d4a);
+    pointer-events: none;
+  }
+}

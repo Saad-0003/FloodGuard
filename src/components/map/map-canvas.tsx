@@ -255,7 +255,7 @@ function OverlayButton({
   );
 }
 
-function SelectedPoint({latitude, longitude}: {latitude: number; longitude: number}) {
+function SelectedPoint({latitude, longitude, wide}: {latitude: number; longitude: number; wide: boolean}) {
   const map = useMap();
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -265,6 +265,13 @@ function SelectedPoint({latitude, longitude}: {latitude: number; longitude: numb
     }, 300);
     return () => window.clearTimeout(timer);
   }, [latitude, longitude, map]);
+  // Draw the chosen coordinate above demo markers, even at an exact match.
+  // Keep the underlying location clickable and the popup pane unobstructed.
+  if (wide) return <CircleMarker key="desktop" pane="tooltipPane" center={[latitude, longitude]}
+    radius={10} interactive={false} pathOptions={{
+      className: "atlas-picked-point", color: "#fff", weight: 3,
+      fillColor: "#087cc1", fillOpacity: 1,
+    }} />;
   return <CircleMarker center={[latitude, longitude]} radius={9} interactive={false}
     pathOptions={{color: "#fff", weight: 3, fillColor: "#087cc1", fillOpacity: 1}} />;
 }
@@ -290,7 +297,7 @@ export default function MapCanvas({
   const canCompare = desktop && layers.tehsilAssessment && (compact || !layers.focusAreas);
   const showTehsils = layers.tehsilAssessment && !(canCompare && demoPreview);
   const showLocations = canCompare ? demoPreview : layers.focusAreas;
-  const groupLocations = canCompare ? previewCluster : cluster;
+  const groupLocations = wide && pickOnClick ? true : canCompare ? previewCluster : cluster;
   useEffect(() => { if (!canCompare) setDemoPreview(false); }, [canCompare]);
   const provider = useMemo(
     () => resolveTileProvider(mapStyle),
@@ -301,8 +308,8 @@ export default function MapCanvas({
     () => DEMO_LOCATIONS.filter((l) => !FOCUS_AREAS.some((f) => f.id === l.id)),
     [],
   );
-  const groupedItems = useMemo(() => desktop ? [...focusAreas, ...cities] : focusAreas,
-    [desktop, focusAreas, cities]);
+  const groupedItems = useMemo(() => wide ? [...focusAreas, ...cities] : focusAreas,
+    [wide, focusAreas, cities]);
 
   const selectFromLocation = useCallback(
     (location: Location | FocusArea) =>
@@ -486,7 +493,7 @@ export default function MapCanvas({
 
         {showLocations && (
           groupLocations && focusAreas.length > 2 ? (
-            <ClusterLayer desktop={desktop} items={groupedItems} selectedId={selectedId} onSelect={selectFromLocation} />
+            <ClusterLayer desktop={wide} items={groupedItems} selectedId={selectedId} onSelect={selectFromLocation} />
           ) : (
             <>
               {focusAreas.map((area) => (
@@ -583,7 +590,7 @@ export default function MapCanvas({
             })}
           </>
         )}
-        {point && <SelectedPoint latitude={point[0]} longitude={point[1]} />}
+        {point && <SelectedPoint wide={wide} latitude={point[0]} longitude={point[1]} />}
       </MapContainer>
 
       {/* Map overlay controls */}
