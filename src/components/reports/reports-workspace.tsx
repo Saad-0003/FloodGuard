@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { ReportPreview } from "@/components/reports/report-preview";
 import { ReportMapPicker, type ReportPickedLocation } from "@/components/reports/report-map-picker";
-import { DEMO_REPORTS, REPORT_TEMPLATES } from "@/data/mockReports";
+import { REPORT_TEMPLATES } from "@/data/mockReports";
 import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locations";
 import { api, IS_DEMO_MODE } from "@/lib/api";
 import { tehsilForDemoLocation } from "@/lib/location-matching";
@@ -79,12 +79,11 @@ export function ReportsWorkspace() {
 
   const mapButtonRef = useRef<HTMLButtonElement>(null);
 
-  const allReports = useMemo(() => [...reports, ...DEMO_REPORTS], [reports]);
-  const filteredReports = useMemo(() => allReports.filter((report) => {
+  const filteredReports = useMemo(() => reports.filter((report) => {
     if (statusFilter !== "All statuses" && report.status !== statusFilter) return false;
     if (provinceFilter !== "All provinces" && report.province !== provinceFilter) return false;
     return true;
-  }), [allReports, statusFilter, provinceFilter]);
+  }), [reports, statusFilter, provinceFilter]);
 
   const knownDistricts = DISTRICTS_BY_PROVINCE[province] ?? [];
   const districts = customLocationName && district && !knownDistricts.includes(district)
@@ -269,6 +268,7 @@ export function ReportsWorkspace() {
       });
       const enriched: RiskReport = {
         ...report,
+        title: IS_DEMO_MODE ? report.title : `${locationName} - Flood assessment`,
         assessment,
         assessmentNote,
         latitude: parsedLatitude,
@@ -355,7 +355,7 @@ export function ReportsWorkspace() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(21rem,40%)_minmax(0,1fr)] lg:items-start xl:gap-6">
+      <div className="grid gap-4 lg:grid-cols-[minmax(21rem,40%)_minmax(0,1fr)] lg:items-stretch xl:gap-6">
         <Card className="min-w-0">
           <CardHeader className="max-md:p-3 max-md:pb-2">
             <CardTitle className="flex items-center gap-2 max-md:text-[14px] lg:text-lg"><Settings2 className="h-4 w-4 text-muted-foreground" /> Report configuration</CardTitle>
@@ -477,7 +477,7 @@ export function ReportsWorkspace() {
           </CardContent>
         </Card>
 
-        <div className="min-w-0 lg:space-y-5">
+        <div className="min-w-0 lg:flex lg:flex-col lg:gap-5">
           <section aria-labelledby="report-summary" className="hidden border-y border-border py-5 lg:block">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="report-summary" className="text-lg font-semibold tracking-tight">Report summary</h2>
@@ -507,11 +507,11 @@ export function ReportsWorkspace() {
             </p>
             {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
           </section>
-          <Card>
+          <Card className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:p-3">
               <div className="min-w-0">
                 <CardTitle className="flex items-center gap-2 max-md:text-[14px] lg:text-lg"><FileText className="h-4 w-4 text-muted-foreground" /> Report history</CardTitle>
-                <CardDescription className="mt-1 max-md:hidden lg:text-[13px]">Demo records plus reports generated in this session.</CardDescription>
+                <CardDescription className="mt-1 max-md:hidden lg:text-[13px]">Reports generated in this session.</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2 max-[339px]:grid-cols-1">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -531,7 +531,7 @@ export function ReportsWorkspace() {
                 </Select>
               </div>
             </CardHeader>
-            <CardContent className="px-0">
+            <CardContent className="px-0 lg:h-0 lg:flex-auto lg:overflow-y-auto lg:pb-0">
               {filteredReports.length > 0 ? (
                 <Table className="max-md:table-fixed lg:table-fixed lg:[&_th]:text-xs lg:[&_td]:py-3 lg:[&_tr]:focus-within:bg-surface-3/60">
                   <TableHeader>
@@ -568,13 +568,13 @@ export function ReportsWorkspace() {
                 </Table>
               ) : (
                 <div className="px-5 py-12 text-center text-xs text-muted-foreground lg:text-sm">
-                  No reports match the selected filters.
-                  <Button variant="link" className="mx-auto mt-2 hidden lg:flex" onClick={() => { setStatusFilter("All statuses"); setProvinceFilter("All provinces"); }}>
+                  {reports.length ? "No reports match the selected filters." : "No reports generated yet."}
+                  {reports.length > 0 && <Button variant="link" className="mx-auto mt-2 hidden lg:flex" onClick={() => { setStatusFilter("All statuses"); setProvinceFilter("All provinces"); }}>
                     Clear filters
-                  </Button>
+                  </Button>}
                 </div>
               )}
-              <p className="px-5 pb-4 pt-3 text-[10px] lg:text-xs text-muted-foreground max-md:px-4 max-md:text-[12px]">{filteredReports.length} records shown.</p>
+              <p className="px-5 pb-4 pt-3 text-[10px] lg:text-xs text-muted-foreground max-md:px-4 max-md:text-[12px]">{filteredReports.length} {filteredReports.length === 1 ? "record" : "records"} shown.</p>
             </CardContent>
           </Card>
         </div>

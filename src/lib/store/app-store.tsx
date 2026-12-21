@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { IS_DEMO_MODE } from "@/lib/env";
 import { DEMO_NOTIFICATIONS } from "@/data/analytics";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { DEFAULT_MAP_ZOOM, PAKISTAN_CENTER, normalizeMapStyle } from "@/lib/map-config";
@@ -95,7 +96,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const [drawnShapes, setDrawnShapes] = useLocalStorage<GeoJSONFeature[]>("floodguard.shapes.v1", []);
   const [annotationsVisible, setAnnotationsVisible] = useLocalStorage<boolean>("floodguard.annotations-visible.v1", true);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
-  const [notifications, setNotifications] = useState<AppNotification[]>(DEMO_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<AppNotification[]>(IS_DEMO_MODE ? DEMO_NOTIFICATIONS : []);
   const [reports, setReports] = useState<RiskReport[]>([]);
 
   useEffect(() => {
@@ -153,7 +154,19 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     () => setNotifications((prev) => prev.map((n) => ({ ...n, read: true }))),
     [],
   );
-  const addReport = useCallback((report: RiskReport) => setReports((prev) => [report, ...prev]), []);
+  const addReport = useCallback((report: RiskReport) => {
+    setReports(prev => [report, ...prev]);
+    const region = [...new Set([report.locationName, report.district, report.province])]
+      .filter(part => part && part !== "\u2014").join(", ");
+    setNotifications(prev => [{
+      id: report.id,
+      title: "Report generated",
+      description: `Your report for ${region} is ready to review.`,
+      time: report.generatedAt,
+      type: "success",
+      read: false,
+    }, ...prev]);
+  }, []);
 
   const value = useMemo<AppStore>(
     () => ({

@@ -2,273 +2,155 @@ import { jsPDF } from "jspdf";
 import { PREPAREDNESS_RECOMMENDATIONS } from "@/data/analytics";
 import type { ReportMapSnapshot, ReportSection, RiskReport } from "@/lib/types";
 
-const SECTION_LABELS: Record<ReportSection, string> = {
-  mapSnapshot: "Map snapshot",
-  mlPrediction: "ML prediction summary",
-  exposure: "Exposure statistics",
-  riskFactors: "Risk factors",
-  recommendations: "Preparedness recommendations",
-};
+const ink = "#112638";
+const blue = "#086597";
+const muted = "#455f73";
+const line = "#cedce5";
 
-/** Frontend-only PDF export. Includes a captured Leaflet map snapshot when supplied. */
+/** One A4 sheet. Reserve the text first so the map always keeps its aspect ratio. */
+export function createReportPdf(
+  report: RiskReport,
+  sections: ReportSection[],
+  includeMap: boolean,
+  snapshot?: ReportMapSnapshot | null,
+) {
+  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
+  const left = 36;
+  const right = doc.internal.pageSize.getWidth() - left;
+  const width = right - left;
+  const assessment = sections.includes("mlPrediction") ? report.assessment : undefined;
+  const region = [report.district, report.province].filter(Boolean).join(", ");
+  const title = report.locationName;
+  doc.setProperties({ title: title + " | FloodGuard AI", author: "FloodGuard AI" });
+
+  function text(value: string, x: number, y: number, size: number, color = ink, bold = false, maxWidth = width, align: "left" | "right" = "left") {
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(size).setTextColor(color);
+    const rows: string[] = doc.splitTextToSize(value, maxWidth);
+    doc.text(rows, x, y, { align, lineHeightFactor: 1.3 });
+    return rows.length * size * 1.3;
+  }
+  function rule(y: number) {
+    doc.setDrawColor(line).setLineWidth(0.7).line(left, y, right, y);
+  }
+  function label(value: string, x: number, y: number) {
+    text(value, x, y, 9, blue, true);
+  }
+
+  // Twin waves mirror the Atlas mark without rasterizing the report text.
+  doc.setDrawColor(blue).setLineWidth(2).setLineCap("round");
+  for (const y of [32, 38]) {
+    doc.lines([[5,-7,10,7,16,0]], left, y);
+  }
+  text("FloodGuard AI", left + 24, 39, 15, ink, true);
+  const date = new Date(report.generatedAt).toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi",
+  });
+  text(date + " PKT", right, 32, 9.5, ink, true, 240, "right");
+  text(report.id, right, 45, 9, muted, false, 240, "right");
+  rule(56);
+  label("FLOOD ASSESSMENT   /   PAKISTAN", left, 76);
+  const titleHeight = text(title, left, 105, 24, ink, true);
+  const locationY = 96 + titleHeight;
+  const hasCoords = Number.isFinite(report.latitude) && Number.isFinite(report.longitude);
+  if (hasCoords) {
+    const coords = report.latitude?.toFixed(5) + ", " + report.longitude?.toFixed(5);
+    text(coords, right, locationY, 10, muted, false, 160, "right");
+  }
+  const top = locationY + text(region, left, locationY, 11, muted, false, width - 170) + 3;
+  const mapRequested = includeMap && sections.includes("mapSnapshot");
+  const map = mapRequested && snapshot && snapshot.width > 0 && snapshot.height > 0 ? snapshot : null;
+
+  // Measure the variable-length model wording and recommendations before drawing.
+  function wrap(value: string, size: number, available: number): string[] {
+    doc.setFont("helvetica","normal").setFontSize(size);
+    return doc.splitTextToSize(value, available);
+  }
+  const model = assessment?.prediction;
+  const heading = model?.predictedCategory ?? report.demoPrediction + " susceptibility (demo)";
+  const explanation = assessment
+    ? [assessment.location.tehsilName + " (" + assessment.location.tehsilCode + ")",
+       assessment.meta.modelName, "Class " + assessment.prediction.predictedClass].join("   /   ")
+    : report.assessmentNote || "Illustrative data only. No Level 1 assessment is included.";
+  const notes = wrap(explanation, 10, width - 32);
+  const mlHeight = sections.includes("mlPrediction") ? 84 + notes.length * 13 : 0;
+  const exposure = sections.includes("exposure");
+  const factors = sections.includes("riskFactors");
+  const statsHeight = exposure || factors ? 82 : 0;
+  const recs = sections.includes("recommendations")
+    ? PREPAREDNESS_RECOMMENDATIONS.slice(0, 4).map(rec => wrap(rec, 10.5, width - 26)) : [];
+  const recHeight = recs.length ? 38 + recs.reduce((sum, rows) => sum + rows.length * 14 + 6, 0) : 0;
+  const available = 765 - top - mlHeight - statsHeight - recHeight;
+  let y = top;
+  let embedded = false;
+  if (map) {
+    const scale = Math.min(width / map.width, (available - 16) / map.height);
+    const w = map.width * scale;
+    const h = map.height * scale;
+    if (scale > 0) {
+      try {
+        doc.addImage(map.dataUrl, "JPEG", left + (width - w) / 2, y, w, h);
+        embedded = true;
+        y += h + 16;
+      } catch {
+        // A failed tile capture must not prevent the text report from downloading.
+      }
+    }
+  }
+  if (mapRequested && !embedded) {
+    y += text("Map snapshot unavailable. Retry with map tile access to include imagery.", left, y + 13, 10, muted) + 20;
+  }
+  if (mlHeight) {
+    doc.setFillColor("#eef6fb").roundedRect(left, y, width, mlHeight - 12, 6, 6, "F");
+    const period = assessment ? "LEVEL 1   /   " + assessment.meta.observationPeriod : "DEMO ASSESSMENT";
+    label(period, left + 16, y + 20);
+    text(heading, left + 16, y + 44, 15, ink, true, width - 170);
+    text(notes.join("\n"), left + 16, y + 62, 10, muted, false, width - 32);
+    text(model ? "High-frequency score" : "Demo score", right - 16, y + 20, 9, muted, true, 130, "right");
+    text(model ? model.modelScoreHighFrequency.toFixed(4) : report.demoScore + "/100", right - 16, y + 44, 17, blue, true, 120, "right");
+    y += mlHeight;
+  }
+  if (exposure) {
+    label("ILLUSTRATIVE EXPOSURE", left, y + 15);
+    for (const [i, number] of ["12,400", "58,000"].entries()) {
+      const x = left + i * 113;
+      text(number, x, y + 40, 17, ink, true);
+      text(i ? "People" : "Buildings", x, y + 56, 10, muted);
+    }
+  }
+  if (factors) {
+    const x = exposure ? left + 245 : left;
+    label("ILLUSTRATIVE RISK FACTORS", x, y + 15);
+    text("Three-day rainfall, river proximity, low-lying terrain and urban exposure.", x, y + 36, 11, ink, false, right - x);
+  }
+  y += statsHeight;
+  if (recs.length) {
+    rule(y);
+    text("Preparedness recommendations", left, y + 23, 13, ink, true);
+    y += 44;
+    recs.forEach((rows, index) => {
+      label("0" + (index + 1), left, y);
+      doc.setFont("helvetica", "normal").setFontSize(10.5).setTextColor(ink);
+      doc.text(rows, left + 26, y, { lineHeightFactor: 1.3 });
+      y += rows.length * 14 + 6;
+    });
+  }
+  rule(771);
+  text("Scope and limitations", left, 788, 10, ink, true);
+  text("Academic project   /   1 of 1", right, 788, 9, muted, false, 150, "right");
+  text(assessment
+    ? "The historical classification covers the whole tehsil. The score is a model class probability, not the chance of flooding at a property. Other figures are illustrative. This report is not a live warning."
+    : "This report uses illustrative data. It does not provide a live flood warning or a property-level assessment. Verify figures with official sources before making decisions.",
+    left, 804, 9.5, muted);
+  return doc;
+}
+
 export function downloadDemoReportPdf(
   report: RiskReport,
   sections: ReportSection[],
   includeMap: boolean,
   mapSnapshot?: ReportMapSnapshot | null,
-): void {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const pageWidth = 210;
-  const margin = 16;
-  let y = 22;
-
-  const ensureSpace = (needed: number) => {
-    if (y + needed > 275) { doc.addPage(); y = 20; }
-  };
-
-  doc.setFillColor(19, 55, 41);
-  doc.rect(0, 0, pageWidth, 34, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("FloodGuard AI", margin, 15);
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "normal");
-  doc.text("AI-Powered Flood Intelligence for Pakistan", margin, 22);
-  doc.setFontSize(8);
-  doc.text(
-    report.assessment
-      ? "DEMO REPORT LAYOUT — includes a real Level 1 model assessment for one tehsil"
-      : "ILLUSTRATIVE DEMO REPORT — not an operational assessment",
-    margin,
-    29,
-  );
-
-  y = 46;
-  doc.setTextColor(30, 41, 59);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(15);
-  const titleLines = doc.splitTextToSize(report.title, pageWidth - margin * 2);
-  doc.text(titleLines, margin, y);
-  y += titleLines.length * 6 + 4;
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(100, 116, 139);
-  doc.text(`Report ID: ${report.id}`, margin, y);
-  doc.text(`Generated: ${new Date(report.generatedAt).toLocaleString()}`, margin, y + 5);
-  doc.text(`Province: ${report.province}    District: ${report.district}`, margin, y + 10);
-  y += 18;
-
-  doc.setDrawColor(226, 232, 240);
-  doc.setFillColor(255, 251, 235);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
-  const notice = report.assessment
-    ? "DEMO NOTICE: Other sections use illustrative demo data. The ML prediction summary embeds a real Level 1 Decision Tree assessment for one tehsil; it is not a live flood warning."
-    : "DEMO NOTICE: All figures in this report are illustrative placeholders. No live data, trained models or verified measurements are used.";
-  const noticeLines = doc.splitTextToSize(notice, pageWidth - margin * 2 - 8);
-  const noticeHeight = Math.max(12, 5 + noticeLines.length * 4);
-  doc.roundedRect(margin, y, pageWidth - margin * 2, noticeHeight, 2, 2, "FD");
-  doc.setTextColor(146, 64, 14);
-  doc.text(noticeLines, margin + 4, y + 6);
-  y += noticeHeight + 6;
-
-  if (includeMap && sections.includes("mapSnapshot")) {
-    const mapW = pageWidth - margin * 2;
-    const mapAspect =
-      mapSnapshot && mapSnapshot.width > 0 && mapSnapshot.height > 0
-        ? mapSnapshot.width / mapSnapshot.height
-        : 16 / 9;
-    const mapH = Math.min(118, mapW / mapAspect);
-    ensureSpace(mapH + 16);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(30, 41, 59);
-    doc.text("Map snapshot", margin, y);
-    y += 5;
-
-    const mapX = margin;
-    const mapY = y;
-    let embedded = false;
-    if (mapSnapshot) {
-      try {
-        doc.addImage(mapSnapshot.dataUrl, "JPEG", mapX, mapY, mapW, mapH);
-        embedded = true;
-      } catch {
-        embedded = false;
-      }
-    }
-
-    if (!embedded) {
-      doc.setFillColor(19, 42, 52);
-      doc.rect(mapX, mapY, mapW, mapH, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
-      doc.setTextColor(241, 245, 249);
-      doc.text("Map snapshot unavailable in this browser session.", mapX + 8, mapY + mapH / 2);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(203, 213, 225);
-      doc.text(
-        "Open the report from a browser with map tile access to embed the captured map view.",
-        mapX + 8,
-        mapY + mapH / 2 + 6,
-      );
-    }
-
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.3);
-    doc.rect(mapX, mapY, mapW, mapH);
-    y += mapH + 8;
-  }
-
-  const summary: Array<[string, string]> = report.assessment
-    ? [
-        ["Analysis location", report.locationName],
-        ["Level 1 assessment", `${report.assessment.location.tehsilName} (${report.assessment.location.tehsilCode}) — ${report.assessment.prediction.predictedCategory}`],
-        ["Model score", `${report.assessment.prediction.modelScoreHighFrequency.toFixed(4)} (Decision Tree class probability)`],
-        ["Observation period", report.assessment.meta.observationPeriod],
-        ["Assessment date", new Date(report.generatedAt).toLocaleString()],
-        ["Included sections", sections.map((s) => SECTION_LABELS[s]).join(", ") || "None"],
-      ]
-    : [
-        ["Analysis location", report.locationName],
-        ["Demo predicted class", report.demoPrediction],
-        ["Demo susceptibility score", `${report.demoScore}/100`],
-        ["Included sections", sections.map((s) => SECTION_LABELS[s]).join(", ") || "None"],
-      ];
-
-  ensureSpace(summary.length * 7 + 8);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(30, 41, 59);
-  doc.text("Summary", margin, y);
-  y += 6;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  summary.forEach(([label, value]) => {
-    const valueLines = doc.splitTextToSize(String(value), pageWidth - margin - (margin + 65));
-    ensureSpace(Math.max(8, valueLines.length * 5 + 3));
-    doc.setTextColor(100, 116, 139);
-    doc.text(label, margin, y);
-    doc.setTextColor(30, 41, 59);
-    doc.text(valueLines, margin + 65, y);
-    y += Math.max(6, valueLines.length * 5 + 1);
-  });
-  y += 6;
-
-  if (sections.includes("mlPrediction")) {
-    const assessment = report.assessment;
-    if (assessment) {
-      ensureSpace(40);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(30, 41, 59);
-      doc.text("Level 1 ML prediction summary — Decision Tree", margin, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(71, 85, 105);
-      const lines = [
-        `Tehsil: ${assessment.location.tehsilName} (${assessment.location.tehsilCode}) · ${assessment.location.district} · ${assessment.location.province}`,
-        `Predicted class: ${assessment.prediction.predictedClass} — ${assessment.prediction.predictedCategory}`,
-        `Model score (high-frequency class probability): ${assessment.prediction.modelScoreHighFrequency.toFixed(4)}`,
-        `Observation period: ${assessment.meta.observationPeriod} · Model: ${assessment.meta.modelName}`,
-        `Assessment date: ${new Date(report.generatedAt).toLocaleString()}`,
-        `Score note: ${assessment.prediction.scoreInterpretation}`,
-        `Scope warning: ${assessment.scopeWarning}`,
-      ];
-      for (const line of lines) {
-        const wrapped = doc.splitTextToSize(line, pageWidth - margin * 2);
-        for (const part of wrapped) {
-          ensureSpace(6);
-          doc.text(part, margin, y);
-          y += 4.6;
-        }
-        y += 1.2;
-      }
-      y += 5;
-    } else {
-      ensureSpace(30);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(30, 41, 59);
-      doc.text("Demo ML prediction summary", margin, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(71, 85, 105);
-      const demoNote = [
-        "Placeholder outputs are illustrative demo values. No real model prediction is included for this location; these values must not be interpreted as predictions.",
-        ...(report.assessmentNote ? [report.assessmentNote] : []),
-      ];
-      for (const line of demoNote) {
-        const wrapped = doc.splitTextToSize(line, pageWidth - margin * 2);
-        for (const part of wrapped) {
-          ensureSpace(6);
-          doc.text(part, margin, y);
-          y += 4.6;
-        }
-        y += 1.2;
-      }
-      y += 8;
-    }
-  }
-
-  if (sections.includes("exposure")) {
-    ensureSpace(26);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(30, 41, 59);
-    doc.text("Illustrative exposure statistics", margin, y);
-    y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text("Estimated exposed buildings: 12,400 (demo value)", margin, y);
-    doc.text("Estimated exposed population: 58,000 (demo value)", margin, y + 6);
-    y += 14;
-  }
-
-  if (sections.includes("riskFactors")) {
-    ensureSpace(26);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text("Demo risk factors", margin, y);
-    y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    ["3-day rainfall (demo)", "River proximity (demo)", "Low-lying terrain (demo)", "Urban exposure (demo)"].forEach((factor, i) => {
-      doc.text(`- ${factor}`, margin, y + i * 5);
-    });
-    y += 24;
-  }
-
-  if (sections.includes("recommendations")) {
-    ensureSpace(40);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text("Preparedness recommendations", margin, y);
-    y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    PREPAREDNESS_RECOMMENDATIONS.slice(0, 4).forEach((rec, i) => {
-      const lines = doc.splitTextToSize(`${i + 1}. ${rec}`, pageWidth - margin * 2 - 4);
-      ensureSpace(lines.length * 5);
-      doc.text(lines, margin, y);
-      y += lines.length * 5 + 2;
-    });
-  }
-
-  ensureSpace(14);
-  doc.setDrawColor(226, 232, 240);
-  doc.line(margin, y, pageWidth - margin, y);
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  const footer = report.assessment
-    ? "FloodGuard AI · Academic CCA project · Real Level 1 assessment embedded for one tehsil; other sections demo. Verify against official sources."
-    : "FloodGuard AI · Academic CCA project · Frontend-only demo. Verify all information against official sources before use.";
-  doc.text(doc.splitTextToSize(footer, pageWidth - margin * 2), margin, y + 5);
-
-  doc.save(`FloodGuard-${report.id}-${report.assessment ? "LEVEL1" : "DEMO"}.pdf`);
+) {
+  const doc = createReportPdf(report, sections, includeMap, mapSnapshot);
+  const level = report.assessment && sections.includes("mlPrediction") ? "LEVEL1" : "DEMO";
+  doc.save(`FloodGuard-${report.id}-${level}.pdf`);
 }

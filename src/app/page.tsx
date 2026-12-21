@@ -17,11 +17,12 @@ import { LocationSearch } from "@/components/map/location-search";
 import Link from "next/link";
 import { PakistanMap } from "@/components/map/pakistan-map";
 import {
-  DEMO_MONTHLY_TREND, DEMO_NOTIFICATIONS, DEMO_OBSERVATIONS, DEMO_TIMELINE,
+  DEMO_MONTHLY_TREND, DEMO_OBSERVATIONS, DEMO_TIMELINE,
 } from "@/data/analytics";
 import { DEMO_LOCATIONS } from "@/data/locations";
 import { FLOOD_CLASS_COLORS } from "@/data/modelInfo";
-import { api } from "@/lib/api";
+import { useAppStore } from "@/lib/store/app-store";
+import { api, IS_DEMO_MODE } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { TehsilSummariesResult } from "@/lib/types";
 import { RelativeTime } from "@/components/common/relative-time";
@@ -43,6 +44,7 @@ let coverageShown = false;
 
 export default function OverviewPage() {
   const [skipEntrance] = useState(() => coverageShown);
+  const { notifications } = useAppStore();
   const router = useRouter();
   const [tehsilData, setTehsilData] = useState<TehsilSummariesResult | null>(null);
   const [tehsilError, setTehsilError] = useState(false);
@@ -275,10 +277,11 @@ export default function OverviewPage() {
         <Card className="lg:col-span-1">
           <div className="flex items-center justify-between border-b border-border px-5 py-3.5 max-md:px-3 max-md:py-2">
             <p className="text-base font-semibold tracking-tight">Activity feed</p>
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+            {notifications.some(n => !n.read) && <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
           </div>
           <div className="divide-y divide-border">
-            {DEMO_NOTIFICATIONS.slice(0, 3).map((n) => (
+            {!notifications.length && <p className="px-5 py-8 text-center text-sm text-muted-foreground">No reports generated yet.</p>}
+            {notifications.slice(0, 3).map((n) => (
               <div key={n.id} className="px-5 py-3 max-md:px-3 max-md:py-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-[12px] font-medium text-foreground max-md:text-[13px] lg:text-sm">{n.title}</p>
@@ -288,7 +291,7 @@ export default function OverviewPage() {
               </div>
             ))}
           </div>
-          <div className="border-t border-border px-5 py-2.5 text-xs text-muted-foreground max-md:px-3 max-md:py-1.5">Demo events</div>
+          <div className="border-t border-border px-5 py-2.5 text-xs text-muted-foreground max-md:px-3 max-md:py-1.5">{IS_DEMO_MODE ? "Demo events" : "Report activity this session"}</div>
         </Card>
       </div>
     </div>

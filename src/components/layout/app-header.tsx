@@ -332,7 +332,7 @@ export function AppHeader({
             <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 max-md:px-3 max-md:py-2.5">
               <div>
                 <p className="text-[12px] font-semibold text-foreground max-md:text-[13px]">Activity</p>
-                <p className="text-[11px] text-muted-foreground">Demo workspace events</p>
+                <p className="text-[11px] text-muted-foreground">{IS_DEMO_MODE ? "Demo workspace events" : "Report activity"}</p>
               </div>
               {unread > 0 && (
                 <Button variant="link" className="h-auto p-0 text-[11px] text-primary max-md:h-7 max-md:rounded-md max-md:px-2 max-md:py-0 max-md:text-[12px] max-md:hover:bg-surface-3 max-md:hover:no-underline" onClick={markNotificationsRead}>
@@ -341,6 +341,7 @@ export function AppHeader({
               )}
             </div>
             <div className="max-h-80 overflow-y-auto max-md:max-h-[calc(60svh-52px)]">
+              {!notifications.length && <p className="px-4 py-6 text-center text-xs text-muted-foreground">No notifications yet.</p>}
               {notifications.map((n) => (
                 <div key={n.id} className="flex gap-2.5 border-b border-border/70 px-4 py-2.5 last:border-0 max-md:gap-2 max-md:px-3 max-md:py-2">
                   <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-surface-4" : "bg-primary"}`} />
