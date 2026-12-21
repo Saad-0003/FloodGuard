@@ -7,13 +7,14 @@ import { RISK_COLORS } from "@/lib/utils";
 import type { FocusArea, Location } from "@/lib/types";
 
 interface ClusterLayerProps {
+  desktop: boolean;
   items: Array<Location | FocusArea>;
   selectedId: string | null;
   onSelect: (item: Location | FocusArea) => void;
 }
 
 /** Optional marker clustering for dense demo point sets. Cleans up listeners on unmount. */
-export function ClusterLayer({ items, selectedId, onSelect }: ClusterLayerProps) {
+export function ClusterLayer({ desktop, items, selectedId, onSelect }: ClusterLayerProps) {
   const map = useMap();
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
@@ -29,6 +30,18 @@ export function ClusterLayer({ items, selectedId, onSelect }: ClusterLayerProps)
         spiderfyOnMaxZoom: true,
         maxClusterRadius: 48,
         disableClusteringAtZoom: 9,
+        // Neutral counts must not imply a risk band for mixed groups.
+        ...(desktop && {
+          animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+          iconCreateFunction(cluster: L.MarkerCluster) {
+            const count = cluster.getChildCount();
+            return L.divIcon({
+              className: "",
+              iconSize: [34, 34],
+              html: `<span role="img" aria-label="${count} demo locations" class="grid size-full place-items-center rounded-lg border-2 border-primary bg-card text-sm font-semibold text-foreground shadow-sm">${count}</span>`,
+            });
+          },
+        }),
       });
 
       items.forEach((item) => {
@@ -56,7 +69,7 @@ export function ClusterLayer({ items, selectedId, onSelect }: ClusterLayerProps)
         group.clearLayers();
       }
     };
-  }, [map, items, selectedId]);
+  }, [map, items, selectedId, desktop]);
 
   return null;
 }

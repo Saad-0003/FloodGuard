@@ -41,6 +41,7 @@ export interface MapApi {
 }
 
 interface MapCanvasProps {
+  highlightedProvince?: string | null;
   onTehsilSelect?: () => void;
   summaries?: TehsilSummariesResult | null;
   point?: [number, number];
@@ -76,20 +77,27 @@ function asGeoJson(features: GeoJSONFeature[]): GeoJsonObject {
   return { type: "FeatureCollection", features } as unknown as GeoJsonObject;
 }
 
+// The legend occupies the southwest corner, near the coast at national zoom.
+function nationalPadding(map: L.Map, desktop: boolean, fallback: number): L.FitBoundsOptions {
+  if (!desktop) return { padding: [fallback, fallback] };
+  const left = Math.min(180, Math.round(map.getSize().x * 0.25));
+  return { paddingTopLeft: [left, 24], paddingBottomRight: [52, 32] };
+}
+
 /** Keep Leaflet in sync when the shell (sidebar, breakpoint) resizes the frame. */
-function ResizeBridge({fit}: {fit: boolean}) {
+function ResizeBridge({fit, desktop}: {fit: boolean; desktop: boolean}) {
   const map = useMap();
+  const followExtent = useRef(fit);
 
   useEffect(() => {
     const container = map.getContainer();
-    let followExtent = fit;
     let sizing = false;
-    const stopFollowing = () => { if (!sizing) followExtent = false; };
+    const stopFollowing = () => { if (!sizing) followExtent.current = false; };
     function resize() {
       sizing = true;
       map.invalidateSize({animate: false});
-      if (followExtent) {
-        map.fitBounds([[23.5, 61], [37, 77]], {padding: [16, 16], maxZoom: 6, animate: false});
+      if (followExtent.current) {
+        map.fitBounds([[23.5, 61], [37, 77]], {...nationalPadding(map, desktop, 16), maxZoom: 6, animate: false});
       }
       sizing = false;
     }
@@ -101,17 +109,17 @@ function ResizeBridge({fit}: {fit: boolean}) {
       observer.disconnect();
       map.off("dragstart zoomstart", stopFollowing);
     };
-  }, [map, fit]);
+  }, [map, desktop]);
 
   return null;
 }
 
 function MapBridge({
-  mapApiRef, addMode, pickOnClick = false, onMapClick, onMapInspect, drawMode, externalSelection,
+  mapApiRef, addMode, pickOnClick = false, onMapClick, onMapInspect, drawMode, externalSelection, desktop,
 }: Pick<
   MapCanvasProps,
   "mapApiRef" | "addMode" | "pickOnClick" | "onMapClick" | "onMapInspect" | "drawMode" | "externalSelection"
->) {
+> & {desktop: boolean}) {
   const map = useMap();
   const addModeRef = useRef(addMode);
   const pickOnClickRef = useRef(pickOnClick);
@@ -137,14 +145,14 @@ function MapBridge({
   useEffect(() => {
     mapApiRef.current = {
       flyTo: (lat, lng, zoom) => map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 7), { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches }),
-      fitPakistan: () => map.flyToBounds([[23.5, 61], [37, 77]], { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches, padding: [20, 20] }),
+      fitPakistan: () => map.flyToBounds([[23.5, 61], [37, 77]], { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches, ...nationalPadding(map, desktop, 20) }),
       zoomIn: () => map.zoomIn(),
       zoomOut: () => map.zoomOut(),
       getContainer: () => map.getContainer(),
       invalidate: () => map.invalidateSize(),
     };
     return () => { mapApiRef.current = null; };
-  }, [map, mapApiRef]);
+  }, [map, mapApiRef, desktop]);
 
   useEffect(() => {
     if (!externalSelection) return;
@@ -234,6 +242,7 @@ function OverlayButton({
       type="button"
       title={label}
       aria-label={label}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface-2/95 text-muted-foreground shadow-float backdrop-blur-sm transition-colors duration-150 hover:bg-surface-3 hover:text-foreground max-md:h-11 max-md:w-11",
@@ -261,12 +270,28 @@ function SelectedPoint({latitude, longitude}: {latitude: number; longitude: numb
 }
 
 export default function MapCanvas({
-  mapStyle, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
+  mapStyle, onStyleChange, layers, focusAreas, customMarkers, drawnShapes, highlightedProvince,
   selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
   onTehsilSelect, summaries, point, initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
   mapApiRef, onMapClick, onMapInspect, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(() => matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const query = matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(query.matches);
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  const desktop = wide && !pickOnClick;
+  // Compare the two scales without persisting a different layer configuration.
+  const [demoPreview, setDemoPreview] = useState(false);
+  const [previewCluster, setPreviewCluster] = useState(true);
+  const canCompare = desktop && layers.tehsilAssessment && (compact || !layers.focusAreas);
+  const showTehsils = layers.tehsilAssessment && !(canCompare && demoPreview);
+  const showLocations = canCompare ? demoPreview : layers.focusAreas;
+  const groupLocations = canCompare ? previewCluster : cluster;
+  useEffect(() => { if (!canCompare) setDemoPreview(false); }, [canCompare]);
   const provider = useMemo(
     () => resolveTileProvider(mapStyle),
     [mapStyle],
@@ -276,6 +301,8 @@ export default function MapCanvas({
     () => DEMO_LOCATIONS.filter((l) => !FOCUS_AREAS.some((f) => f.id === l.id)),
     [],
   );
+  const groupedItems = useMemo(() => desktop ? [...focusAreas, ...cities] : focusAreas,
+    [desktop, focusAreas, cities]);
 
   const selectFromLocation = useCallback(
     (location: Location | FocusArea) =>
@@ -301,9 +328,12 @@ export default function MapCanvas({
   }, []);
   const [legend, setLegend] = useState(true);
   useEffect(() => { if (!layers.tehsilAssessment) setAssessment(undefined); }, [layers.tehsilAssessment]);
-  const boundaryStyle = useCallback((): L.PathOptions => ({
+  const boundaryStyle = useCallback<L.StyleFunction>(feature =>
+    desktop && highlightedProvince && feature?.properties?.name === highlightedProvince + " (schematic)"
+    ? {color: "hsl(var(--primary))", weight: 2, opacity: 1, fillColor: "hsl(var(--primary))", fillOpacity: 0.2, dashArray: ""}
+    : ({
     color: "#64748b", weight: 1.2, opacity: 0.55, fillColor: "#94a3b8", fillOpacity: 0.025, dashArray: "5 5",
-  }), []);
+  }), [desktop, highlightedProvince]);
 
   const riverStyle = useCallback((): L.PathOptions => ({
     color: "#0284c7", weight: 2.5, opacity: 0.75,
@@ -366,14 +396,14 @@ export default function MapCanvas({
           detectRetina={false}
         />
 
-        <ResizeBridge fit={initialCenter[0] === PAKISTAN_CENTER[0] && initialCenter[1] === PAKISTAN_CENTER[1] && initialZoom === 5} />
-        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} onMapInspect={coords => { setAssessment(undefined); onMapInspect?.(coords); }} drawMode={drawMode} externalSelection={externalSelection} />
+        <ResizeBridge desktop={desktop} fit={initialCenter[0] === PAKISTAN_CENTER[0] && initialCenter[1] === PAKISTAN_CENTER[1] && initialZoom === 5} />
+        <MapBridge desktop={desktop} mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} onMapInspect={coords => { setAssessment(undefined); onMapInspect?.(coords); }} drawMode={drawMode} externalSelection={externalSelection} />
         <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
         <ScaleControl position="bottomleft" metric imperial={false} />
 
         <GeoJSON data={asGeoJson(SCHEMATIC_PROVINCE_BOUNDARIES.features)} style={boundaryStyle} onEachFeature={onBoundaryEach} />
 
-        {layers.tehsilAssessment && <TehsilAssessmentLayer selected={assessment?.point} onSelect={selectTehsil} summaries={summaries} />}
+        {layers.tehsilAssessment && <TehsilAssessmentLayer desktop={desktop} visible={showTehsils} selected={assessment?.point} onSelect={selectTehsil} summaries={summaries} />}
 
         {layers.susceptibility && (
           <>
@@ -454,9 +484,9 @@ export default function MapCanvas({
           );
         })}
 
-        {layers.focusAreas && (
-          cluster && focusAreas.length > 2 ? (
-            <ClusterLayer items={focusAreas} selectedId={selectedId} onSelect={selectFromLocation} />
+        {showLocations && (
+          groupLocations && focusAreas.length > 2 ? (
+            <ClusterLayer desktop={desktop} items={groupedItems} selectedId={selectedId} onSelect={selectFromLocation} />
           ) : (
             <>
               {focusAreas.map((area) => (
@@ -565,8 +595,9 @@ export default function MapCanvas({
                 key={style}
                 type="button"
                 onClick={() => onStyleChange(style)}
+                aria-pressed={mapStyle === style}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-3",
+                  "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-3 lg:px-3 lg:py-2 lg:text-xs",
                   mapStyle === style ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
                 )}
                 title={`${MAP_STYLE_LABELS[style]} basemap`}
@@ -589,7 +620,8 @@ export default function MapCanvas({
         <OverlayButton label="Fit Pakistan" onClick={() => mapApiRef.current?.fitPakistan()}><Move3d className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
         {!compact && (
           <>
-            <OverlayButton label="Toggle demo marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
+            {(!desktop || showLocations) && <OverlayButton label="Toggle demo marker clustering" active={groupLocations}
+              onClick={() => canCompare ? setPreviewCluster(!previewCluster) : onClusterChange(!cluster)}><Layers className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>}
             <OverlayButton label="Fullscreen map" onClick={toggleFullscreen}><Maximize2 className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
           </>
         )}
@@ -598,15 +630,21 @@ export default function MapCanvas({
       <div className={cn("pointer-events-none absolute bottom-8 left-3 z-[800] max-w-[calc(100%-5rem)] space-y-1 text-xs", compact && !pickOnClick && "max-sm:bottom-auto max-sm:top-16 max-sm:max-w-[45%]")}>
         {!compact && <button className="pointer-events-auto min-h-11 rounded-lg border bg-card px-3 md:hidden" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legend {legend ? "−" : "+"}</button>}
         <div className={cn("space-y-1", !legend && "max-md:hidden")}>
-        {layers.tehsilAssessment && <div className="rounded-lg border bg-card px-3 py-2 shadow-sm">
+        {showTehsils && <div className="rounded-lg border bg-card px-3 py-2 shadow-sm">
           <p className={cn("mb-1 font-medium", compact && "max-sm:sr-only")}>{IS_DEMO_MODE ? "Sample frequency" : "Historical frequency"}</p>
+          {desktop && <p className="mb-2 text-muted-foreground">Ring count = tehsils</p>}
           <div className={cn("flex gap-4", compact && "max-sm:flex-col max-sm:gap-1")}>
             {([1, 0] as const).map(id => <span key={id} className="flex items-center gap-1.5">
               <i className="size-2.5 rounded-full" style={{ background: FLOOD_CLASS_COLORS[id] }} />{id ? "Higher" : "Lower"}
             </span>)}
           </div>
         </div>}
-        {(layers.focusAreas || layers.susceptibility) && <div className="rounded-lg border bg-card p-2">Demo risk<RiskLegend compact /></div>}
+        {(showLocations || layers.susceptibility) && <div className="rounded-lg border bg-card p-2">Demo risk<RiskLegend compact /></div>}
+        {canCompare && <button type="button"
+          className="pointer-events-auto flex min-h-9 w-full items-center gap-2 rounded-lg border bg-card px-3 font-medium text-primary transition-colors hover:bg-accent"
+          onClick={() => { setAssessment(undefined); setDemoPreview(!demoPreview); }}>
+          <Layers className="size-3.5" aria-hidden />{demoPreview ? "Show frequency" : "Show demo risk"}
+        </button>}
         {(layers.rivers || layers.population || layers.buildings || layers.infrastructure || layers.historicalExtent) &&
           <p className="rounded-lg bg-card p-2">Demo · {[
             layers.rivers && "Rivers", layers.population && "Population", layers.buildings && "Buildings",

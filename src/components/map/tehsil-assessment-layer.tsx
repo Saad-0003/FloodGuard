@@ -11,7 +11,9 @@ import type { TehsilSummariesResult, TehsilSummary } from "@/lib/types";
 
 export type MapAssessment = { point: TehsilSummary; period: string; mock: boolean };
 
-export function TehsilAssessmentLayer({ selected, onSelect, summaries }: {
+export function TehsilAssessmentLayer({ selected, onSelect, summaries, desktop, visible }: {
+  desktop: boolean;
+  visible: boolean;
   summaries?: TehsilSummariesResult | null;
   selected?: TehsilSummary;
   onSelect: (value: MapAssessment) => void;
@@ -43,7 +45,7 @@ export function TehsilAssessmentLayer({ selected, onSelect, summaries }: {
 
 
   useEffect(() => {
-    if (!result) return;
+    if (!result || !visible) return;
     let cancelled = false;
     let group: L.MarkerClusterGroup | undefined;
     void import("leaflet.markercluster").then(() => {
@@ -52,18 +54,19 @@ export function TehsilAssessmentLayer({ selected, onSelect, summaries }: {
       group = L.markerClusterGroup({
         animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
         showCoverageOnHover: false,
-        maxClusterRadius: 54,
+        // Give the larger national aggregates enough room at fractional zoom.
+        maxClusterRadius: desktop ? zoom => zoom <= 5 ? 94 : zoom === 6 ? 78 : 58 : 54,
         disableClusteringAtZoom: 9,
         iconCreateFunction(cluster) {
           const members = cluster.getAllChildMarkers();
           const count = members.length;
           const high = members.filter(m => higher.has(m)).length;
-          const size = Math.min(48, 28 + Math.sqrt(count) * 2);
-          const label = high + " higher, " + (count - high) + " lower";
+          const size = desktop ? Math.min(44, 31 + Math.sqrt(count)) : Math.min(48, 28 + Math.sqrt(count) * 2);
+          const label = (desktop ? count + " tehsils, " : "") + high + " higher, " + (count - high) + " lower";
           return L.divIcon({
             className: "atlas-cluster",
             iconSize: [size, size],
-            html: `<span title="${label}" aria-label="${label}" style="background:conic-gradient(${colors[1]} ${100 * high / count}%,${colors[0]} 0)"><b>${count}</b></span>`,
+            html: `<span ${desktop ? 'role="img"' : ''} title="${label}" aria-label="${label}" style="background:conic-gradient(${colors[1]} ${100 * high / count}%,${colors[0]} 0)"><b>${count}</b></span>`,
           });
         },
       });
@@ -87,7 +90,7 @@ export function TehsilAssessmentLayer({ selected, onSelect, summaries }: {
       cancelled = true;
       if (group) map.removeLayer(group);
     };
-  }, [map, result, onSelect]);
+  }, [map, result, onSelect, desktop, visible]);
 
   useEffect(() => {
     setShape(undefined);

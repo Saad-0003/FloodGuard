@@ -43,6 +43,7 @@ interface PakistanMapProps {
   heightClassName?: string;
   point?: [number, number];
   summaries?: TehsilSummariesResult | null;
+  highlightedProvince?: string | null;
   /** Optional preview override: called instead of navigating to the full map. */
   onPreviewSelect?: (item: ActiveSelection) => void;
   /** Preview-only click-to-pick handler. Ignored by the full map. */
@@ -53,7 +54,7 @@ const ALL_RISKS = "All levels";
 const ALL_PROVINCES = "All provinces";
 const ALL_DISTRICTS = "All districts";
 
-export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick, point, summaries }: PakistanMapProps) {
+export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick, point, summaries, highlightedProvince }: PakistanMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -63,6 +64,8 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   } = useAppStore();
 
   const mapApiRef = useRef<MapApi | null>(null);
+  const layersButton = useRef<HTMLButtonElement>(null);
+  const toolsButton = useRef<HTMLButtonElement>(null);
   const [province, setProvince] = useState(ALL_PROVINCES);
   const [district, setDistrict] = useState(ALL_DISTRICTS);
   const [risk, setRisk] = useState(ALL_RISKS);
@@ -247,6 +250,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           compact
           point={point}
           summaries={summaries}
+          highlightedProvince={highlightedProvince}
           layers={onMapClick ? {...layerProps.layers, tehsilAssessment: false} : layerProps.layers}
           focusAreas={FOCUS_AREAS}
           pickOnClick={Boolean(onMapClick)}
@@ -263,31 +267,50 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   }
 
   /* ----------------------------- Full variant ---------------------------- */
+  const activeTool = addMode ? "Add marker" : drawMode === "circle" ? "Draw circle" :
+    drawMode === "polygon" ? "Draw polygon" : highlightMode ? "Highlight" : null;
+
   return (
     <div className={cn("fg-map-frame fg-risk-map-fill flex h-[calc(100vh-3.5rem)] min-h-[450px] flex-col", className)}>
       <div className="relative z-10 flex flex-wrap items-center gap-2 border-b bg-surface-1 p-2 md:px-4">
         <div className="w-full md:hidden">
           <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district…" compact showOnlineOption />
         </div>
-        <span className="mr-auto hidden text-sm text-muted-foreground md:block">Historical flood frequency · 2022–2025</span>
-        <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="max-md:flex-1">
+        <span className="mr-auto hidden text-sm text-muted-foreground md:block lg:pl-1">
+          <span className="lg:font-medium lg:text-foreground">Historical flood frequency</span> · 2022–2025
+        </span>
+        {activeTool && (
+          <button
+            type="button"
+            className="hidden h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10 lg:inline-flex"
+            aria-label={`Exit ${activeTool} mode`}
+            onClick={() => {
+              if (addMode || drawMode) { setAddMode(false); setDrawMode(null); }
+              else setHighlightMode(false);
+              toolsButton.current?.focus();
+            }}
+          >
+            {activeTool} <X className="size-4" />
+          </button>
+        )}
+        <Button ref={layersButton} aria-haspopup="dialog" aria-expanded={sidebarOpen} variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="max-md:flex-1 lg:h-9 lg:px-4 lg:text-sm">
           <SlidersHorizontal /> Layers
         </Button>
         <Popover open={toolsOpen} onOpenChange={setToolsOpen}>
           <PopoverTrigger asChild>
-            <Button variant={addMode || drawMode ? "default" : "outline"} size="sm" className="max-md:flex-1"><Pencil /> Tools</Button>
+            <Button ref={toolsButton} variant={addMode || drawMode ? "default" : "outline"} size="sm" className="max-md:flex-1 lg:h-9 lg:px-4 lg:text-sm lg:data-[state=open]:border-primary"><Pencil /> Tools</Button>
           </PopoverTrigger>
-          <PopoverContent onClick={() => setToolsOpen(false)} align="end" className="grid grid-cols-2 gap-2 p-2">
-          <Button variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); setPickedPoint(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : undefined}>
+          <PopoverContent onClick={() => setToolsOpen(false)} align="end" className="grid grid-cols-2 gap-2 p-2 lg:w-80 lg:p-3 lg:duration-150 lg:[&>button]:h-10 lg:[&>button]:justify-start lg:[&>button]:text-sm">
+          <Button aria-pressed={addMode} variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); setPickedPoint(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : "lg:border lg:border-line-strong lg:bg-surface-2 lg:text-foreground lg:hover:bg-surface-3"}>
             <Plus className="h-3.5 w-3.5" /> {addMode ? "Click map" : "Add marker"}
           </Button>
-          <Button variant={drawMode === "circle" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); setPickedPoint(null); }}>
+          <Button aria-pressed={drawMode === "circle"} variant={drawMode === "circle" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "circle" ? null : "circle"); setAddMode(false); setPickedPoint(null); }}>
             <Circle className="h-3.5 w-3.5" /> Circle
           </Button>
-          <Button variant={drawMode === "polygon" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); setPickedPoint(null); }}>
+          <Button aria-pressed={drawMode === "polygon"} variant={drawMode === "polygon" ? "default" : "outline"} size="sm" onClick={() => { setDrawMode(drawMode === "polygon" ? null : "polygon"); setAddMode(false); setPickedPoint(null); }}>
             <Crosshair className="h-3.5 w-3.5" /> Polygon
           </Button>
-          <Button variant={highlightMode ? "default" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer" aria-label={highlightMode ? "Disable highlight mode" : "Enable highlight mode"}>
+          <Button aria-pressed={highlightMode} variant={highlightMode ? "default" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer" aria-label={highlightMode ? "Disable highlight mode" : "Enable highlight mode"}>
             <Sparkles className="h-3.5 w-3.5" /> <span className="inline">Highlight</span>
           </Button>
           <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()} aria-label="Fit Pakistan to view" title="Fit Pakistan to view">
@@ -303,18 +326,18 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
         <div className="relative min-w-0 flex-1">
           <MapCanvas {...layerProps} onTehsilSelect={() => setPickedPoint(null)} />
           {pickedPoint && (
-            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md max-md:bottom-6 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
+            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md lg:bg-surface-2 lg:p-4 lg:motion-safe:animate-in lg:motion-safe:fade-in lg:duration-150 max-md:bottom-6 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-foreground">Point selected on map</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                  <p className="text-[11px] lg:text-sm font-semibold text-foreground">Point selected on map</p>
+                  <p className="mt-0.5 font-mono text-[11px] lg:text-[13px] text-muted-foreground">
                     {pickedPoint.lat.toFixed(5)}, {pickedPoint.lng.toFixed(5)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPickedPoint(null)}
-                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0"
+                  className="rounded-md p-1 lg:p-2 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0"
                   aria-label="Dismiss picked point"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -323,7 +346,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
               <div className="mt-2.5 flex flex-wrap items-center gap-2 max-md:grid max-md:grid-cols-1">
                 <Button
                   size="sm"
-                  className="max-md:w-full"
+                  className="max-md:w-full lg:h-9 lg:text-sm"
                   onClick={() => {
                     router.push(`/ai-prediction?lat=${pickedPoint.lat}&lng=${pickedPoint.lng}`);
                     setPickedPoint(null);
@@ -331,7 +354,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
                 >
                   <Sparkles className="h-3.5 w-3.5" /> Assess this point
                 </Button>
-                <span className="text-[10px] leading-relaxed text-muted-foreground">
+                <span className="text-[10px] lg:text-xs leading-relaxed text-muted-foreground">
                   Runs the Level 1 tehsil-level Decision Tree for the containing tehsil.
                 </span>
               </div>
@@ -341,60 +364,60 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </div>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full max-md:top-auto max-md:h-auto max-md:max-h-[80dvh] max-md:rounded-t-xl md:max-w-md">
+        <SheetContent side="right" overlayClassName="lg:bg-black/40" className="w-full lg:gap-0 lg:ease-survey lg:data-[state=open]:duration-200 max-md:top-auto max-md:h-auto max-md:max-h-[80dvh] max-md:rounded-t-xl md:max-w-md">
           <SheetHeader className="border-b border-border">
             <SheetTitle>Location dossier</SheetTitle>
-            <p className="text-[11px] text-muted-foreground">Demo annotation · {selection?.source ?? "—"}</p>
+            <p className="text-[11px] lg:text-[13px] text-muted-foreground">Demo annotation · {selection?.source ?? "—"}</p>
           </SheetHeader>
           {selection && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-md:p-4">
+            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 lg:space-y-6 lg:p-6 max-md:p-4">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-lg font-semibold tracking-tight text-foreground">{selection.name}</h3>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{selection.province}</p>
+                    <h3 className="truncate text-lg lg:whitespace-normal lg:break-words lg:text-2xl font-semibold tracking-tight text-foreground">{selection.name}</h3>
+                    <p className="mt-0.5 text-[11px] lg:text-[13px] text-muted-foreground">{selection.province}</p>
                   </div>
                   {!selection.unassessed && <RiskBadge risk={selection.demoRisk} />}
                 </div>
-                <p className="mt-2 font-mono text-[11px] text-muted-foreground" data-telemetry>
+                <p className="mt-2 font-mono text-[11px] lg:text-[13px] text-muted-foreground" data-telemetry>
                   {selection.latitude.toFixed(5)}°N / {selection.longitude.toFixed(5)}°E
                 </p>
               </div>
 
-              {!selection.unassessed && <div className="rounded-lg border border-border bg-surface-3 p-3">
-                <div className="flex items-center justify-between text-[11px]">
+              {!selection.unassessed && <div className="rounded-lg border border-border bg-surface-3 p-3 lg:p-4">
+                <div className="flex items-center justify-between text-[11px] lg:text-sm">
                   <span className="text-muted-foreground">Demo susceptibility</span>
-                  <span className="font-semibold tabular text-foreground" data-telemetry>{selection.demoScore}/100</span>
+                  <span className="font-semibold lg:text-xl tabular text-foreground" data-telemetry>{selection.demoScore}/100</span>
                 </div>
                 <div className="mt-2 grid grid-cols-10 gap-0.5">
                   {Array.from({ length: 10 }, (_, i) => (
                     <span key={i} className={cn("h-1.5 rounded-sm", i < Math.round(selection.demoScore / 10) ? "bg-primary" : "bg-surface-4")} />
                   ))}
                 </div>
-                <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-[10px] lg:text-xs leading-relaxed text-muted-foreground">
                   {selection.source === "custom" ? "User-assigned demo value" : "Illustrative value — not a model output"}
                 </p>
               </div>}
 
               {selection.notes && (
-                <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">{selection.notes}</div>
+                <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] lg:text-sm leading-relaxed text-muted-foreground">{selection.notes}</div>
               )}
 
               <div className="space-y-1.5">
                 <p className="fg-label">Assessment actions</p>
-                <Button className="w-full justify-start" onClick={() => {
+                <Button className="w-full justify-start lg:h-10" onClick={() => {
                   router.push(`/ai-prediction?lat=${selection.latitude}&lng=${selection.longitude}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
                   Analyze in AI prediction
                 </Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => {
+                <Button variant="outline" className="w-full justify-start lg:h-10" onClick={() => {
                   router.push(`/property-exposure?loc=${selection.id}&name=${encodeURIComponent(selection.name)}`);
                   setDrawerOpen(false);
                 }}>
                   Assess property exposure
                 </Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => {
+                <Button variant="outline" className="w-full justify-start lg:h-10" onClick={() => {
                   setDrawerOpen(false);
                   mapApiRef.current?.flyTo(selection.latitude, selection.longitude, 9);
                 }}>
@@ -407,13 +430,22 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </Sheet>
 
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className={cn(layersExpanded && "max-md:!h-[94dvh]", "w-[350px] p-0 max-md:inset-x-0 max-md:top-auto max-md:h-[78dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-xl max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:slide-in-from-left-0")}>
+        <SheetContent
+          side="left"
+          overlayClassName="lg:bg-black/40"
+          onCloseAutoFocus={(event) => {
+            if (window.matchMedia("(min-width: 1024px)").matches && !drawerOpen) {
+              event.preventDefault();
+              layersButton.current?.focus();
+            }
+          }}
+          className={cn(layersExpanded && "max-md:!h-[94dvh]", "w-[350px] p-0 lg:w-[400px] lg:max-w-none lg:gap-0 lg:ease-survey lg:data-[state=open]:duration-200 max-md:inset-x-0 max-md:top-auto max-md:h-[78dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-xl max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:slide-in-from-left-0")}>
           <button className="absolute left-1/2 top-1 z-10 h-11 w-36 -translate-x-1/2 text-sm text-primary md:hidden"
             aria-expanded={layersExpanded} onClick={() => setLayersExpanded(!layersExpanded)}>
             {layersExpanded ? "Reduce panel" : "Expand panel"}
           </button>
-          <SheetHeader className="sr-only"><SheetTitle>Map controls</SheetTitle></SheetHeader>
-          <div className="fg-scrollbar h-full overflow-y-auto p-3">
+          <SheetHeader className="sr-only lg:not-sr-only lg:shrink-0 lg:px-5 lg:py-4"><SheetTitle className="lg:text-lg">Map controls</SheetTitle></SheetHeader>
+          <div className="fg-scrollbar h-full overflow-y-auto p-3 lg:min-h-0 lg:h-auto lg:overscroll-contain">
             <MapSidebarContent
               province={province} setProvince={setProvince}
               district={district} setDistrict={setDistrict}
@@ -487,10 +519,10 @@ function MapSidebarContent({
   const visibleMarkers = customMarkers.filter((m) => m.name.toLowerCase().includes(markerQuery.toLowerCase()));
 
   return (
-    <div className="space-y-4 p-2 pt-9">
+    <div className="space-y-4 p-2 pt-9 lg:pt-1 lg:space-y-5">
       <MapLayerControl />
       <div>
-        <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+        <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground lg:text-sm lg:text-foreground">
           <Search className="h-3.5 w-3.5" /> Search location
         </div>
         <LocationSearch onSelect={onSearchSelect} placeholder="Find a city…" compact showOnlineOption />
@@ -498,26 +530,26 @@ function MapSidebarContent({
 
       <div className="rounded-lg border border-border bg-surface-3 px-3 py-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-medium text-muted-foreground">Illustrative risk bands</p>
-          <span className="text-[10px] text-muted-foreground">Demo</span>
+          <p className="text-[11px] font-medium text-muted-foreground lg:text-sm lg:text-foreground">Illustrative risk bands</p>
+          <span className="text-[10px] lg:text-xs text-muted-foreground">Demo</span>
         </div>
         <RiskLegend compact className="mt-2" />
       </div>
 
       <div className="space-y-3 rounded-lg border border-border bg-surface-3 p-3 max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-3 max-md:space-y-0 max-[339px]:grid-cols-1">
         <div className="flex items-center justify-between max-md:col-span-2 max-[339px]:col-span-1">
-          <p className="text-[11px] font-medium text-muted-foreground">Filters</p>
+          <p className="text-[11px] font-medium text-muted-foreground lg:text-sm lg:text-foreground">Filters</p>
           {!showAll && (
-            <button type="button" className="text-[11px] font-medium text-primary hover:underline" onClick={() => { setProvince(ALL_PROVINCES); setDistrict(ALL_DISTRICTS); setRisk(ALL_RISKS); }}>
+            <button type="button" className="text-[11px] font-medium text-primary hover:underline lg:text-sm" onClick={() => { setProvince(ALL_PROVINCES); setDistrict(ALL_DISTRICTS); setRisk(ALL_RISKS); }}>
               Reset
             </button>
           )}
         </div>
 
         <div className="min-w-0 space-y-1.5">
-          <Label className="text-[11px] text-muted-foreground">Province</Label>
+          <Label htmlFor="filter-province" className="text-[11px] lg:text-[13px] text-muted-foreground">Province</Label>
           <Select value={province} onValueChange={(v) => { setProvince(v); setDistrict(ALL_DISTRICTS); setShowAll(false); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="filter-province" className="h-8 text-xs lg:h-9 lg:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
               {PROVINCES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -526,9 +558,9 @@ function MapSidebarContent({
         </div>
 
         <div className="min-w-0 space-y-1.5">
-          <Label className="text-[11px] text-muted-foreground">District</Label>
+          <Label htmlFor="filter-district" className="text-[11px] lg:text-[13px] text-muted-foreground">District</Label>
           <Select value={district} onValueChange={(v) => { setDistrict(v); setShowAll(false); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="filter-district" className="h-8 text-xs lg:h-9 lg:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_DISTRICTS}>{ALL_DISTRICTS}</SelectItem>
               {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
@@ -537,9 +569,9 @@ function MapSidebarContent({
         </div>
 
         <div className="min-w-0 space-y-1.5 max-md:col-span-2 max-[339px]:col-span-1">
-          <Label className="text-[11px] text-muted-foreground">Demo risk level</Label>
+          <Label htmlFor="filter-risk" className="text-[11px] lg:text-[13px] text-muted-foreground">Demo risk level</Label>
           <Select value={risk} onValueChange={(v) => { setRisk(v); setShowAll(false); }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="filter-risk" className="h-8 text-xs lg:h-9 lg:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_RISKS}>{ALL_RISKS}</SelectItem>
               {RISK_ORDER.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
@@ -547,7 +579,7 @@ function MapSidebarContent({
           </Select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] max-md:col-span-2 max-md:min-h-11 max-md:py-2.5 max-[339px]:col-span-1">
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] lg:text-sm max-md:col-span-2 max-md:min-h-11 max-md:py-2.5 max-[339px]:col-span-1">
           <span>Show all focus areas</span>
           <Switch
             checked={showAll}
@@ -565,7 +597,7 @@ function MapSidebarContent({
 
       <div className="border-t border-border pt-5">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-medium text-muted-foreground">Focus areas ({filteredFocusAreas.length})</p>
+          <p className="text-[11px] font-medium text-muted-foreground lg:text-sm lg:text-foreground">Focus areas ({filteredFocusAreas.length})</p>
         </div>
         {filteredFocusAreas.length > 0 ? (
           <div className="space-y-1">
@@ -578,10 +610,10 @@ function MapSidebarContent({
               >
                 <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[area.demoRisk] }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12px] font-medium">{area.name}</span>
-                  <span className="block truncate text-[10px] text-muted-foreground">{area.province}</span>
+                  <span className="block truncate text-[12px] lg:text-sm font-medium">{area.name}</span>
+                  <span className="block truncate text-[10px] lg:text-xs text-muted-foreground">{area.province}</span>
                 </span>
-                <span className="shrink-0 text-[11px] font-semibold tabular text-muted-foreground">{area.demoSusceptibility}</span>
+                <span className="shrink-0 text-[11px] lg:text-sm font-semibold tabular text-muted-foreground">{area.demoSusceptibility}</span>
               </button>
             ))}
           </div>
@@ -592,18 +624,18 @@ function MapSidebarContent({
 
       <div className="border-t border-border pt-5">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-medium text-muted-foreground">My demo annotations</p>
+          <p className="text-[11px] font-medium text-muted-foreground lg:text-sm lg:text-foreground">My demo annotations</p>
           <span className="rounded-md border border-border bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium">{customMarkers.length}</span>
         </div>
-        <Input value={markerQuery} onChange={(e) => setMarkerQuery(e.target.value)} placeholder="Filter annotations" className="mb-2 h-8 text-xs" />
+        <Input aria-label="Filter annotations" value={markerQuery} onChange={(e) => setMarkerQuery(e.target.value)} placeholder="Filter annotations" className="mb-2 h-8 text-xs lg:h-9 lg:text-sm" />
         {visibleMarkers.length > 0 ? (
           <div className="space-y-1.5">
             {visibleMarkers.map((marker) => (
               <div key={marker.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 max-md:min-h-11 max-md:py-1.5">
                 <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: RISK_COLORS[marker.demoRisk] }} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-medium">{marker.name}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">{marker.category} · {marker.province}</p>
+                  <p className="truncate text-[12px] lg:text-sm font-medium">{marker.name}</p>
+                  <p className="truncate text-[10px] lg:text-xs text-muted-foreground">{marker.category} · {marker.province}</p>
                 </div>
                 <button type="button" onClick={() => onEditMarker(marker)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0" title="Edit marker" aria-label={`Edit marker ${marker.name}`}><Pencil className="h-3.5 w-3.5" /></button>
                 <button type="button" onClick={() => onDeleteMarker(marker.id)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:p-0" title="Delete marker" aria-label={`Delete marker ${marker.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
@@ -611,12 +643,12 @@ function MapSidebarContent({
             ))}
           </div>
         ) : (
-          <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[11px] text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[11px] lg:text-[13px] text-muted-foreground">
             No custom markers yet. Use “Add marker” then click the map.
           </p>
         )}
         <div className="mt-3 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between text-[11px] lg:text-[13px] text-muted-foreground">
             <span>Drawn shapes: <strong className="text-foreground">{drawnCount}</strong></span>
             {drawnCount > 0 && (
               <button type="button" onClick={onClearShapes} className="text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-1">
@@ -636,7 +668,7 @@ function MapSidebarContent({
         <Button variant="outline" size="sm" className="mt-3 w-full" onClick={onResetMarkers}>
           <RotateCcw className="h-3.5 w-3.5" /> Reset demo annotations
         </Button>
-        <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-[10px] lg:text-xs leading-relaxed text-muted-foreground">
           Annotations are stored in your browser only and are never treated as official flood boundaries.
         </p>
       </div>

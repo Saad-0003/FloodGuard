@@ -540,3 +540,32 @@ input, textarea { caret-color: hsl(var(--primary)); }
     color: hsl(var(--foreground));
   }
 }
+
+@keyframes atlas-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@media (min-width: 1024px) {
+  .atlas-cluster b { font-variant-numeric: tabular-nums; }
+  .leaflet-marker-icon:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+  .leaflet-marker-icon:focus-visible .fg-marker { outline: 2px solid white; }
+  .atlas-cluster:is(:hover, :focus-visible) span,
+  .atlas-point:is(:hover, :focus-visible) span {
+    box-shadow: 0 0 0 2px #fff, 0 3px 12px #07121c80;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* Leaflet owns the parent transform for geographic positioning. */
+  .atlas-cluster span, .atlas-point span, .fg-marker {
+    transition: transform 150ms var(--fg-ease), box-shadow 150ms var(--fg-ease);
+  }
+  .leaflet-marker-icon:is(:hover, :focus-visible) :is(.fg-marker, span) {
+    transform: scale(1.08);
+  }
+}

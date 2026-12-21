@@ -22,6 +22,7 @@ import {
 import { DEMO_LOCATIONS } from "@/data/locations";
 import { FLOOD_CLASS_COLORS } from "@/data/modelInfo";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { TehsilSummariesResult } from "@/lib/types";
 import { RelativeTime } from "@/components/common/relative-time";
 
@@ -43,6 +44,18 @@ export default function OverviewPage() {
   const [tehsilError, setTehsilError] = useState(false);
   const [loadingTehsils, setLoadingTehsils] = useState(true);
   const [tehsilReloadToken, setTehsilReloadToken] = useState(0);
+  const [previewProvince, setPreviewProvince] = useState<string>();
+  const [pinnedProvince, setPinnedProvince] = useState<string>();
+
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const reset = () => {
+      setPreviewProvince(undefined);
+      setPinnedProvince(undefined);
+    };
+    wide.addEventListener("change", reset);
+    return () => wide.removeEventListener("change", reset);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -117,30 +130,39 @@ export default function OverviewPage() {
       <div className="relative z-10 md:hidden">
         <LocationSearch placeholder="Search city or district…" onSelect={item => router.push(`/risk-map?loc=${encodeURIComponent(item.id)}&lat=${item.latitude}&lng=${item.longitude}&name=${encodeURIComponent(item.name)}`)} />
       </div>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(304px,1fr)]">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(304px,1fr)] lg:gap-5 xl:gap-6">
         <div className="relative isolate min-h-[clamp(320px,44dvh,440px)] md:min-h-[clamp(460px,60vh,760px)]">
           <Suspense fallback={<LoadingSkeleton variant="map" className="absolute inset-0 h-full" />}>
-            <PakistanMap summaries={tehsilData} variant="preview" heightClassName="!absolute inset-0 rounded-xl" />
+            <PakistanMap summaries={tehsilData} highlightedProvince={previewProvince ?? pinnedProvince} variant="preview" heightClassName="!absolute inset-0 rounded-xl" />
           </Suspense>
           <Button asChild variant="outline" className="absolute left-3 top-3 z-10 shadow-sm">
             <Link href="/risk-map">Explore Risk Map <ArrowUpRight /></Link>
           </Button>
         </div>
-        <section className="fg-panel flex flex-col justify-center gap-5 p-4 lg:p-6" aria-busy={loadingTehsils}>
+        <section className="fg-panel flex flex-col justify-center gap-5 p-4 lg:gap-4 lg:p-5 xl:p-6 2xl:gap-5 2xl:p-7" aria-busy={loadingTehsils}>
           <h2 className="fg-section-title">{summary.isMock ? "Sample coverage" : "Model coverage"}</h2>
           {loadingTehsils ? <div role="status" className="h-64 animate-pulse rounded-lg bg-surface-3 p-4">Loading coverage…</div>
             : tehsilError || !summary.total ? <div role="alert">
               <p className="mb-3 text-sm">Tehsil coverage is unavailable.</p>
               <Button variant="outline" onClick={() => setTehsilReloadToken(t => t+1)}>Retry</Button>
             </div> : <>
-              <p className="text-sm text-muted-foreground"><strong className="mr-2 text-4xl font-semibold tracking-tight text-foreground">{summary.total}</strong>tehsils · {summary.provinceCount} provinces</p>
+              <p className="text-sm text-muted-foreground lg:flex lg:items-baseline lg:tabular-nums lg:motion-safe:animate-soft-in"><strong className="mr-2 text-4xl font-semibold tracking-tight text-foreground xl:text-[40px]">{summary.total}</strong>tehsils · {summary.provinceCount} provinces</p>
               <Distribution higher={summary.higher} lower={summary.lower} />
             </>}
           <div className="grid md:hidden">{analyze}</div>
           {!loadingTehsils && summary.total > 0 && <div className="space-y-4 border-t pt-4">
             <h3 className="font-semibold">Provincial distribution</h3>
-            {summary.provinces.map(row => <Distribution key={row.province} {...row} />)}
-            <p className="text-xs leading-relaxed text-muted-foreground">Counts represent whole tehsils. Historical frequency does not forecast future flooding.</p>
+            {summary.provinces.map(row => (
+              <Distribution key={row.province} {...row}
+                pinned={pinnedProvince === row.province}
+                onPreview={setPreviewProvince}
+                onToggle={() => {
+                  setPreviewProvince(undefined);
+                  setPinnedProvince(current => current === row.province ? undefined : row.province);
+                }}
+              />
+            ))}
+            <p className="text-xs leading-relaxed text-muted-foreground xl:text-[13px]">Counts represent whole tehsils. Historical frequency does not forecast future flooding.</p>
           </div>}
         </section>
       </div>
@@ -148,9 +170,9 @@ export default function OverviewPage() {
         <h2 className="fg-section-title">Illustrative activity</h2>
         <Button asChild variant="outline"><Link href="/reports"><FileBarChart />Generate report</Link></Button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(418px,1.05fr)] lg:gap-5 xl:gap-6">
         <ChartCard title="Seasonal pattern" description="Sample monthly scores">
-          <div className="h-52">
+          <div className="h-52 lg:absolute lg:inset-5 lg:h-auto lg:motion-safe:animate-[atlas-reveal_500ms_ease-out]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={DEMO_MONTHLY_TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
@@ -173,13 +195,13 @@ export default function OverviewPage() {
           <p className="sr-only">{DEMO_MONTHLY_TREND.map(row => row.month + " " + row.demoScore).join(", ")}</p>
         </ChartCard>
         <Card className="overflow-hidden min-w-0">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 max-md:flex-wrap max-md:px-3 max-md:py-2">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 max-md:flex-wrap max-md:px-3 max-md:py-2 lg:min-h-16">
             <p className="text-base font-semibold tracking-tight">Recent assessments · Sample</p>
             <button type="button" onClick={() => router.push("/ai-prediction")} className="inline-flex items-center text-[13px] font-medium text-primary hover:underline max-md:min-h-11 max-md:px-1">
               New assessment
             </button>
           </div>
-          <Table>
+          <Table className="lg:[&_th]:text-xs lg:[&_td]:h-14 lg:max-xl:[&_:is(td,th)]:px-2.5 xl:[&_:is(td,th):first-child]:pl-5 xl:[&_:is(td,th):last-child]:pr-5">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Location</TableHead>
@@ -195,14 +217,14 @@ export default function OverviewPage() {
                 return (
                   <TableRow
                     key={obs.id}
-                    className="relative hover:bg-surface-3"
+                    className="relative hover:bg-surface-3 lg:focus-within:bg-surface-3"
                   >
                     <TableCell>
                       <Link href={href} className="text-sm font-medium hover:underline after:absolute after:inset-0">{obs.locationName}</Link>
                       <p className="text-[13px] text-muted-foreground">{obs.province}</p>
                       <p className="hidden text-[13px] text-muted-foreground max-md:block"><RelativeTime value={obs.date} /></p>
                     </TableCell>
-                    <TableCell className="tabular text-[12px] text-foreground">{obs.score}/100</TableCell>
+                    <TableCell className="tabular text-[12px] text-foreground lg:text-[13px] lg:tabular-nums">{obs.score}/100</TableCell>
                     <TableCell><RiskBadge risk={obs.demoRisk} /></TableCell>
                     <TableCell className="text-right text-[13px] text-muted-foreground max-md:hidden"><RelativeTime value={obs.date} /></TableCell>
                   </TableRow>
@@ -227,8 +249,8 @@ export default function OverviewPage() {
                   className="group relative block w-full text-left max-md:min-h-11 max-md:py-1"
                 >
                   <span className="absolute -left-[14px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary/70 transition-colors group-hover:bg-primary" />
-                  <p className="text-[12px] font-medium tabular text-foreground transition-colors group-hover:text-primary max-md:text-[13px]">{event.year}</p>
-                  <p className="text-[13px] text-muted-foreground max-md:leading-snug">{event.title}</p>
+                  <p className="text-[12px] font-medium tabular text-foreground transition-colors group-hover:text-primary max-md:text-[13px] lg:text-sm">{event.year}</p>
+                  <p className="text-[13px] text-muted-foreground max-md:leading-snug lg:text-sm">{event.title}</p>
                 </button>
               ))}
             </div>
@@ -252,7 +274,7 @@ export default function OverviewPage() {
             {DEMO_NOTIFICATIONS.slice(0, 3).map((n) => (
               <div key={n.id} className="px-5 py-3 max-md:px-3 max-md:py-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-[12px] font-medium text-foreground max-md:text-[13px]">{n.title}</p>
+                  <p className="truncate text-[12px] font-medium text-foreground max-md:text-[13px] lg:text-sm">{n.title}</p>
                   <RelativeTime value={n.time} className="shrink-0 text-xs text-muted-foreground/70 max-md:text-[13px]" />
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground max-md:line-clamp-1 max-md:leading-snug">{n.description}</p>
@@ -266,22 +288,52 @@ export default function OverviewPage() {
   );
 }
 
-function Distribution({ higher, lower, province }: { higher: number; lower: number; province?: string }) {
+interface DistributionProps {
+  higher: number;
+  lower: number;
+  province?: string;
+  pinned?: boolean;
+  onPreview?: (province?: string) => void;
+  onToggle?: () => void;
+}
+
+function Distribution({ higher, lower, province, pinned, onPreview, onToggle }: DistributionProps) {
   return (
-    <div className="space-y-2 text-sm tabular-nums">
+    <div className={cn("space-y-2 text-sm tabular-nums", province && "lg:relative")}>
       {province && <div className="flex items-center justify-between gap-2">
-        <span>{province}</span>
-        <span className="shrink-0 text-[13px] text-muted-foreground">
+        <span className={pinned ? "lg:font-medium lg:text-primary" : undefined}>{province}</span>
+        <span className="shrink-0 text-[13px] text-muted-foreground lg:hidden">
           {higher}<span className="sr-only"> higher</span> / {lower}<span className="sr-only"> lower</span>
         </span>
+        <span aria-hidden className="hidden gap-2 text-[13px] text-muted-foreground lg:flex">
+          <span className="flex w-11 items-center justify-between"><ClassDot value={1} />{higher}</span>
+          <span className="flex w-11 items-center justify-between"><ClassDot value={0} />{lower}</span>
+        </span>
+        <button
+          type="button"
+          aria-label={`Highlight ${province} on map, ${higher} higher and ${lower} lower frequency tehsils`}
+          aria-pressed={pinned}
+          title={pinned ? "Remove highlight" : "Highlight on map"}
+          onPointerEnter={() => onPreview?.(province)}
+          onPointerLeave={() => onPreview?.()}
+          onFocus={() => onPreview?.(province)}
+          onBlur={() => onPreview?.()}
+          onClick={onToggle}
+          className="absolute -inset-2 hidden rounded-lg transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 aria-pressed:ring-1 aria-pressed:ring-primary/50 lg:block"
+        />
       </div>}
-      <div aria-hidden className={province ? "flex h-2 overflow-hidden rounded-sm" : "flex h-3 overflow-hidden rounded-sm"}>
+      <div aria-hidden className={cn("flex overflow-hidden rounded-sm lg:motion-safe:animate-[atlas-reveal_400ms_ease-out]", province ? "h-2" : "h-3")}>
         <span style={{flex: higher, background: FLOOD_CLASS_COLORS[1]}} />
         <span style={{flex: lower, background: FLOOD_CLASS_COLORS[0]}} />
       </div>
       {!province && <div className="flex justify-between">
-        <span><strong>{higher}</strong> Higher</span><span><strong>{lower}</strong> Lower</span>
+        <span className="lg:flex lg:items-center lg:gap-1.5"><ClassDot value={1} /><strong>{higher}</strong> Higher</span>
+        <span className="lg:flex lg:items-center lg:gap-1.5"><ClassDot value={0} /><strong>{lower}</strong> Lower</span>
       </div>}
     </div>
   );
+}
+
+function ClassDot({ value }: { value: 0 | 1 }) {
+  return <span aria-hidden className="hidden size-2 rounded-full lg:inline-block" style={{ background: FLOOD_CLASS_COLORS[value] }} />;
 }
