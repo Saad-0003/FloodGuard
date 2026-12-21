@@ -22,19 +22,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const collapsed = isMap ? !mapExpanded : preference;
   const { theme } = useAppStore();
 
-
-
   return (
     <TooltipProvider delayDuration={250}>
-      <div className="min-h-screen bg-background text-foreground">
+      <div
+        className="min-h-screen bg-background text-foreground"
+        style={{ "--fg-sidebar-w": collapsed ? "4rem" : "14rem" } as React.CSSProperties}
+      >
         <a className="sr-only focus:not-sr-only focus:fixed focus:z-[90] focus:bg-card focus:p-3" href="#workspace">Skip to content</a>
-        <aside className={cn("fixed inset-y-0 left-0 z-50 hidden overflow-hidden border-r bg-surface-1 transition-[width] duration-200 lg:block", collapsed ? "w-16" : "w-56")}>
+        <aside className="fixed inset-y-0 left-0 z-50 hidden w-[var(--fg-sidebar-w)] overflow-hidden border-r bg-surface-1 transition-[width] duration-200 ease-survey lg:block">
           <AppSidebar collapsed={collapsed} />
         </aside>
 
         <div
           className="transition-[padding] duration-200 ease-survey max-md:pb-[calc(60px+env(safe-area-inset-bottom))] max-md:pt-[calc(48px+env(safe-area-inset-top))] lg:pl-[var(--fg-sidebar-w)]"
-          style={{ "--fg-sidebar-w": collapsed ? "64px" : "224px" } as React.CSSProperties}
         >
           <AppHeader
             onMenuClick={() => setMobileNavOpen((open) => !open)}

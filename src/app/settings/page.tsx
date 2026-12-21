@@ -82,7 +82,7 @@ export default function SettingsPage() {
                   {(Object.keys(MAP_STYLE_LABELS) as MapStyle[]).map((style) => <SelectItem key={style} value={style}>{MAP_STYLE_LABELS[style]}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-[10px] text-muted-foreground max-md:hidden">Standard uses OpenStreetMap tiles with visible attribution.</p>
+              <p className="text-[10px] lg:text-xs text-muted-foreground max-md:hidden">Standard uses OpenStreetMap tiles with visible attribution.</p>
             </div>
 
             <div className="min-w-0 space-y-2 max-md:space-y-1">
@@ -109,7 +109,7 @@ export default function SettingsPage() {
                 <span className="text-xs font-semibold text-foreground">Level {settings.defaultZoom}</span>
               </div>
               <Slider aria-label="Default map zoom" value={[settings.defaultZoom]} min={3} max={12} step={1} onValueChange={([value]) => updateSettings({ defaultZoom: value })} />
-              <div className="flex justify-between text-[10px] text-muted-foreground"><span>Country view (3)</span><span>City view (12)</span></div>
+              <div className="flex justify-between text-[10px] lg:text-xs text-muted-foreground"><span>Country view (3)</span><span>City view (12)</span></div>
             </div>
           </CardContent>
         </Card>
@@ -122,7 +122,7 @@ export default function SettingsPage() {
           <CardContent className="max-md:p-3 max-md:pt-0">
             <div className="grid gap-2 max-md:gap-1.5 sm:grid-cols-2">
               {LAYER_LABELS.map((layer) => (
-                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-md:min-h-11 max-md:py-1.5 max-md:text-[13px]">
+                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] lg:text-xs max-md:min-h-11 max-md:py-1.5 max-md:text-[13px]">
                   <span className="max-md:min-w-0">{layer.label}</span>
                   <Switch checked={settings.layerVisibility[layer.id]} onCheckedChange={(value) => setLayerVisibility(layer.id, value)} />
                 </label>
@@ -201,13 +201,13 @@ export default function SettingsPage() {
             <p className="text-[13px] font-medium text-foreground">AI-powered flood intelligence for Pakistan</p>
             <p className="text-[12px] leading-relaxed text-muted-foreground max-md:text-[13px] max-md:break-words">
               FloodGuard AI combines a geospatial workspace with a shipped Level 1 tehsil-level Decision Tree
-              model. When <code className="font-mono text-[11px]">NEXT_PUBLIC_DEMO_MODE=false</code>, the AI
+              model. When <code className="font-mono text-[11px] lg:text-xs">NEXT_PUBLIC_DEMO_MODE=false</code>, the AI
               prediction page sends a GPS point to a local Flask API that looks up the containing tehsil and
               classifies it using historical observed flood frequency (2022–2025) from 14 stored terrain,
               rainfall and vegetation features. Report layouts, exposure figures, map overlays and other
               workspace flows remain illustrative demo content. The output is not a live flood warning.
             </p>
-            <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] lg:text-xs leading-relaxed text-muted-foreground">
               <span className="font-semibold text-foreground">Prediction output:</span>{" "}
               {FLOOD_CLASS_LABELS[1]} (class 1) or {FLOOD_CLASS_LABELS[0]} (class 0) for the whole tehsil.
               The model score is a Decision Tree class probability, not a calibrated real-world flood
@@ -231,12 +231,12 @@ export default function SettingsPage() {
                   ["Scope", "Tehsil-level; excluded: Islamabad Capital Territory, Gilgit-Baltistan, Azad Jammu & Kashmir and areas outside Pakistan"],
                 ].map(([label, value]) => (
                   <div key={label} className="bg-card px-3 py-2.5">
-                    <p className="text-[10px] text-muted-foreground">{label}</p>
-                    <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-foreground">{value}</p>
+                    <p className="text-[10px] lg:text-xs text-muted-foreground">{label}</p>
+                    <p className="mt-0.5 text-[11px] lg:text-xs font-medium leading-relaxed text-foreground">{value}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{MODEL_INFO.splitNote}</p>
+              <p className="mt-2 text-[10px] lg:text-xs leading-relaxed text-muted-foreground">{MODEL_INFO.splitNote}</p>
             </div>
 
             <div>
@@ -244,12 +244,12 @@ export default function SettingsPage() {
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {MODEL_TEST_METRICS.map((entry) => (
                   <div key={entry.metric} className="rounded-lg border border-border bg-card px-3 py-2">
-                    <p className="text-[10px] text-muted-foreground">{entry.metric}</p>
+                    <p className="text-[10px] lg:text-xs text-muted-foreground">{entry.metric}</p>
                     <p className="mt-0.5 text-[13px] font-semibold tabular text-foreground">{entry.value.toFixed(2)}%</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{MODEL_METRICS_NOTE}</p>
+              <p className="mt-2 text-[10px] lg:text-xs leading-relaxed text-muted-foreground">{MODEL_METRICS_NOTE}</p>
             </div>
 
             <div>
@@ -259,21 +259,21 @@ export default function SettingsPage() {
                   const meta = getFeatureMeta(entry.feature);
                   return (
                     <div key={entry.feature} className="flex items-center gap-3 max-md:gap-2">
-                      <span className="w-44 shrink-0 truncate text-[11px] text-muted-foreground max-md:w-28 max-md:text-[12px]" title={entry.feature}>{meta.label}</span>
+                      <span className="w-44 shrink-0 truncate text-[11px] lg:text-xs text-muted-foreground max-md:w-28 max-md:text-[12px]" title={entry.feature}>{meta.label}</span>
                       <span className="h-1.5 flex-1 overflow-hidden rounded-sm bg-surface-4">
                         <span
                           className="block h-full rounded-sm bg-primary"
                           style={{ width: `${Math.max(2, entry.importance * 100)}%` }}
                         />
                       </span>
-                      <span className="w-12 shrink-0 text-right text-[11px] font-medium tabular text-foreground">
+                      <span className="w-12 shrink-0 text-right text-[11px] lg:text-xs font-medium tabular text-foreground">
                         {(entry.importance * 100).toFixed(1)}%
                       </span>
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-[10px] lg:text-xs leading-relaxed text-muted-foreground">
                 {REMAINING_FEATURES_NOTE}. Tree feature importance describes how this fitted Decision Tree uses
                 inputs; it is not evidence of causation.
               </p>
@@ -320,7 +320,7 @@ export default function SettingsPage() {
                       DOI {MODEL_ATTRIBUTION.rasterFeatures.doi} <ExternalLink className="h-3 w-3" />
                     </a>
                   </li>
-                  <li className="text-[10px]">{MODEL_ATTRIBUTION.note}</li>
+                  <li className="text-[10px] lg:text-xs">{MODEL_ATTRIBUTION.note}</li>
                   <li>· Basemap: © OpenStreetMap contributors. Optional terrain: OpenTopoMap (OSM/SRTM).</li>
                   <li>· Other overlays, exposure figures and historical event cards: locally authored demo content.</li>
                 </ul>

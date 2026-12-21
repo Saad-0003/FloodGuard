@@ -514,3 +514,29 @@ input, textarea { caret-color: hsl(var(--primary)); }
 }
 .atlas-cluster b { background: #131d26; color: white; font: 600 13px var(--font-geist-sans); }
 .atlas-point span { width: 14px; height: 14px; border: 2px solid #131d26; border-radius: 50%; }
+
+/* Desktop Atlas workspace. Keep phone and tablet metrics independent. */
+@media (min-width: 1024px) {
+  .fg-page {
+    padding-block: 1.75rem 2.5rem;
+    padding-inline: clamp(1.5rem, 2.2vw, 2.5rem);
+  }
+
+  .fg-page-header {
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .fg-page-header h1 { @apply text-3xl; }
+  .fg-page-header h1 + p { @apply text-sm; }
+  .fg-page-header button { min-height: 2.5rem; }
+
+  #workspace :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    scroll-margin-block: 1rem;
+  }
+
+  .fg-page ::selection {
+    background-color: hsl(var(--primary) / 0.28);
+    color: hsl(var(--foreground));
+  }
+}

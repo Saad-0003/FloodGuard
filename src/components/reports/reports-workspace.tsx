@@ -349,7 +349,7 @@ export function ReportsWorkspace() {
                   {REPORT_TEMPLATES.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-[10px] text-muted-foreground max-md:hidden">{REPORT_TEMPLATES.find((t) => t.id === template)?.description}</p>
+              <p className="text-[10px] lg:text-xs text-muted-foreground max-md:hidden">{REPORT_TEMPLATES.find((t) => t.id === template)?.description}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 max-md:gap-y-3 sm:grid-cols-2 sm:gap-4">
@@ -432,14 +432,14 @@ export function ReportsWorkspace() {
                     <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-md:mt-0" />
                     <span className="max-md:min-w-0 max-md:flex-1">
                       <span className="block text-[12px] font-medium max-md:text-[13px]">{section.label}</span>
-                      <span className="block text-[10px] text-muted-foreground max-md:hidden">{section.description}</span>
+                      <span className="block text-[10px] lg:text-xs text-muted-foreground max-md:hidden">{section.description}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-md:min-h-11 max-md:gap-2.5 max-md:py-2 max-md:text-[13px]">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] lg:text-xs max-md:min-h-11 max-md:gap-2.5 max-md:py-2 max-md:text-[13px]">
               <Checkbox checked={includeMap} onCheckedChange={(v) => setIncludeMap(Boolean(v))} /> Include map snapshot in PDF
             </label>
 
@@ -496,9 +496,9 @@ export function ReportsWorkspace() {
                           </p>
                         </TableCell>
                         <TableCell className="max-md:hidden">
-                          <Badge variant={report.status === "Ready" ? "brand" : "secondary"} className="text-[10px]">{report.status}</Badge>
+                          <Badge variant={report.status === "Ready" ? "brand" : "secondary"} className="text-[10px] lg:text-xs">{report.status}</Badge>
                         </TableCell>
-                        <TableCell className="text-[11px] text-muted-foreground max-md:hidden">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
+                        <TableCell className="text-[11px] lg:text-xs text-muted-foreground max-md:hidden">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
                         <TableCell className="text-right max-md:px-2">
                           <div className="flex justify-end gap-1">
                             <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11" title="Preview" aria-label={`Preview report for ${report.title}`} onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
@@ -512,7 +512,7 @@ export function ReportsWorkspace() {
               ) : (
                 <p className={cn("px-5 py-12 text-center text-xs text-muted-foreground")}>No reports match the selected filters.</p>
               )}
-              <p className="px-5 pb-4 pt-3 text-[10px] text-muted-foreground max-md:px-4 max-md:text-[12px]">{filteredReports.length} records shown.</p>
+              <p className="px-5 pb-4 pt-3 text-[10px] lg:text-xs text-muted-foreground max-md:px-4 max-md:text-[12px]">{filteredReports.length} records shown.</p>
             </CardContent>
           </Card>
         </div>

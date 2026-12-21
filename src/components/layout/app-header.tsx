@@ -166,7 +166,7 @@ export function AppHeader({
             <Button
               variant="ghost"
               size="icon"
-              className="hidden h-8 w-8 lg:inline-flex"
+              className="hidden h-9 w-9 lg:inline-flex"
               onClick={onToggleSidebar}
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
@@ -177,18 +177,18 @@ export function AppHeader({
         </Tooltip>
       )}
 
-      {pathname === "/risk-map" && <h1 className="hidden text-lg font-semibold md:block">Risk Map</h1>}
-      <div className="hidden w-full max-w-sm md:block lg:max-w-md">
-        <LocationSearch onSelect={handleLocationSelect} placeholder="Search city or district…" compact showOnlineOption />
+      {pathname === "/risk-map" && <h1 className="hidden text-lg font-semibold md:block lg:shrink-0 lg:pr-1">Risk Map</h1>}
+      <div className="hidden w-full max-w-sm md:block lg:min-w-0 lg:max-w-md 2xl:max-w-lg">
+        <LocationSearch onSelect={handleLocationSelect} placeholder="Search city or district…" compact showOnlineOption headerSearch />
       </div>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1.5 max-md:gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 max-md:gap-1 lg:gap-2">
         <button
           type="button"
           onClick={() => void checkHealth(true)}
           title={statusAriaLabel}
           aria-label={statusAriaLabel}
-          className="relative hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex max-md:inline-flex max-md:h-9 max-md:w-9 max-md:justify-center max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:absolute max-md:after:-inset-1 max-md:after:content-['']"
+          className="relative hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex lg:h-9 lg:border-transparent lg:bg-transparent lg:hover:bg-surface-3 max-md:inline-flex max-md:h-9 max-md:w-9 max-md:justify-center max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:absolute max-md:after:-inset-1 max-md:after:content-['']"
           data-testid="backend-status-chip"
         >
           <span
@@ -205,9 +205,9 @@ export function AppHeader({
               type="button"
               aria-label="Open data provenance"
               title="Data provenance"
-              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex max-md:hidden"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex lg:h-9 lg:border-transparent lg:bg-transparent lg:hover:bg-surface-3 lg:data-[state=open]:bg-surface-3 max-md:hidden"
             >
-              <Database className="h-3 w-3" /> Info
+              <Database className="h-3 w-3 lg:size-3.5" /> Info
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" collisionPadding={8} className="w-80 border-border bg-popover p-0 max-md:w-[min(22rem,calc(100vw-16px))]">
@@ -311,9 +311,9 @@ export function AppHeader({
           </PopoverContent>
         </Popover>
 
-        <div className="hidden text-[11px] tabular text-muted-foreground xl:block">
+        <div className="hidden border-l border-border px-3 text-xs tabular text-muted-foreground xl:block">
           <span className="text-foreground/80">{today || "—"}</span>
-          <span className="ml-1.5 text-muted-foreground/60">PKT</span>
+          <span className="ml-1.5">PKT</span>
         </div>
 
         <Popover>
@@ -321,7 +321,7 @@ export function AppHeader({
             <Button
               variant="ghost"
               size="icon"
-              className="relative h-8 w-8 max-md:h-9 max-md:w-9 max-md:rounded-lg max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[''] max-md:[&_svg]:size-[18px]"
+              className="relative h-8 w-8 lg:size-9 lg:data-[state=open]:bg-surface-3 max-md:h-9 max-md:w-9 max-md:rounded-lg max-md:after:absolute max-md:after:-inset-1 max-md:after:content-[''] max-md:[&_svg]:size-[18px]"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />

@@ -17,6 +17,7 @@ interface LocationSearchProps {
   className?: string;
   compact?: boolean;
   showOnlineOption?: boolean;
+  headerSearch?: boolean;
 }
 
 const PROVINCE_HINTS: Array<[RegExp, Province]> = [
@@ -57,6 +58,7 @@ export function LocationSearch({
   className,
   compact = false,
   showOnlineOption = false,
+  headerSearch = false,
 }: LocationSearchProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -65,7 +67,33 @@ export function LocationSearch({
   const [onlineLoading, setOnlineLoading] = useState(false);
   const [onlineError, setOnlineError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [desktopHeader, setDesktopHeader] = useState(false);
   const debouncedQuery = useDebounce(query.trim(), 700);
+
+  useEffect(() => {
+    if (!headerSearch) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setDesktopHeader(wide.matches);
+    sync();
+    wide.addEventListener("change", sync);
+    return () => wide.removeEventListener("change", sync);
+  }, [headerSearch]);
+
+  useEffect(() => {
+    if (!desktopHeader) return;
+    function focusSearch(event: KeyboardEvent) {
+      // Leave the browser's Ctrl/Cmd+K and unmodified typing alone.
+      if (event.code !== "KeyK" || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.defaultPrevented || event.isComposing || document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+      setOpen(true);
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, [desktopHeader]);
 
   const localResults = useMemo<SearchResult[]>(() => {
     const q = query.trim().toLowerCase();
@@ -199,27 +227,54 @@ export function LocationSearch({
   }
 
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
+    <div
+      ref={containerRef}
+      className={cn("relative", className)}
+      onBlur={desktopHeader ? (event) => {
+        // Safari can report a null target when clicking a result. Outside
+        // pointer events are already covered by handleClick.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      } : undefined}
+      onKeyDown={desktopHeader ? (event) => {
+        if (event.key === "Escape" && open) {
+          inputRef.current?.focus();
+          setOpen(false);
+          return;
+        }
+        if (!open || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-location-result]"));
+        if (!buttons.length) return;
+        event.preventDefault();
+        const current = buttons.indexOf(event.target as HTMLButtonElement);
+        const next = event.key === "ArrowDown" ? current + 1 : current < 0 ? buttons.length - 1 : current - 1;
+        (buttons[next] ?? inputRef.current)?.focus();
+      } : undefined}
+    >
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
+          ref={inputRef}
+          aria-keyshortcuts={desktopHeader ? "Alt+K" : undefined}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setOnlineError(false); }}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && results[0]) handlePick(results[0]);
+            if (e.key === "Enter" && results[0] && (!desktopHeader || open)) handlePick(results[0]);
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={placeholder}
-          className={cn("border-line-strong bg-surface-2 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring", compact ? "h-9" : "")}
-          aria-label="Search locations"
+          className={cn("border-line-strong bg-surface-2 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring", compact && "h-9", headerSearch && "lg:pr-16 lg:hover:border-primary/60 lg:focus-visible:border-ring")}
+          aria-label={desktopHeader ? "Search locations on Risk Map" : "Search locations"}
         />
+        {desktopHeader && !query && (
+          <kbd aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-surface-1 px-1.5 py-0.5 font-sans text-xs text-muted-foreground">Alt K</kbd>
+        )}
       </div>
 
       {open && query.trim().length > 0 && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-[1200] overflow-hidden rounded-xl border border-border bg-popover shadow-float">
+        <div className={cn("absolute left-0 right-0 top-[calc(100%+6px)] z-[1200] overflow-hidden rounded-xl border border-border bg-popover shadow-float", desktopHeader && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-150")}>
           <div className="flex items-center justify-between border-b border-border px-3 py-2 max-md:px-2.5">
-            <span className="text-[11px] font-medium text-muted-foreground">Local city dataset</span>
+            <span className={cn("text-[11px] font-medium text-muted-foreground", desktopHeader && "text-xs")}>{desktopHeader ? "Open on Risk Map" : "Local city dataset"}</span>
             {showOnlineOption && (
               <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground max-md:min-h-11 max-md:gap-2 max-md:px-1 max-md:text-[12px]">
                 <Globe2 className="h-3 w-3" /> Web
@@ -238,14 +293,15 @@ export function LocationSearch({
               results.map((result) => (
                 <button
                   key={`${result.source}-${result.id}`}
+                  data-location-result={desktopHeader || undefined}
                   type="button"
                   onClick={() => handlePick(result)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-surface-3 max-md:min-h-11 max-md:px-2.5 max-md:py-2.5"
+                  className={cn("flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-surface-3 max-md:min-h-11 max-md:px-2.5 max-md:py-2.5", desktopHeader && "gap-3 px-3 focus-visible:bg-primary/10 focus-visible:outline-offset-[-2px] [&>span]:text-xs")}
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12px] font-medium text-foreground">{result.name}</div>
-                    <div className="truncate text-[11px] text-muted-foreground">
+                    <div className={cn("truncate text-[12px] font-medium text-foreground", desktopHeader && "text-sm")}>{result.name}</div>
+                    <div className={cn("truncate text-[11px] text-muted-foreground", desktopHeader && "text-xs")}>
                       {result.province}{result.district ? ` · ${result.district}` : ""}
                     </div>
                   </div>

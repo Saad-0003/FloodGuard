@@ -133,7 +133,7 @@ export function ExposureWorkspace() {
                     </SelectContent>
                   </Select>
                 )} />
-                {form.formState.errors.locationId && <p className="text-[10px] text-destructive">Select a location.</p>}
+                {form.formState.errors.locationId && <p className="text-[10px] lg:text-xs text-destructive">Select a location.</p>}
               </div>
 
               <div className="grid grid-cols-1 gap-x-3 gap-y-4 max-md:gap-x-2.5 max-md:gap-y-3 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
@@ -180,12 +180,12 @@ export function ExposureWorkspace() {
                     className={`flex min-w-0 flex-col space-y-1.5 max-md:space-y-1${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
                   >
                     <Label htmlFor={`exposure-${fieldItem.name}`} className="flex-1 text-xs leading-5">
-                      {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({fieldItem.unit})</span>}
+                      {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] lg:text-xs font-normal text-muted-foreground">({fieldItem.unit})</span>}
                     </Label>
                     <Input id={`exposure-${fieldItem.name}`} type="number" step="1" {...form.register(fieldItem.name)} />
-                    {form.formState.errors[fieldItem.name] && <p className="text-[10px] text-destructive">Enter a valid value.</p>}
+                    {form.formState.errors[fieldItem.name] && <p className="text-[10px] lg:text-xs text-destructive">Enter a valid value.</p>}
                     {fieldItem.name === "susceptibilityScore" && (
-                      <p className="text-[10px] leading-relaxed text-muted-foreground max-md:leading-snug">
+                      <p className="text-[10px] lg:text-xs leading-relaxed text-muted-foreground max-md:leading-snug">
                         Illustrative scenario input — not produced by the flood model.
                       </p>
                     )}
@@ -199,7 +199,7 @@ export function ExposureWorkspace() {
         <div className="xl:col-span-3">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-md:mb-2">
             <h2 className="fg-section-title">Exposure result</h2>
-            {result && <span className="text-[11px] text-muted-foreground">Illustrative · demo</span>}
+            {result && <span className="text-[11px] lg:text-xs text-muted-foreground">Illustrative · demo</span>}
           </div>
           {loading ? (
             <div className="space-y-4"><LoadingSkeleton variant="card" className="h-48" /><LoadingSkeleton variant="table" /></div>
