@@ -27,9 +27,10 @@ interface ReportPreviewProps {
   onOpenChange: (open: boolean) => void;
   onDownload: () => void;
   downloading?: boolean;
+  returnFocusRef: React.RefObject<HTMLButtonElement | null>;
 }
 
-export function ReportPreview({ report, open, onOpenChange, onDownload, downloading }: ReportPreviewProps) {
+export function ReportPreview({ report, open, onOpenChange, onDownload, downloading, returnFocusRef }: ReportPreviewProps) {
   const [snapshot, setSnapshot] = useState<ReportMapSnapshot | null>(null);
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
@@ -70,7 +71,12 @@ export function ReportPreview({ report, open, onOpenChange, onDownload, download
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto lg:max-w-[840px] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-0 lg:overflow-hidden lg:p-0 max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:gap-3 max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <DialogContent onCloseAutoFocus={event => {
+        if (desktop && returnFocusRef.current?.isConnected) {
+          event.preventDefault();
+          returnFocusRef.current.focus();
+        }
+      }} className="max-h-[90vh] max-w-3xl overflow-y-auto lg:max-w-[840px] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-0 lg:overflow-hidden lg:p-0 max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:gap-3 max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
         <DialogHeader className="max-md:pr-12 lg:border-b lg:py-4 lg:pl-7 lg:pr-16">
           <DialogTitle className="flex items-center gap-2 lg:text-xl"><FileText className="h-4 w-4 text-muted-foreground lg:size-5 lg:text-primary" /> Report preview</DialogTitle>
           <DialogDescription>{report.id} · generated {formatDate(report.generatedAt, "dd MMM yyyy, HH:mm")}</DialogDescription>

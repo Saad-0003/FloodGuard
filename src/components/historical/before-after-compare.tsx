@@ -71,7 +71,16 @@ function MapFocus({ event }: { event: HistoricalEvent }) {
 
   useEffect(() => {
     const center = getEventMapCenter(event);
-    map.flyTo(center, getEventMapZoom(event), { duration: 0.35, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
+    // The timeline hides the map on narrow screens. Leaflet's flight math
+    // needs a nonzero viewport, including while archive data is arriving.
+    const container = map.getContainer();
+    map.invalidateSize({ animate: false });
+    const visible = container.clientWidth > 0 && container.clientHeight > 0;
+    map.flyTo(center, getEventMapZoom(event), {
+      duration: 0.35,
+      animate: visible && !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
+    return () => { map.stop(); };
   }, [event, map]);
 
   return null;

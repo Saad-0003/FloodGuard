@@ -61,6 +61,22 @@ export function ReportsWorkspace() {
   const [provinceFilter, setProvinceFilter] = useState("All provinces");
   const [previewReport, setPreviewReport] = useState<RiskReport | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const previewOpener = useRef<HTMLButtonElement | null>(null);
+  const [invalidId, setInvalidId] = useState("");
+  const coordinateError = invalidId === "report-latitude" || invalidId === "report-longitude";
+
+  function invalidProps(id: string) {
+    return error && invalidId === id
+      ? { "aria-invalid": true, "aria-describedby": "report-validation" }
+      : {};
+  }
+  function showError(id: string, message: string) {
+    setError(message);
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    setInvalidId(id);
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
   const mapButtonRef = useRef<HTMLButtonElement>(null);
 
   const allReports = useMemo(() => [...reports, ...DEMO_REPORTS], [reports]);
@@ -187,6 +203,7 @@ export function ReportsWorkspace() {
   }
 
   function applyTemplate(id: string) {
+    if (window.matchMedia("(min-width: 1024px)").matches) setError("");
     setTemplate(id);
     if (id === "comprehensive") setSelectedSections(SECTIONS.map((s) => s.id));
     if (id === "screening") setSelectedSections(["mlPrediction", "exposure"]);
@@ -194,9 +211,10 @@ export function ReportsWorkspace() {
     toast.info("Demo template applied");
   }
 
-  async function generate() {
+  async function generate(event: React.MouseEvent<HTMLButtonElement>) {
+    previewOpener.current = event.currentTarget;
     if (!locationId || selectedSections.length === 0) {
-      setError("Choose an analysis location and at least one report section.");
+      showError(!locationId ? "reports-analysis-location" : "report-first-section", "Choose an analysis location and at least one report section.");
       return;
     }
     const parsedLatitude = Number(latitude);
@@ -211,7 +229,8 @@ export function ReportsWorkspace() {
       parsedLongitude >= -180 &&
       parsedLongitude <= 180;
     if (!coordinatesValid) {
-      setError("Enter a valid latitude (-90 to 90) and longitude (-180 to 180).");
+      const badLatitude = !latitude.trim() || !Number.isFinite(parsedLatitude) || Math.abs(parsedLatitude) > 90;
+      showError(badLatitude ? "report-latitude" : "report-longitude", "Enter a valid latitude (-90 to 90) and longitude (-180 to 180).");
       return;
     }
     setError("");
@@ -379,7 +398,7 @@ export function ReportsWorkspace() {
             <div className="space-y-1.5">
               <Label htmlFor="reports-analysis-location">Analysis location</Label>
               <Select value={locationId} onValueChange={handleLocationChange}>
-                <SelectTrigger id="reports-analysis-location" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="reports-analysis-location" {...invalidProps("reports-analysis-location")} className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {locations.length > 0 ? locations.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>) : <SelectItem value="">No demo location</SelectItem>}
                   {customLocationName && <SelectItem value="custom-picked">{customLocationName}</SelectItem>}
@@ -391,7 +410,7 @@ export function ReportsWorkspace() {
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="report-latitude">Latitude</Label>
                 <Input
-                  id="report-latitude"
+                  id="report-latitude" {...invalidProps("report-latitude")}
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
@@ -403,7 +422,7 @@ export function ReportsWorkspace() {
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="report-longitude">Longitude</Label>
                 <Input
-                  id="report-longitude"
+                  id="report-longitude" {...invalidProps("report-longitude")}
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
@@ -415,6 +434,7 @@ export function ReportsWorkspace() {
             </div>
 
             <div className="space-y-1.5">
+              {error && coordinateError && <p id="report-validation" role="alert" className="hidden text-sm text-destructive lg:block">{error}</p>}
               <Label htmlFor="report-tehsil">Tehsil</Label>
               <Input
                 id="report-tehsil"
@@ -432,7 +452,7 @@ export function ReportsWorkspace() {
               <div className="space-y-0.5 rounded-lg border border-border p-1.5 max-md:space-y-0 max-md:rounded-none max-md:border-0 max-md:p-0 max-md:divide-y max-md:divide-border lg:border-0 lg:p-0">
                 {SECTIONS.map((section) => (
                   <label key={section.id} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:items-center max-md:gap-2.5 max-md:px-1 max-md:py-1.5">
-                    <Checkbox checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-md:mt-0" />
+                    <Checkbox {...(section.id === SECTIONS[0].id ? { id: "report-first-section", ...invalidProps("report-first-section") } : {})} checked={selectedSections.includes(section.id)} onCheckedChange={() => toggleSection(section.id)} className="mt-0.5 max-md:mt-0" />
                     <span className="max-md:min-w-0 max-md:flex-1">
                       <span className="block text-[12px] font-medium max-md:text-[13px] lg:text-sm">{section.label}</span>
                       <span className="block text-[10px] lg:text-xs text-muted-foreground max-md:hidden">{section.description}</span>
@@ -451,9 +471,9 @@ export function ReportsWorkspace() {
             {generating && <LoadingSkeleton variant="card" className="h-20 lg:hidden" />}
             <Button className="hidden h-10 w-full lg:inline-flex" onClick={generate} disabled={generating}>
               {generating ? <Loader2 className="motion-safe:animate-spin" /> : <FileBarChart />}
-              {generating ? "Generating…" : "Generate and preview"}
+              {generating ? "Generating…" : "Generate report"}
             </Button>
-            {error && <p role="alert" className="hidden text-sm text-destructive lg:block">{error}</p>}
+            {error && !coordinateError && <p id="report-validation" role="alert" className="hidden text-sm text-destructive lg:block">{error}</p>}
           </CardContent>
         </Card>
 
@@ -538,7 +558,7 @@ export function ReportsWorkspace() {
                         <TableCell className="text-[11px] lg:text-xs text-muted-foreground max-md:hidden lg:max-xl:hidden">{formatDate(report.generatedAt, "dd MMM yyyy")}</TableCell>
                         <TableCell className="text-right max-md:px-2">
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11 lg:size-9" title="Preview" aria-label={`Preview report for ${report.title}`} onClick={() => { setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11 lg:size-9" title="Preview" aria-label={`Preview report for ${report.title}`} onClick={(event) => { previewOpener.current = event.currentTarget; setPreviewReport(report); setPreviewOpen(true); }}><Eye className="h-3.5 w-3.5 max-md:h-4 max-md:w-4" /></Button>
                             <Button variant="ghost" size="icon" className="h-7 w-7 max-md:h-11 max-md:w-11 lg:size-9" title="Download PDF" aria-label={`Download PDF for ${report.title}`} disabled={downloadingId === report.id} onClick={() => void download(report)}>{downloadingId === report.id && <Loader2 className="hidden lg:block motion-safe:animate-spin" />}<Download className={cn("h-3.5 w-3.5 max-md:h-4 max-md:w-4", downloadingId === report.id && "lg:hidden")} /></Button>
                           </div>
                         </TableCell>
@@ -572,6 +592,7 @@ export function ReportsWorkspace() {
         downloading={Boolean(downloadingId)}
         open={previewOpen}
         onOpenChange={setPreviewOpen}
+        returnFocusRef={previewOpener}
         onDownload={() => previewReport && download(previewReport)}
       />
     </div>

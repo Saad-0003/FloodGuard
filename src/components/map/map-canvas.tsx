@@ -304,10 +304,13 @@ export default function MapCanvas({
     [mapStyle],
   );
 
-  const cities = useMemo(
-    () => DEMO_LOCATIONS.filter((l) => !FOCUS_AREAS.some((f) => f.id === l.id)),
-    [],
-  );
+  const cities = useMemo(() => {
+    if (!wide) return DEMO_LOCATIONS.filter(l => !FOCUS_AREAS.some(f => f.id === l.id));
+    // Supplemental cities must not bypass an active focus-area filter.
+    if (focusAreas.length !== FOCUS_AREAS.length) return [];
+    const represented = new Set(FOCUS_AREAS.map(area => area.id.replace(/^focus-/, "loc-")));
+    return DEMO_LOCATIONS.filter(city => !represented.has(city.id));
+  }, [wide, focusAreas.length]);
   const groupedItems = useMemo(() => wide ? [...focusAreas, ...cities] : focusAreas,
     [wide, focusAreas, cities]);
 
