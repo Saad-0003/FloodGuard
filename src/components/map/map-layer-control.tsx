@@ -44,7 +44,7 @@ export function MapLayerControl({ className }: { className?: string }) {
             <label key={layer.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:px-2 max-md:py-2.5">
               <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{layer.label}</span>
-              <span className="shrink-0 text-[10px] text-muted-foreground/80">{layer.hint}</span>
+              <span className="shrink-0 text-xs text-muted-foreground/80">{layer.hint}</span>
               <Switch
                 checked={checked}
                 onCheckedChange={(value) => {
@@ -59,15 +59,15 @@ export function MapLayerControl({ className }: { className?: string }) {
         })}
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-border bg-surface-3 px-2.5 py-2 text-[10px] text-muted-foreground">
+      <div className="flex items-center justify-between rounded-lg border border-border bg-surface-3 px-2.5 py-2 text-xs text-muted-foreground">
         <span>User annotations</span>
         <span className="font-semibold text-foreground" data-telemetry>{customMarkers.length}</span>
       </div>
 
-      <p className="text-[10px] leading-relaxed text-muted-foreground">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         {IS_DEMO_MODE
           ? "All overlays are schematic demo shapes — not observed extents or model outputs."
-          : "Tehsil layer colours tehsil centroids with Level 1 Decision Tree predictions (historical 2022–2025 observed frequency, whole-tehsil scope). Other overlays are schematic demo shapes."}
+          : "Each ring counts tehsils. Orange shows the higher-frequency share and green shows the lower share. Zoom in for whole-tehsil assessments from 2022–2025. Other geographic overlays are illustrative."}
       </p>
     </div>
   );

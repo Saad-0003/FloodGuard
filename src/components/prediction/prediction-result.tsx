@@ -143,99 +143,99 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       <div className="grid items-start gap-4 lg:grid-cols-2">
-      <Card className="overflow-hidden">
-        <div className="space-y-2 px-5 py-5">
-          <p className="text-sm text-muted-foreground">{meta.isMock ? "Demo · " : ""}{meta.observationPeriod} observations</p>
-          <h2 className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight md:text-3xl">
-            <span className="size-4 shrink-0 rounded-full" style={{background: FLOOD_CLASS_COLORS[prediction.predictedClass]}} />
-            {FLOOD_CLASS_LABELS[prediction.predictedClass]}
-          </h2>
-          <p className="text-sm leading-relaxed">The model places this tehsil in the group with flood detections in {prediction.predictedClass === 1 ? "three or four" : "zero to two"} of the four observed years.</p>
-          <div className="border-t pt-3">
-            <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground max-md:break-words">{location.tehsilName}</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {location.district} · {location.province}
-            </p>
-            <p className="mt-1 font-mono text-[13px] text-muted-foreground" data-telemetry>
-              Queried {formatCoordinatePair(query.latitude, query.longitude)}
-            </p>
-            {meta.boundaryMatch === "border" && (
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                This point lies on a shared tehsil boundary; it was assigned deterministically to the
-                lowest tehsil code.
-              </p>
-            )}
-          </div>
-          <p className="text-sm leading-relaxed text-muted-foreground">This classification covers the whole tehsil. It cannot predict flooding at a property or guide emergency decisions.</p>
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4 max-md:px-4">
-          <div className="flex items-center gap-1.5">
-            <p className="fg-label">Model score (high-frequency class)</p>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="About the model score"
-                  className="relative inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:h-11 max-md:after:w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-['']"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top">
-                Class probability output by the Decision Tree; not calibrated to real-world flood probability.
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <span className="text-xs text-muted-foreground">{meta.modelName}</span>
-        </div>
-        <div className="px-5 pb-4 max-md:px-4">
-          <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground max-md:text-[24px]" data-telemetry>
-            {score.toFixed(2)}
-          </p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-4" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.round(score * 100)}%` }} />
-          </div>
-          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">The score estimates membership in the higher-frequency class. It does not measure the chance of a future flood.</p>
-        </div>
-      </Card>
-
-      {/* 2b. Tehsil boundary preview (best-effort; silently skipped on failure) */}
-      {tehsilGeometry && (
         <Card className="overflow-hidden">
-          <div className="fg-panel-head">
-            <p className="fg-label flex items-center gap-1.5">
-              <MapPinned className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil boundary (assessment area)
-            </p>
-            <button
-              type="button"
-              aria-expanded={isMapExpanded}
-              aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
-              title={isMapExpanded ? "Collapse map height" : "Expand map height"}
-              onClick={() => setIsMapExpanded((prev) => !prev)}
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
-            >
-              {isMapExpanded ? (
-                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="space-y-2 px-5 py-5">
+            <p className="text-sm text-muted-foreground">{meta.isMock ? "Demo · " : ""}{meta.observationPeriod} observations</p>
+            <h2 className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight md:text-3xl">
+              <span className="size-4 shrink-0 rounded-full" style={{background: FLOOD_CLASS_COLORS[prediction.predictedClass]}} />
+              {FLOOD_CLASS_LABELS[prediction.predictedClass]}
+            </h2>
+            <p className="text-sm leading-relaxed">The model places this tehsil in the group with flood detections in {prediction.predictedClass === 1 ? "three or four" : "zero to two"} of the four observed years.</p>
+            <div className="border-t pt-3">
+              <p className="mt-1 text-[18px] font-semibold tracking-tight text-foreground max-md:break-words">{location.tehsilName}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {location.district} · {location.province}
+              </p>
+              <p className="mt-1 font-mono text-[13px] text-muted-foreground" data-telemetry>
+                Queried {formatCoordinatePair(query.latitude, query.longitude)}
+              </p>
+              {meta.boundaryMatch === "border" && (
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  This point lies on a shared tehsil boundary; it was assigned deterministically to the
+                  lowest tehsil code.
+                </p>
               )}
-            </button>
+            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground">This classification covers the whole tehsil. It cannot predict flooding at a property or guide emergency decisions.</p>
           </div>
-          <div className="p-3 max-md:p-2.5">
-            <TehsilPreviewMap
-              geometry={tehsilGeometry.geometry}
-              latitude={query.latitude}
-              longitude={query.longitude}
-              tehsilName={location.tehsilName}
-              isExpanded={isMapExpanded}
-            />
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Highlighted boundary is simplified for display. The assessment applies to the entire
-              tehsil, not just the queried point.
+          <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-2 pt-4 max-md:px-4">
+            <div className="flex items-center gap-1.5">
+              <p className="fg-label">Model score (high-frequency class)</p>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="About the model score"
+                    className="relative inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:h-11 max-md:after:w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-['']"
+                  >
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  Class probability output by the Decision Tree; not calibrated to real-world flood probability.
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <span className="text-xs text-muted-foreground">{meta.modelName}</span>
+          </div>
+          <div className="px-5 pb-4 max-md:px-4">
+            <p className="text-[28px] font-semibold leading-none tracking-tight tabular text-foreground max-md:text-[24px]" data-telemetry>
+              {score.toFixed(2)}
             </p>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-4" aria-hidden="true">
+              <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.round(score * 100)}%` }} />
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">The score estimates membership in the higher-frequency class. It does not measure the chance of a future flood.</p>
           </div>
         </Card>
-      )}
+
+        {/* 2b. Tehsil boundary preview (best-effort; silently skipped on failure) */}
+        {tehsilGeometry && (
+          <Card className="overflow-hidden">
+            <div className="fg-panel-head">
+              <p className="fg-label flex items-center gap-1.5">
+                <MapPinned className="h-3.5 w-3.5 text-muted-foreground" /> Tehsil boundary (assessment area)
+              </p>
+              <button
+                type="button"
+                aria-expanded={isMapExpanded}
+                aria-label={isMapExpanded ? "Collapse map height" : "Expand map height"}
+                title={isMapExpanded ? "Collapse map height" : "Expand map height"}
+                onClick={() => setIsMapExpanded((prev) => !prev)}
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
+              >
+                {isMapExpanded ? (
+                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <div className="p-3 max-md:p-2.5">
+              <TehsilPreviewMap
+                geometry={tehsilGeometry.geometry}
+                latitude={query.latitude}
+                longitude={query.longitude}
+                tehsilName={location.tehsilName}
+                isExpanded={isMapExpanded}
+              />
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Highlighted boundary is simplified for display. The assessment applies to the entire
+                tehsil, not just the queried point.
+              </p>
+            </div>
+          </Card>
+        )}
 
       </div>
       <CollapsibleCard divider trigger={<span className="font-semibold">Why this classification?</span>}>
@@ -246,7 +246,7 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
               {assessment.explanation.path.map((step, index) => (
                 <li key={index}>
                   {getFeatureMeta(step.feature).label}
-                  <span className="ml-2 break-words font-mono text-xs text-muted-foreground">
+                  <span className="block break-words font-mono text-xs text-muted-foreground">
                     {step.value} {step.operator === "<=" ? "≤" : ">"} {step.threshold}
                   </span>
                 </li>
@@ -405,7 +405,8 @@ export function PredictionResult({ assessment }: { assessment: FloodAssessment }
           </div>
           <div className="space-y-1 px-2 pt-2">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Importance across the whole trained tree, not specific to this tehsil.
+              These rankings describe the whole trained tree. Individual decisions follow the path above.
+              <span className="sr-only">{FEATURE_IMPORTANCES.map(item => item.label + " " + item.importance).join(", ")}</span>
             </p>
             <p className="text-xs text-muted-foreground">{REMAINING_FEATURES_NOTE}</p>
           </div>

@@ -240,7 +240,7 @@
 
 /* Daylight OSM tiles are toned down so the console stays in its night palette. */
 .dark [data-basemap="standard"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(172deg) saturate(0.72) brightness(0.86) contrast(0.85);
+  filter: url("#atlas-night");
 }
 
 .leaflet-control-attribution {
@@ -490,7 +490,10 @@
   .atlas-title { @apply text-2xl font-semibold tracking-tight md:text-3xl; }
   .atlas-caption { @apply mt-1 text-sm leading-relaxed text-muted-foreground; }
 }
-:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+html { scroll-padding-block: 72px; }
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: hsl(var(--primary) / 0.18); }
+.dark { color-scheme: dark; }
+html:not(.dark) { color-scheme: light; }
 input, textarea { caret-color: hsl(var(--primary)); }
 @media (max-width: 767px) {
   input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; }

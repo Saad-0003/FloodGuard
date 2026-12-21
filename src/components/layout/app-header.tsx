@@ -117,11 +117,6 @@ export function AppHeader({
   const isModelAvailable = backendStatus === "online" || backendStatus === "demo";
   const statusDotStyle = {
     backgroundColor: isModelAvailable ? "#34D399" : backendStatus === "offline" ? "#FB7185" : "#94A3B8",
-    boxShadow: isModelAvailable
-      ? "0 0 0 3px rgba(52, 211, 153, 0.22), 0 0 8px rgba(52, 211, 153, 0.75)"
-      : backendStatus === "offline"
-        ? "0 0 0 3px rgba(251, 113, 133, 0.22), 0 0 8px rgba(251, 113, 133, 0.75)"
-        : "0 0 0 3px rgba(148, 163, 184, 0.2)",
   };
   const statusAriaLabel =
     backendStatus === "checking"
@@ -141,7 +136,7 @@ export function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4 max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[60] max-md:h-[calc(48px+env(safe-area-inset-top))] max-md:gap-1 max-md:pb-0 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface-1 px-3 text-foreground lg:px-4 max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[60] max-md:h-[calc(48px+env(safe-area-inset-top))] max-md:gap-1 max-md:pb-0 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pt-[env(safe-area-inset-top)]">
       <Button
         ref={menuButtonRef}
         variant="ghost"
@@ -193,7 +188,7 @@ export function AppHeader({
           onClick={() => void checkHealth(true)}
           title={statusAriaLabel}
           aria-label={statusAriaLabel}
-          className="relative hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex max-md:inline-flex max-md:h-9 max-md:w-9 max-md:justify-center max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:absolute max-md:after:-inset-1 max-md:after:content-['']"
+          className="relative hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex max-md:inline-flex max-md:h-9 max-md:w-9 max-md:justify-center max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:absolute max-md:after:-inset-1 max-md:after:content-['']"
           data-testid="backend-status-chip"
         >
           <span
@@ -201,7 +196,7 @@ export function AppHeader({
             style={statusDotStyle}
             aria-hidden
           />
-          <span className="max-md:hidden">AI model</span>
+          <span className="max-md:hidden">Model {backendStatus}</span>
         </button>
 
         <Popover>
@@ -210,7 +205,7 @@ export function AppHeader({
               type="button"
               aria-label="Open data provenance"
               title="Data provenance"
-              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex max-md:hidden"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex max-md:hidden"
             >
               <Database className="h-3 w-3" /> Info
             </button>

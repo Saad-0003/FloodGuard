@@ -28,7 +28,7 @@ import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locatio
 import { useAppStore } from "@/lib/store/app-store";
 import { RISK_ORDER, RISK_COLORS, cn, scoreFromRisk } from "@/lib/utils";
 import type {
-  ActiveSelection, GeoJSONFeature, MapLayerId, MapMarker, MapStyle, Province, SearchResult,
+  TehsilSummariesResult, ActiveSelection, GeoJSONFeature, MapLayerId, MapMarker, MapStyle, Province, SearchResult,
 } from "@/lib/types";
 import type { MapApi } from "@/components/map/map-canvas";
 
@@ -42,6 +42,7 @@ interface PakistanMapProps {
   className?: string;
   heightClassName?: string;
   point?: [number, number];
+  summaries?: TehsilSummariesResult | null;
   /** Optional preview override: called instead of navigating to the full map. */
   onPreviewSelect?: (item: ActiveSelection) => void;
   /** Preview-only click-to-pick handler. Ignored by the full map. */
@@ -52,7 +53,7 @@ const ALL_RISKS = "All levels";
 const ALL_PROVINCES = "All provinces";
 const ALL_DISTRICTS = "All districts";
 
-export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick, point }: PakistanMapProps) {
+export function PakistanMap({ variant = "full", className, heightClassName = "h-[560px]", onPreviewSelect, onMapClick, point, summaries }: PakistanMapProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -68,6 +69,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   const [showAll, setShowAll] = useState(true);
   const [selection, setSelection] = useState<ActiveSelection | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [layersExpanded, setLayersExpanded] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addMode, setAddMode] = useState(false);
@@ -102,7 +104,8 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           latitude: Number.isFinite(lat) ? lat : 30.3753,
           longitude: Number.isFinite(lng) ? lng : 69.3451,
           demoRisk: "Moderate", demoScore: 50,
-          notes: "External search result — risk label is a placeholder, not a demo ranking.",
+          unassessed: true,
+          notes: "External search result. Analyze this location to check coverage.",
           source: "search",
         };
     setExternalSelection(selectionFromUrl);
@@ -148,7 +151,8 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       longitude: result.longitude,
       demoRisk: result.demoRisk ?? "Moderate",
       demoScore: result.demoSusceptibility ?? scoreFromRisk("Moderate"),
-      notes: result.source === "nominatim" ? "External OSM search result — demo risk label only." : undefined,
+      unassessed: result.source === "nominatim",
+      notes: result.source === "nominatim" ? "External search result. Analyze this location to check coverage." : undefined,
       source: "search",
     };
     setExternalSelection({ ...item, id: `${item.id}-${Date.now()}` });
@@ -242,6 +246,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
           {...layerProps}
           compact
           point={point}
+          summaries={summaries}
           layers={onMapClick ? {...layerProps.layers, tehsilAssessment: false} : layerProps.layers}
           focusAreas={FOCUS_AREAS}
           pickOnClick={Boolean(onMapClick)}
@@ -296,9 +301,9 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </div>
       <div className="flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
-          <MapCanvas {...layerProps} />
+          <MapCanvas {...layerProps} onTehsilSelect={() => setPickedPoint(null)} />
           {pickedPoint && (
-            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md max-md:bottom-3 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
+            <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md max-md:bottom-6 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold text-foreground">Point selected on map</p>
@@ -349,14 +354,14 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
                     <h3 className="truncate text-lg font-semibold tracking-tight text-foreground">{selection.name}</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{selection.province}</p>
                   </div>
-                  <RiskBadge risk={selection.demoRisk} />
+                  {!selection.unassessed && <RiskBadge risk={selection.demoRisk} />}
                 </div>
                 <p className="mt-2 font-mono text-[11px] text-muted-foreground" data-telemetry>
                   {selection.latitude.toFixed(5)}°N / {selection.longitude.toFixed(5)}°E
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-surface-3 p-3">
+              {!selection.unassessed && <div className="rounded-lg border border-border bg-surface-3 p-3">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Demo susceptibility</span>
                   <span className="font-semibold tabular text-foreground" data-telemetry>{selection.demoScore}/100</span>
@@ -369,7 +374,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
                 <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
                   {selection.source === "custom" ? "User-assigned demo value" : "Illustrative value — not a model output"}
                 </p>
-              </div>
+              </div>}
 
               {selection.notes && (
                 <div className="rounded-lg border border-border bg-surface-3 p-3 text-[11px] leading-relaxed text-muted-foreground">{selection.notes}</div>
@@ -390,6 +395,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
                   Assess property exposure
                 </Button>
                 <Button variant="outline" className="w-full justify-start" onClick={() => {
+                  setDrawerOpen(false);
                   mapApiRef.current?.flyTo(selection.latitude, selection.longitude, 9);
                 }}>
                   Zoom to location
@@ -401,7 +407,11 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </Sheet>
 
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-[350px] p-0 max-md:inset-x-0 max-md:top-auto max-md:h-[78dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-xl max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:slide-in-from-left-0">
+        <SheetContent side="left" className={cn(layersExpanded && "max-md:!h-[94dvh]", "w-[350px] p-0 max-md:inset-x-0 max-md:top-auto max-md:h-[78dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-xl max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:slide-in-from-left-0")}>
+          <button className="absolute left-1/2 top-1 z-10 h-11 w-36 -translate-x-1/2 text-sm text-primary md:hidden"
+            aria-expanded={layersExpanded} onClick={() => setLayersExpanded(!layersExpanded)}>
+            {layersExpanded ? "Reduce panel" : "Expand panel"}
+          </button>
           <SheetHeader className="sr-only"><SheetTitle>Map controls</SheetTitle></SheetHeader>
           <div className="fg-scrollbar h-full overflow-y-auto p-3">
             <MapSidebarContent

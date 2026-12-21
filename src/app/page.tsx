@@ -19,6 +19,7 @@ import { PakistanMap } from "@/components/map/pakistan-map";
 import {
   DEMO_MONTHLY_TREND, DEMO_NOTIFICATIONS, DEMO_OBSERVATIONS, DEMO_TIMELINE,
 } from "@/data/analytics";
+import { DEMO_LOCATIONS } from "@/data/locations";
 import { FLOOD_CLASS_COLORS } from "@/data/modelInfo";
 import { api } from "@/lib/api";
 import type { TehsilSummariesResult } from "@/lib/types";
@@ -119,7 +120,7 @@ export default function OverviewPage() {
       <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(304px,1fr)]">
         <div className="relative isolate min-h-[clamp(320px,44dvh,440px)] md:min-h-[clamp(460px,60vh,760px)]">
           <Suspense fallback={<LoadingSkeleton variant="map" className="absolute inset-0 h-full" />}>
-            <PakistanMap variant="preview" heightClassName="!absolute inset-0 rounded-xl" />
+            <PakistanMap summaries={tehsilData} variant="preview" heightClassName="!absolute inset-0 rounded-xl" />
           </Suspense>
           <Button asChild variant="outline" className="absolute left-3 top-3 z-10 shadow-sm">
             <Link href="/risk-map">Explore Risk Map <ArrowUpRight /></Link>
@@ -174,7 +175,7 @@ export default function OverviewPage() {
         <Card className="overflow-hidden min-w-0">
           <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5 max-md:flex-wrap max-md:px-3 max-md:py-2">
             <p className="text-base font-semibold tracking-tight">Recent assessments · Sample</p>
-            <button type="button" onClick={() => router.push("/ai-prediction")} className="inline-flex items-center text-[13px] font-medium text-primary hover:underline max-md:min-h-0 max-md:px-1">
+            <button type="button" onClick={() => router.push("/ai-prediction")} className="inline-flex items-center text-[13px] font-medium text-primary hover:underline max-md:min-h-11 max-md:px-1">
               New assessment
             </button>
           </div>
@@ -188,22 +189,25 @@ export default function OverviewPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {DEMO_OBSERVATIONS.map((obs) => (
-                <TableRow
-                  key={obs.id}
-                  className="cursor-pointer"
-                  onClick={() => router.push(`/risk-map?loc=${obs.id}&lat=&lng=&name=${encodeURIComponent(obs.locationName)}`)}
-                >
-                  <TableCell>
-                    <p className="text-[12px] font-medium text-foreground">{obs.locationName}</p>
-                    <p className="text-[13px] text-muted-foreground">{obs.province}</p>
-                    <p className="hidden text-[13px] text-muted-foreground max-md:block"><RelativeTime value={obs.date} /></p>
-                  </TableCell>
-                  <TableCell className="tabular text-[12px] text-foreground">{obs.score}/100</TableCell>
-                  <TableCell><RiskBadge risk={obs.demoRisk} /></TableCell>
-                  <TableCell className="text-right text-[13px] text-muted-foreground max-md:hidden"><RelativeTime value={obs.date} /></TableCell>
-                </TableRow>
-              ))}
+              {DEMO_OBSERVATIONS.map((obs) => {
+                const location = DEMO_LOCATIONS.find(item => item.name === obs.locationName);
+                const href = location ? `/risk-map?loc=${location.id}` : "/risk-map";
+                return (
+                  <TableRow
+                    key={obs.id}
+                    className="relative hover:bg-surface-3"
+                  >
+                    <TableCell>
+                      <Link href={href} className="text-sm font-medium hover:underline after:absolute after:inset-0">{obs.locationName}</Link>
+                      <p className="text-[13px] text-muted-foreground">{obs.province}</p>
+                      <p className="hidden text-[13px] text-muted-foreground max-md:block"><RelativeTime value={obs.date} /></p>
+                    </TableCell>
+                    <TableCell className="tabular text-[12px] text-foreground">{obs.score}/100</TableCell>
+                    <TableCell><RiskBadge risk={obs.demoRisk} /></TableCell>
+                    <TableCell className="text-right text-[13px] text-muted-foreground max-md:hidden"><RelativeTime value={obs.date} /></TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </Card>
@@ -220,7 +224,7 @@ export default function OverviewPage() {
                   key={event.year}
                   type="button"
                   onClick={() => router.push(`/historical-floods?year=${event.year}`)}
-                  className="group relative block w-full text-left max-md:min-h-0 max-md:py-1"
+                  className="group relative block w-full text-left max-md:min-h-11 max-md:py-1"
                 >
                   <span className="absolute -left-[14px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary/70 transition-colors group-hover:bg-primary" />
                   <p className="text-[12px] font-medium tabular text-foreground transition-colors group-hover:text-primary max-md:text-[13px]">{event.year}</p>
@@ -231,7 +235,7 @@ export default function OverviewPage() {
             <button
               type="button"
               onClick={() => router.push("/historical-floods")}
-              className="mt-4 inline-flex items-center text-[13px] font-medium text-primary hover:underline max-md:mt-1 max-md:min-h-0 max-md:px-1"
+              className="mt-4 inline-flex items-center text-[13px] font-medium text-primary hover:underline max-md:mt-1 max-md:min-h-11 max-md:px-1"
             >
               Open archive →
             </button>

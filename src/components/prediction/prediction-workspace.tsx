@@ -223,15 +223,6 @@ export function PredictionWorkspace() {
       const result = await api.assess({ ...req, includeExplanation: true });
       if (requestId !== activeRequestRef.current) return;
       setOutcome(result);
-      if (result.status === "success") {
-        toast.success(result.meta.isMock ? "Demo assessment complete" : "Assessment complete", {
-          description: `${result.location.tehsilName} · tehsil-level historical flood frequency.`,
-        });
-      } else {
-        toast.info("Outside current coverage", {
-          description: "This point is not inside a covered tehsil.",
-        });
-      }
     } catch (err) {
       if (requestId !== activeRequestRef.current) return;
       if (
@@ -241,10 +232,10 @@ export function PredictionWorkspace() {
       ) {
         form.setError(err.field, { type: "server", message: err.message });
         setError({ title: "Invalid coordinates", message: err.message });
-        toast.error("Invalid coordinates", { description: err.message });
+
       } else {
         setError(classifyFailure(err));
-        toast.error("Assessment failed", { description: "See the result panel for details." });
+
       }
     } finally {
       if (requestId === activeRequestRef.current) {
@@ -370,7 +361,7 @@ export function PredictionWorkspace() {
   const isMockData = outcome?.status === "success" ? outcome.meta.isMock : IS_DEMO_MODE;
   const subtitle = isMockData
     ? "Tehsil-level assessment · demo data"
-    : "Tehsil-level historical flood-frequency assessment";
+    : "Historical flood frequency by tehsil";
 
 
   const resultRef = useRef<HTMLDivElement>(null);
@@ -445,11 +436,11 @@ export function PredictionWorkspace() {
                     placeholder="e.g. 27.7052"
                     aria-invalid={Boolean(latitudeError)}
                     aria-describedby={latitudeDescribedBy}
-                    {...form.register("latitude")}
+                    {...form.register("latitude", { onChange: () => setPreset("") })}
                     className="h-11 font-mono text-sm"
                   />
                   {latitudeError && (
-                    <p id="latitude-error" className="text-xs text-destructive">
+                    <p role="alert" id="latitude-error" className="text-xs text-destructive">
                       {latitudeError}
                     </p>
                   )}
@@ -466,11 +457,11 @@ export function PredictionWorkspace() {
                     placeholder="e.g. 68.8574"
                     aria-invalid={Boolean(longitudeError)}
                     aria-describedby={longitudeDescribedBy}
-                    {...form.register("longitude")}
+                    {...form.register("longitude", { onChange: () => setPreset("") })}
                     className="h-11 font-mono text-sm"
                   />
                   {longitudeError && (
-                    <p id="longitude-error" className="text-xs text-destructive">
+                    <p role="alert" id="longitude-error" className="text-xs text-destructive">
                       {longitudeError}
                     </p>
                   )}
@@ -532,11 +523,6 @@ export function PredictionWorkspace() {
         <div tabIndex={-1} ref={resultRef} className="scroll-mt-20 focus:outline-none">
           <div className="mb-3 flex items-center justify-between gap-3 max-md:mb-2 max-md:flex-wrap max-md:gap-1">
             <h2 className="fg-section-title">Assessment result</h2>
-            {outcome?.status === "success" && (
-              <span className="text-sm text-muted-foreground">
-                {outcome.meta.isMock ? "Demo result" : "Tehsil-level result"} · {outcome.meta.observationPeriod}
-              </span>
-            )}
           </div>
           <div aria-live="polite" aria-busy={loading}>
             {loading ? (
@@ -547,7 +533,7 @@ export function PredictionWorkspace() {
                 <LoadingSkeleton variant="table" />
               </div>
             ) : error ? (
-              <Card className="p-5 max-md:p-4">
+              <Card role="alert" className="p-5 max-md:p-4">
                 <div className="flex items-start gap-3">
                   <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
                   <div className="min-w-0 flex-1">

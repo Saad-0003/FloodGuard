@@ -28,7 +28,7 @@ import { DEMO_LOCATIONS } from "@/data/locations";
 import { MAP_STYLES, MAP_STYLE_LABELS, PAKISTAN_CENTER, resolveTileProvider } from "@/lib/map-config";
 import { RISK_COLORS, cn, scoreFromRisk } from "@/lib/utils";
 import type {
-  ActiveSelection, FocusArea, GeoJSONFeature, Location, MapLayerId, MapMarker, MapStyle,
+  TehsilSummariesResult, ActiveSelection, FocusArea, GeoJSONFeature, Location, MapLayerId, MapMarker, MapStyle,
 } from "@/lib/types";
 
 export interface MapApi {
@@ -41,6 +41,8 @@ export interface MapApi {
 }
 
 interface MapCanvasProps {
+  onTehsilSelect?: () => void;
+  summaries?: TehsilSummariesResult | null;
   point?: [number, number];
   mapStyle: MapStyle;
   onStyleChange: (style: MapStyle) => void;
@@ -75,16 +77,31 @@ function asGeoJson(features: GeoJSONFeature[]): GeoJsonObject {
 }
 
 /** Keep Leaflet in sync when the shell (sidebar, breakpoint) resizes the frame. */
-function ResizeBridge() {
+function ResizeBridge({fit}: {fit: boolean}) {
   const map = useMap();
 
   useEffect(() => {
     const container = map.getContainer();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => map.invalidateSize());
+    let followExtent = fit;
+    let sizing = false;
+    const stopFollowing = () => { if (!sizing) followExtent = false; };
+    function resize() {
+      sizing = true;
+      map.invalidateSize({animate: false});
+      if (followExtent) {
+        map.fitBounds([[23.5, 61], [37, 77]], {padding: [16, 16], maxZoom: 6, animate: false});
+      }
+      sizing = false;
+    }
+    resize();
+    map.on("dragstart zoomstart", stopFollowing);
+    const observer = new ResizeObserver(resize);
     observer.observe(container);
-    return () => observer.disconnect();
-  }, [map]);
+    return () => {
+      observer.disconnect();
+      map.off("dragstart zoomstart", stopFollowing);
+    };
+  }, [map, fit]);
 
   return null;
 }
@@ -246,7 +263,7 @@ function SelectedPoint({latitude, longitude}: {latitude: number; longitude: numb
 export default function MapCanvas({
   mapStyle, onStyleChange, layers, focusAreas, customMarkers, drawnShapes,
   selectedId, addMode, pickOnClick = false, drawMode, cluster, onClusterChange, compact = false,
-  point, initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
+  onTehsilSelect, summaries, point, initialCenter = PAKISTAN_CENTER, initialZoom = 5, externalSelection,
   mapApiRef, onMapClick, onMapInspect, onSelect, onShapeCreated, onDrawComplete, onCustomEdit, onCustomDelete,
 }: MapCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -275,8 +292,14 @@ export default function MapCanvas({
     [onSelect],
   );
 
-  const [legend, setLegend] = useState(true);
   const [assessment, setAssessment] = useState<MapAssessment>();
+  const tehsilCallback = useRef(onTehsilSelect);
+  tehsilCallback.current = onTehsilSelect;
+  const selectTehsil = useCallback((value: MapAssessment) => {
+    tehsilCallback.current?.();
+    setAssessment(value);
+  }, []);
+  const [legend, setLegend] = useState(true);
   useEffect(() => { if (!layers.tehsilAssessment) setAssessment(undefined); }, [layers.tehsilAssessment]);
   const boundaryStyle = useCallback((): L.PathOptions => ({
     color: "#64748b", weight: 1.2, opacity: 0.55, fillColor: "#94a3b8", fillOpacity: 0.025, dashArray: "5 5",
@@ -327,6 +350,7 @@ export default function MapCanvas({
       <MapContainer
         center={initialCenter}
         zoom={initialZoom}
+        zoomSnap={0.5}
         minZoom={3}
         maxZoom={19}
         zoomControl={false}
@@ -342,14 +366,14 @@ export default function MapCanvas({
           detectRetina={false}
         />
 
-        <ResizeBridge />
-        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} onMapInspect={onMapInspect} drawMode={drawMode} externalSelection={externalSelection} />
+        <ResizeBridge fit={initialCenter[0] === PAKISTAN_CENTER[0] && initialCenter[1] === PAKISTAN_CENTER[1] && initialZoom === 5} />
+        <MapBridge mapApiRef={mapApiRef} addMode={addMode} pickOnClick={pickOnClick} onMapClick={onMapClick} onMapInspect={coords => { setAssessment(undefined); onMapInspect?.(coords); }} drawMode={drawMode} externalSelection={externalSelection} />
         <DrawManager drawMode={drawMode} onShapeCreated={onShapeCreated} onDrawComplete={onDrawComplete} />
         <ScaleControl position="bottomleft" metric imperial={false} />
 
         <GeoJSON data={asGeoJson(SCHEMATIC_PROVINCE_BOUNDARIES.features)} style={boundaryStyle} onEachFeature={onBoundaryEach} />
 
-        {layers.tehsilAssessment && <TehsilAssessmentLayer selected={assessment?.point} onSelect={setAssessment} />}
+        {layers.tehsilAssessment && <TehsilAssessmentLayer selected={assessment?.point} onSelect={selectTehsil} summaries={summaries} />}
 
         {layers.susceptibility && (
           <>
@@ -488,7 +512,7 @@ export default function MapCanvas({
             position={[externalSelection.latitude, externalSelection.longitude]}
             icon={L.divIcon({
               className: "",
-              html: `<div class="fg-marker fg-marker--focus fg-marker--selected" style="background:${RISK_COLORS[externalSelection.demoRisk]}">S</div>`,
+              html: `<div class="fg-marker fg-marker--focus fg-marker--selected" style="background:${externalSelection.unassessed ? "#126899" : RISK_COLORS[externalSelection.demoRisk]}">S</div>`,
               iconSize: [24, 24],
               iconAnchor: [12, 12],
             })}
@@ -571,12 +595,12 @@ export default function MapCanvas({
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-8 left-3 z-[800] max-w-[calc(100%-5rem)] space-y-1 text-xs">
+      <div className={cn("pointer-events-none absolute bottom-8 left-3 z-[800] max-w-[calc(100%-5rem)] space-y-1 text-xs", compact && !pickOnClick && "max-sm:bottom-auto max-sm:top-16 max-sm:max-w-[45%]")}>
         {!compact && <button className="pointer-events-auto min-h-11 rounded-lg border bg-card px-3 md:hidden" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legend {legend ? "−" : "+"}</button>}
         <div className={cn("space-y-1", !legend && "max-md:hidden")}>
         {layers.tehsilAssessment && <div className="rounded-lg border bg-card px-3 py-2 shadow-sm">
-          <p className="mb-1 font-medium">{IS_DEMO_MODE ? "Sample frequency" : "Historical frequency"}</p>
-          <div className="flex gap-4">
+          <p className={cn("mb-1 font-medium", compact && "max-sm:sr-only")}>{IS_DEMO_MODE ? "Sample frequency" : "Historical frequency"}</p>
+          <div className={cn("flex gap-4", compact && "max-sm:flex-col max-sm:gap-1")}>
             {([1, 0] as const).map(id => <span key={id} className="flex items-center gap-1.5">
               <i className="size-2.5 rounded-full" style={{ background: FLOOD_CLASS_COLORS[id] }} />{id ? "Higher" : "Lower"}
             </span>)}
@@ -607,14 +631,14 @@ function AssessmentPanel({value: {point, period, mock}, close}: {value: MapAsses
   return (
     <section aria-label="Tehsil details" aria-live="polite"
       onKeyDown={event => { if (event.key === "Escape") close(); }}
-      className="absolute bottom-0 left-0 z-[980] max-h-[90%] w-full overflow-auto rounded-t-xl border bg-card p-4 text-sm shadow-float animate-in fade-in slide-in-from-bottom-2 duration-200 md:bottom-9 md:left-4 md:w-80 md:rounded-xl">
+      className="absolute bottom-6 left-0 z-[980] max-h-[90%] w-full overflow-auto rounded-t-xl border bg-card p-4 text-sm shadow-float animate-in fade-in slide-in-from-bottom-2 duration-200 md:bottom-9 md:left-4 md:w-80 md:rounded-xl">
       <button className="mx-auto block h-10 w-24 touch-none md:hidden" aria-expanded={expanded} aria-label="Toggle details"
         onPointerDown={e => { start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerUp={e => { if (Math.abs(e.clientY - start.current) > 25) setExpanded(e.clientY < start.current); }}
         onClick={e => { if (!e.detail || Math.abs(e.clientY - start.current) <= 25) setExpanded(!expanded); }}>
         <span className="mx-auto block h-1 w-10 rounded bg-muted-foreground" />
       </button>
-      <button autoFocus onClick={close} aria-label="Close tehsil details" className="absolute right-1 top-1 grid size-11 place-items-center"><X size={18} /></button>
+      <button onClick={close} aria-label="Close tehsil details" className="absolute right-1 top-1 grid size-11 place-items-center"><X size={18} /></button>
       <h2 className="pr-8 text-lg font-semibold">{point.tehsilName}</h2>
       <div className={expanded ? "" : "max-md:hidden"}>
       <p>{point.district} · {point.province}</p>

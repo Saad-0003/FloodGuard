@@ -11,15 +11,18 @@ import type { TehsilSummariesResult, TehsilSummary } from "@/lib/types";
 
 export type MapAssessment = { point: TehsilSummary; period: string; mock: boolean };
 
-export function TehsilAssessmentLayer({ selected, onSelect }: {
+export function TehsilAssessmentLayer({ selected, onSelect, summaries }: {
+  summaries?: TehsilSummariesResult | null;
   selected?: TehsilSummary;
   onSelect: (value: MapAssessment) => void;
 }) {
   const map = useMap();
   const [shape, setShape] = useState<GeoJsonObject>();
-  const [result, setResult] = useState<TehsilSummariesResult | null>(null);
+  const [fetched, setResult] = useState<TehsilSummariesResult | null>(null);
 
+  const result = summaries === undefined ? fetched : summaries;
   useEffect(() => {
+    if (summaries !== undefined) return;
     let cancelled = false;
     api
       .getTehsilSummaries()
@@ -36,7 +39,7 @@ export function TehsilAssessmentLayer({ selected, onSelect }: {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [summaries]);
 
 
   useEffect(() => {

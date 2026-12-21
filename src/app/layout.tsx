@@ -32,6 +32,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={`${geist.variable} ${geistMono.variable}`}>
+        {/* Re-map OSM land and water separately, preserving label luminance. */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <defs>
+            <filter id="atlas-night" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="
+                 .37 -.4225 -.5975 0 .691
+                -.19 -.455  -.055  0 .805
+                -.60 -.507   .327  0 .931
+                 0    0      0     1 0" />
+            </filter>
+          </defs>
+        </svg>
         <AppStoreProvider>
           <AppShell>{children}</AppShell>
         </AppStoreProvider>

@@ -70,7 +70,9 @@ export function ReportsWorkspace() {
     return true;
   }), [allReports, statusFilter, provinceFilter]);
 
-  const districts = DISTRICTS_BY_PROVINCE[province] ?? [];
+  const knownDistricts = DISTRICTS_BY_PROVINCE[province] ?? [];
+  const districts = customLocationName && district && !knownDistricts.includes(district)
+    ? [district, ...knownDistricts] : knownDistricts;
   const locations = DEMO_LOCATIONS.filter((l) => l.province === province);
   const selectedLocation = DEMO_LOCATIONS.find((l) => l.id === locationId);
   const locationName = selectedLocation?.name ?? customLocationName ?? "Demo location";
