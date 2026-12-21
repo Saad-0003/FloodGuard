@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ------------------------------------------------------------------
-   Night Survey — design tokens
+   Atlas — design tokens
    A calm map room after dark: layered graphite, fine hairlines, one
    cool water-blue signal, and risk colour reserved for risk meaning.
 ------------------------------------------------------------------- */
@@ -40,45 +40,45 @@
     --line: 200 14% 88%;
     --line-strong: 200 12% 80%;
 
-    --sidebar: 205 26% 8%;
-    --sidebar-foreground: 198 26% 93%;
-    --sidebar-muted: 197 12% 54%;
-    --sidebar-border: 201 24% 15.5%;
+    --sidebar: 210 35% 8%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-muted: 209 18% 68%;
+    --sidebar-border: 208 24% 20%;
     --sidebar-accent: 203 25% 16%;
 
     --fg-ease: cubic-bezier(0.2, 0, 0, 1);
   }
 
   .dark {
-    --background: 206 26% 5%;
-    --foreground: 198 26% 93%;
+    --background: 210 36% 5.5%;
+    --foreground: 210 40% 96%;
 
-    --card: 205 28% 10%;
-    --card-foreground: 198 26% 93%;
-    --popover: 203 27% 13%;
-    --popover-foreground: 198 26% 93%;
+    --card: 208 33% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 208 32% 15%;
+    --popover-foreground: 210 40% 96%;
 
-    --primary: 201 46% 61%;
+    --primary: 203 87% 64%;
     --primary-foreground: 200 56% 6%;
-    --secondary: 203 27% 13%;
-    --secondary-foreground: 198 26% 93%;
+    --secondary: 208 32% 15%;
+    --secondary-foreground: 210 40% 96%;
     --muted: 203 25% 12%;
-    --muted-foreground: 197 12% 54%;
+    --muted-foreground: 209 18% 68%;
     --accent: 203 25% 16%;
-    --accent-foreground: 198 26% 93%;
+    --accent-foreground: 210 40% 96%;
     --destructive: 0 67% 61%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 201 24% 15.5%;
-    --input: 203 22% 21%;
-    --ring: 201 46% 61%;
+    --border: 208 24% 20%;
+    --input: 206 20% 31%;
+    --ring: 203 87% 64%;
 
-    --surface-1: 205 26% 8%;
-    --surface-2: 205 28% 10%;
-    --surface-3: 203 27% 13%;
+    --surface-1: 210 35% 8%;
+    --surface-2: 208 33% 11%;
+    --surface-3: 208 32% 15%;
     --surface-4: 203 25% 16%;
-    --line: 201 24% 15.5%;
-    --line-strong: 203 22% 21%;
+    --line: 208 24% 20%;
+    --line-strong: 206 20% 31%;
   }
 
   * {
@@ -147,20 +147,20 @@
   }
 
   .fg-section-title {
-    @apply text-[13px] font-semibold tracking-tight text-foreground;
+    @apply text-lg font-semibold tracking-tight text-foreground;
   }
 
   .fg-muted {
-    @apply text-[12px] text-muted-foreground;
+    @apply text-sm text-muted-foreground;
   }
 
   /* Quiet label: title case, no tracked uppercase costume. */
   .fg-label {
-    @apply text-[11px] font-medium text-muted-foreground;
+    @apply text-[13px] font-medium text-muted-foreground;
   }
 
   .fg-mono {
-    @apply font-mono text-[11px] tracking-tight;
+    @apply font-mono text-[13px] tracking-tight;
   }
 
   .fg-panel {
@@ -176,7 +176,7 @@
   }
 
   .fg-chip {
-    @apply inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[11px] font-medium text-muted-foreground;
+    @apply inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-3 px-2 py-1 text-[13px] font-medium text-muted-foreground;
   }
 
   .fg-inset {
@@ -401,7 +401,7 @@
   }
 
   .fg-page-header h1 {
-    font-size: 1.125rem;
+    font-size: 1.5rem;
     line-height: 1.3;
   }
 
@@ -412,7 +412,7 @@
   }
 
   .fg-section-title {
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.35;
   }
 
@@ -424,7 +424,7 @@
 
   .fg-chip,
   .fg-mono {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
 
   /* Risk Map phone layout: fill the viewport below the sticky header. */
@@ -437,7 +437,7 @@
      Secondary/body text keeps its own 12–14px utilities. */
   [class*="text-[9px]"],
   [class*="text-[10px]"] {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.35;
   }
 }
@@ -484,4 +484,14 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@layer components {
+  .atlas-title { @apply text-2xl font-semibold tracking-tight md:text-3xl; }
+  .atlas-caption { @apply mt-1 text-sm leading-relaxed text-muted-foreground; }
+}
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+input, textarea { caret-color: hsl(var(--primary)); }
+@media (max-width: 767px) {
+  input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; }
 }
