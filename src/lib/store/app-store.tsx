@@ -24,7 +24,7 @@ export const DEFAULT_MAP_SETTINGS: MapSettings = {
     susceptibility: false,
     historicalExtent: false,
     rivers: false,
-    focusAreas: true,
+    focusAreas: false,
     customMarkers: true,
     population: false,
     buildings: false,

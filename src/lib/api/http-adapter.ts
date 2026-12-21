@@ -370,7 +370,7 @@ export type HttpFloodGuardApi = Pick<
  */
 export const httpApi: HttpFloodGuardApi = {
   async assess(req: AssessmentRequest): Promise<AssessmentOutcome> {
-    const raw = await fetchJson<unknown>(`${API_PREFIX}/assess`, {
+    const raw = await fetchJson<unknown>(`${API_PREFIX}/assess${req.includeExplanation ? "?include_explanation=true" : ""}`, {
       method: "POST",
       body: JSON.stringify({ latitude: req.latitude, longitude: req.longitude }),
     });

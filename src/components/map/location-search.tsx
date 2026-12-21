@@ -211,7 +211,7 @@ export function LocationSearch({
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={placeholder}
-          className={cn("border-line-strong bg-surface-2 pl-8 text-[12px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring", compact ? "h-8" : "")}
+          className={cn("border-line-strong bg-surface-2 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring", compact ? "h-9" : "")}
           aria-label="Search locations"
         />
       </div>

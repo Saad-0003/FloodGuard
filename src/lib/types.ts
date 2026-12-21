@@ -240,6 +240,7 @@ export interface ActiveSelection {
   demoRisk: RiskLevel;
   demoScore: number;
   notes?: string;
+  unassessed?: boolean;
   source: "focus" | "city" | "custom" | "search" | "infrastructure";
 }
 
@@ -298,6 +299,7 @@ export interface TehsilLocation {
 }
 
 export interface AssessmentRequest {
+  includeExplanation?: boolean;
   latitude: number;
   longitude: number;
 }

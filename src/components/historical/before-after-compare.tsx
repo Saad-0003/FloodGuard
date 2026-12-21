@@ -11,6 +11,7 @@ import {
   ScaleControl,
   TileLayer,
   Tooltip,
+  ZoomControl,
   useMap,
 } from "react-leaflet";
 import { Waves, WifiOff } from "lucide-react";
@@ -70,7 +71,7 @@ function MapFocus({ event }: { event: HistoricalEvent }) {
 
   useEffect(() => {
     const center = getEventMapCenter(event);
-    map.flyTo(center, getEventMapZoom(event), { duration: 0.6 });
+    map.flyTo(center, getEventMapZoom(event), { duration: 0.35, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   }, [event, map]);
 
   return null;
@@ -128,7 +129,8 @@ export function BeforeAfterCompare({
 
   return (
     <div className="space-y-3">
-      <div className="fg-map-frame relative h-[340px] w-full overflow-hidden rounded-xl border border-border bg-surface-3 sm:h-[430px] max-md:h-[min(38svh,240px)] max-md:min-h-[180px]">
+      <div data-basemap={mode === "street" ? "standard" : "satellite"}
+        className="fg-map-frame h-[clamp(270px,42svh,420px)] w-full overflow-hidden rounded-xl border bg-surface-3 lg:h-[clamp(280px,48vh,540px)]">
         <MapContainer
           center={center}
           zoom={zoom}
@@ -159,6 +161,7 @@ export function BeforeAfterCompare({
             />
           )}
 
+          <ZoomControl position="topright" />
           <MapFocus event={event} />
           <MapResizeBridge />
           <ScaleControl position="bottomleft" metric imperial={false} />
@@ -237,73 +240,56 @@ export function BeforeAfterCompare({
           ))}
         </MapContainer>
 
-        {mode === "satellite" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm max-md:left-2 max-md:top-2 max-md:max-w-[calc(100%-1rem)] max-md:truncate">
-            Satellite · Esri World Imagery
-          </span>
-        )}
-        {mode === "street" && (
-          <span className="pointer-events-none absolute left-3 top-3 z-[900] rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-foreground shadow-float backdrop-blur-sm max-md:left-2 max-md:top-2 max-md:max-w-[calc(100%-1rem)] max-md:truncate">
-            Street · OpenStreetMap
-          </span>
-        )}
-
         {showTileNotice && (
           <div
             role="status"
-            className="pointer-events-none absolute bottom-3 left-1/2 z-[900] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 rounded-md border border-border bg-surface-2/95 px-2.5 py-1.5 text-[10px] font-medium text-muted-foreground shadow-float backdrop-blur-sm"
+            className="pointer-events-none absolute bottom-10 left-1/2 z-[900] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 rounded-md border border-border bg-surface-2/95 px-2.5 py-1.5 text-xs font-medium text-muted-foreground shadow-float backdrop-blur-sm"
           >
             <WifiOff className="h-3 w-3 shrink-0 text-primary" />
-            <span className="truncate">Map tiles unavailable offline — frame kept.</span>
+            <span>Map tiles unavailable</span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground max-md:gap-2.5">
-        <span className="font-medium text-foreground">
-          {isArchive ? "Archive event markers" : "Sample event markers"}
-          <span className="font-normal text-muted-foreground">
-            {" "}· {points.length} shown
-            {showFlows && flows.length > 0 ? ` · ${flows.length} river ${flows.length === 1 ? "flow" : "flows"}` : ""}
-          </span>
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface-2 p-0.5">
-            {MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                aria-pressed={mode === item.id}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-3.5",
-                  mode === item.id
-                    ? "bg-primary/15 text-primary"
-                    : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowFlows((visible) => !visible)}
-            aria-pressed={showFlows}
-            title="Show upstream-to-downstream river flow paths"
-            className={cn(
-              "inline-flex items-center gap-1 rounded-lg border border-line-strong px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:px-3.5",
-              showFlows
-                ? "bg-primary/15 text-primary"
-                : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",
-            )}
-          >
-            <Waves className="h-3 w-3" />
-            River flow
-          </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-1 rounded-lg border border-line-strong bg-surface-2 p-0.5">
+          {MODES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setMode(item.id)}
+              aria-pressed={mode === item.id}
+              className={cn(
+                "flex min-h-11 flex-1 items-center justify-center rounded-md px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                mode === item.id
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
-        <span>{mode === "satellite" ? "Satellite basemap" : "OpenStreetMap basemap"}</span>
+        <button
+          type="button"
+          onClick={() => setShowFlows((visible) => !visible)}
+          aria-pressed={showFlows}
+          title="Show upstream-to-downstream river flow paths"
+          className={cn(
+            "inline-flex min-h-12 items-center justify-center gap-1 rounded-lg border border-line-strong px-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            showFlows
+              ? "bg-primary/15 text-primary"
+              : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",
+          )}
+        >
+          <Waves className="h-3 w-3" />
+          River flow
+        </button>
       </div>
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
+        {isArchive ? "Archive" : "Sample"} · {points.length} {points.length === 1 ? "marker" : "markers"}
+        {showFlows && flows.length > 0 && ` · ${flows.length} river ${flows.length === 1 ? "flow" : "flows"}`}
+      </p>
     </div>
   );
 }
