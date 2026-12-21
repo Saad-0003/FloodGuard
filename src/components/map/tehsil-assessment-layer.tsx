@@ -67,7 +67,7 @@ export function TehsilAssessmentLayer({ selected, onSelect }: {
       const markers = result.tehsils.map(point => {
         const color = colors[point.predictedClass];
         const marker = L.marker([point.latitude, point.longitude], {
-          title: point.tehsilName + " ? " + FLOOD_CLASS_LABELS[point.predictedClass],
+          title: point.tehsilName + " · " + FLOOD_CLASS_LABELS[point.predictedClass],
           icon: L.divIcon({ className: "atlas-point", iconSize: [24, 24], html: `<span style="background:${color}"></span>` }),
         });
         if (point.predictedClass === 1) higher.add(marker);

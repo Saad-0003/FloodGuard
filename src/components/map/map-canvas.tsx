@@ -556,7 +556,7 @@ export default function MapCanvas({
       </div>
 
       <div className="pointer-events-none absolute bottom-8 left-3 z-[800] max-w-[calc(100%-5rem)] space-y-1 text-xs">
-        {!compact && <button className="pointer-events-auto min-h-11 rounded-lg border bg-card px-3 md:hidden" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legend {legend ? "?" : "+"}</button>}
+        {!compact && <button className="pointer-events-auto min-h-11 rounded-lg border bg-card px-3 md:hidden" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legend {legend ? "−" : "+"}</button>}
         <div className={cn("space-y-1", !legend && "max-md:hidden")}>
         {layers.tehsilAssessment && <div className="rounded-lg border bg-card px-3 py-2 shadow-sm">
           <p className="mb-1 font-medium">{IS_DEMO_MODE ? "Sample frequency" : "Historical frequency"}</p>
@@ -568,10 +568,10 @@ export default function MapCanvas({
         </div>}
         {(layers.focusAreas || layers.susceptibility) && <div className="rounded-lg border bg-card p-2">Demo risk<RiskLegend compact /></div>}
         {(layers.rivers || layers.population || layers.buildings || layers.infrastructure || layers.historicalExtent) &&
-          <p className="rounded-lg bg-card p-2">Demo ? {[
+          <p className="rounded-lg bg-card p-2">Demo · {[
             layers.rivers && "Rivers", layers.population && "Population", layers.buildings && "Buildings",
             layers.infrastructure && "Infrastructure", layers.historicalExtent && "Historical extent",
-          ].filter(Boolean).join(" ? ")}</p>}
+          ].filter(Boolean).join(" · ")}</p>}
       </div>
       </div>
       {assessment && <AssessmentPanel value={assessment} close={() => setAssessment(undefined)} />}
@@ -601,13 +601,13 @@ function AssessmentPanel({value: {point, period, mock}, close}: {value: MapAsses
       <button autoFocus onClick={close} aria-label="Close tehsil details" className="absolute right-1 top-1 grid size-11 place-items-center"><X size={18} /></button>
       <h2 className="pr-8 text-lg font-semibold">{point.tehsilName}</h2>
       <div className={expanded ? "" : "max-md:hidden"}>
-      <p>{point.district} ? {point.province}</p>
-      <p className="mt-1 font-mono text-xs text-muted-foreground">{point.latitude.toFixed(4)}? N ? {point.longitude.toFixed(4)}? E</p>
+      <p>{point.district} · {point.province}</p>
+      <p className="mt-1 font-mono text-xs text-muted-foreground">{point.latitude.toFixed(4)}° N · {point.longitude.toFixed(4)}° E</p>
       <p className="mt-3 flex items-center gap-2 font-semibold">
         <i className="size-3 rounded-full" style={{background: FLOOD_CLASS_COLORS[point.predictedClass]}} />
         {FLOOD_CLASS_LABELS[point.predictedClass]}
       </p>
-      <p className="my-2 text-xs leading-relaxed text-muted-foreground">{mock && "Sample ? "}{period} ? Model score {point.modelScoreHighFrequency.toFixed(4)}. {TEHSIL_LAYER_SCOPE_WARNING}</p>
+      <p className="my-2 text-xs leading-relaxed text-muted-foreground">{mock && "Sample · "}{period} · Model score {point.modelScoreHighFrequency.toFixed(4)}. {TEHSIL_LAYER_SCOPE_WARNING}</p>
       <Button asChild className="w-full"><Link href={`/ai-prediction?${query}`}>View full assessment</Link></Button>
       <Button asChild variant="ghost" className="mt-1 w-full"><Link href={`/reports?${query}`}>Generate report</Link></Button>
       </div>

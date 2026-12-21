@@ -258,9 +258,9 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
     <div className={cn("fg-map-frame fg-risk-map-fill flex h-[calc(100vh-3.5rem)] min-h-[450px] flex-col", className)}>
       <div className="relative z-10 flex flex-wrap items-center gap-2 border-b bg-surface-1 p-2 md:px-4">
         <div className="w-full md:hidden">
-          <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district?" compact showOnlineOption />
+          <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district…" compact showOnlineOption />
         </div>
-        <span className="mr-auto hidden text-sm text-muted-foreground md:block">Historical flood frequency ? 2022?2025</span>
+        <span className="mr-auto hidden text-sm text-muted-foreground md:block">Historical flood frequency · 2022–2025</span>
         <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="max-md:flex-1">
           <SlidersHorizontal /> Layers
         </Button>
