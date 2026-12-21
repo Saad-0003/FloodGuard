@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CircleMarker, Popup } from "react-leaflet";
+import L from "leaflet";
+import { GeoJSON, useMap } from "react-leaflet";
+import type { GeoJsonObject } from "geojson";
 import { toast } from "sonner";
-import { FLOOD_CLASS_COLORS, FLOOD_CLASS_LABELS, TEHSIL_LAYER_SCOPE_WARNING } from "@/data/modelInfo";
+import { FLOOD_CLASS_COLORS as colors, FLOOD_CLASS_LABELS } from "@/data/modelInfo";
 import { api } from "@/lib/api";
 import type { TehsilSummariesResult, TehsilSummary } from "@/lib/types";
 
-/**
- * Real Level 1 tehsil-assessment layer.
- * Colours one centroid per tehsil by the Decision Tree's predicted historical
- * flood-frequency class. Popups state the whole-tehsil scope warning.
- * In demo mode the mock adapter supplies clearly-mock tehsils.
- */
-export function TehsilAssessmentLayer() {
-  const router = useRouter();
+export type MapAssessment = { point: TehsilSummary; period: string; mock: boolean };
+
+export function TehsilAssessmentLayer({ selected, onSelect }: {
+  selected?: TehsilSummary;
+  onSelect: (value: MapAssessment) => void;
+}) {
+  const map = useMap();
+  const [shape, setShape] = useState<GeoJsonObject>();
   const [result, setResult] = useState<TehsilSummariesResult | null>(null);
 
   useEffect(() => {
@@ -37,66 +38,64 @@ export function TehsilAssessmentLayer() {
     };
   }, []);
 
-  if (!result) return null;
 
-  return (
-    <>
-      {result.tehsils.map((tehsil: TehsilSummary) => {
-        const color = FLOOD_CLASS_COLORS[tehsil.predictedClass];
-        const lat = tehsil.latitude;
-        const lng = tehsil.longitude;
-        return (
-          <CircleMarker
-            key={tehsil.tehsilCode}
-            center={[lat, lng]}
-            radius={5}
-            pathOptions={{
-              color: "#0d151b",
-              weight: 1,
-              fillColor: color,
-              fillOpacity: 0.88,
-            }}
-          >
-            <Popup>
-              <div className="w-64 p-1 text-xs max-md:w-full max-md:p-0">
-                <p className="font-semibold text-foreground max-md:break-words max-md:pr-10">{tehsil.tehsilName}</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground max-md:break-words">
-                  {tehsil.district} · {tehsil.province} · {tehsil.tehsilCode}
-                </p>
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-foreground">
-                  <span
-                    className="inline-block h-2 w-2 shrink-0 rounded-sm"
-                    style={{ backgroundColor: color }}
-                    aria-hidden
-                  />
-                  {FLOOD_CLASS_LABELS[tehsil.predictedClass]}
-                </p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Model score: <span className="tabular text-foreground">{tehsil.modelScoreHighFrequency.toFixed(4)}</span>
-                </p>
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  {result.observationPeriod} · {result.modelName}
-                  {result.isMock ? " · demo mock" : ""}
-                </p>
-                <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-                  {TEHSIL_LAYER_SCOPE_WARNING}
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    router.push(
-                      `/ai-prediction?lat=${lat}&lng=${lng}&name=${encodeURIComponent(tehsil.tehsilName)}`,
-                    )
-                  }
-                  className="mt-2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground max-md:inline-flex max-md:min-h-11 max-md:w-full max-md:items-center max-md:justify-center max-md:px-3 max-md:text-[12px]"
-                >
-                  Assess this point
-                </button>
-              </div>
-            </Popup>
-          </CircleMarker>
-        );
-      })}
-    </>
-  );
+  useEffect(() => {
+    if (!result) return;
+    let cancelled = false;
+    let group: L.MarkerClusterGroup | undefined;
+    void import("leaflet.markercluster").then(() => {
+      if (cancelled) return;
+      const higher = new Set<L.Marker>();
+      group = L.markerClusterGroup({
+        animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+        showCoverageOnHover: false,
+        maxClusterRadius: 54,
+        disableClusteringAtZoom: 9,
+        iconCreateFunction(cluster) {
+          const members = cluster.getAllChildMarkers();
+          const count = members.length;
+          const high = members.filter(m => higher.has(m)).length;
+          const size = Math.min(48, 28 + Math.sqrt(count) * 2);
+          const label = high + " higher, " + (count - high) + " lower";
+          return L.divIcon({
+            className: "atlas-cluster",
+            iconSize: [size, size],
+            html: `<span title="${label}" aria-label="${label}" style="background:conic-gradient(${colors[1]} ${100 * high / count}%,${colors[0]} 0)"><b>${count}</b></span>`,
+          });
+        },
+      });
+      const markers = result.tehsils.map(point => {
+        const color = colors[point.predictedClass];
+        const marker = L.marker([point.latitude, point.longitude], {
+          title: point.tehsilName + " ? " + FLOOD_CLASS_LABELS[point.predictedClass],
+          icon: L.divIcon({ className: "atlas-point", iconSize: [24, 24], html: `<span style="background:${color}"></span>` }),
+        });
+        if (point.predictedClass === 1) higher.add(marker);
+        marker.on("click", () => {
+          onSelect({point, period: result.observationPeriod, mock: Boolean(result.isMock)});
+          map.panTo(marker.getLatLng(), {animate: !matchMedia("(prefers-reduced-motion: reduce)").matches});
+        });
+        return marker;
+      });
+      group.addLayers(markers);
+      map.addLayer(group);
+    });
+    return () => {
+      cancelled = true;
+      if (group) map.removeLayer(group);
+    };
+  }, [map, result, onSelect]);
+
+  useEffect(() => {
+    setShape(undefined);
+    if (!selected) return;
+    let active = true;
+    void api.getTehsilGeometry(selected.tehsilCode).then(feature => {
+      if (active) setShape(feature as unknown as GeoJsonObject);
+    }).catch(() => { if (active) toast.info("Boundary unavailable for this tehsil."); });
+    return () => { active = false; };
+  }, [selected]);
+
+  return selected && shape ? <GeoJSON key={selected.tehsilCode} data={shape} interactive={false}
+    style={{color: colors[selected.predictedClass], weight: 3, fillOpacity: 0.25}} /> : null;
 }

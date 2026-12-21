@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Eye, FileBarChart, FileText, MapPinned, RotateCcw, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +74,21 @@ export function ReportsWorkspace() {
   const locations = DEMO_LOCATIONS.filter((l) => l.province === province);
   const selectedLocation = DEMO_LOCATIONS.find((l) => l.id === locationId);
   const locationName = selectedLocation?.name ?? customLocationName ?? "Demo location";
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const latitude = Number(query.get("lat"));
+    const longitude = Number(query.get("lng"));
+    const name = query.get("name");
+    if (!name || !(latitude >= 23 && latitude <= 38 && longitude >= 60 && longitude <= 78)) return;
+    setLatitude(latitude.toFixed(5));
+    setLongitude(longitude.toFixed(5));
+    setLocationId("custom-picked");
+    setCustomLocationName(name);
+    setTehsil(name);
+    setProvince(query.get("province") ?? "");
+    setDistrict(query.get("district") ?? "");
+  }, []);
 
   function applyDemoLocation(location: Location) {
     setProvince(location.province);

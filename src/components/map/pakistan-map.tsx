@@ -21,6 +21,7 @@ import { MapLayerControl } from "@/components/map/map-layer-control";
 import { CustomMarkerForm } from "@/components/map/custom-marker-form";
 import { LocationSearch } from "@/components/map/location-search";
 import { RiskBadge } from "@/components/common/risk-badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RiskLegend } from "@/components/common/risk-legend";
 import { FOCUS_AREAS } from "@/data/focusAreas";
 import { DEMO_LOCATIONS, DISTRICTS_BY_PROVINCE, PROVINCES } from "@/data/locations";
@@ -66,6 +67,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
   const [showAll, setShowAll] = useState(true);
   const [selection, setSelection] = useState<ActiveSelection | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addMode, setAddMode] = useState(false);
   const [drawMode, setDrawMode] = useState<"circle" | "polygon" | null>(null);
@@ -247,43 +249,26 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             else router.push(`/risk-map?loc=${item.id}&lat=${item.latitude}&lng=${item.longitude}&name=${encodeURIComponent(item.name)}&province=${encodeURIComponent(item.province)}`);
           }}
         />
-        <div className="pointer-events-none absolute left-3 top-3 z-[900] max-w-[calc(100%-4.5rem)] rounded-lg border border-border bg-surface-2/90 px-3 py-2 backdrop-blur-sm max-md:left-2 max-md:top-2 max-md:max-w-[calc(100%-4rem)] max-md:px-2 max-md:py-1.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[10px] font-medium text-muted-foreground">Risk</span>
-            {RISK_ORDER.map((risk) => (
-              <span key={risk} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-sm" style={{ backgroundColor: RISK_COLORS[risk] }} aria-hidden />
-                {risk}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="pointer-events-none absolute bottom-8 left-3 z-[900] max-w-[calc(100%-1.5rem)] rounded-md border border-border bg-surface-2/90 px-2.5 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-md:bottom-2.5 max-md:left-2 max-md:max-w-[calc(100%-1rem)] max-md:px-2 max-md:leading-snug">
-          {onMapClick || onPreviewSelect
-            ? "Click the map to pick a point, or click a marker"
-            : "Click a marker to open the full demo map"}
-        </div>
       </div>
     );
   }
 
   /* ----------------------------- Full variant ---------------------------- */
   return (
-    <div className={cn("fg-map-frame fg-risk-map-fill flex h-[calc(100vh-3.5rem)] min-h-[600px] flex-col max-md:h-auto", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 lg:px-5 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:px-3 max-md:py-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground max-md:text-[20px]">Risk map</h1>
-          </div>
-          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-            Pakistan · tehsil-level Level 1 predictions · other overlays demo · not live data
-          </p>
+    <div className={cn("fg-map-frame fg-risk-map-fill flex h-[calc(100vh-3.5rem)] min-h-[450px] flex-col", className)}>
+      <div className="relative z-10 flex flex-wrap items-center gap-2 border-b bg-surface-1 p-2 md:px-4">
+        <div className="w-full md:hidden">
+          <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district?" compact showOnlineOption />
         </div>
-
-        <div className="fg-no-scrollbar flex flex-wrap items-center gap-1.5 max-md:w-full max-md:flex-nowrap max-md:gap-2 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-1 [&>button]:max-md:shrink-0">
-          <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="lg:hidden">
-            <SlidersHorizontal className="h-3.5 w-3.5" /> Controls
-          </Button>
+        <span className="mr-auto hidden text-sm text-muted-foreground md:block">Historical flood frequency ? 2022?2025</span>
+        <Button variant="outline" size="sm" onClick={() => setSidebarOpen(true)} className="max-md:flex-1">
+          <SlidersHorizontal /> Layers
+        </Button>
+        <Popover open={toolsOpen} onOpenChange={setToolsOpen}>
+          <PopoverTrigger asChild>
+            <Button variant={addMode || drawMode ? "default" : "outline"} size="sm" className="max-md:flex-1"><Pencil /> Tools</Button>
+          </PopoverTrigger>
+          <PopoverContent onClick={() => setToolsOpen(false)} align="end" className="grid grid-cols-2 gap-2 p-2">
           <Button variant="default" size="sm" onClick={() => { setAddMode((v) => !v); setDrawMode(null); setPickedPoint(null); }} className={addMode ? "ring-2 ring-ring/40 ring-offset-2 ring-offset-card" : undefined}>
             <Plus className="h-3.5 w-3.5" /> {addMode ? "Click map" : "Add marker"}
           </Button>
@@ -294,59 +279,19 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
             <Crosshair className="h-3.5 w-3.5" /> Polygon
           </Button>
           <Button variant={highlightMode ? "default" : "outline"} size="sm" onClick={() => setHighlightMode((v) => !v)} title="Highlight mode selects without opening the detail drawer" aria-label={highlightMode ? "Disable highlight mode" : "Enable highlight mode"}>
-            <Sparkles className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Highlight</span>
+            <Sparkles className="h-3.5 w-3.5" /> <span className="inline">Highlight</span>
           </Button>
           <Button variant="outline" size="sm" onClick={() => mapApiRef.current?.fitPakistan()} aria-label="Fit Pakistan to view" title="Fit Pakistan to view">
-            <MapPin className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Fit Pakistan</span>
+            <MapPin className="h-3.5 w-3.5" /> <span className="inline">Fit Pakistan</span>
           </Button>
           <Button variant="outline" size="sm" onClick={clearSelection} disabled={!selection} aria-label="Clear selection" title="Clear selection">
-            <X className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Clear</span>
+            <X className="h-3.5 w-3.5" /> <span className="inline">Clear</span>
           </Button>
-        </div>
+          </PopoverContent>
+        </Popover>
       </div>
-
-      <div className="hidden border-b border-border bg-card px-3 py-2 max-md:block">
-        <LocationSearch onSelect={handleSearchSelect} placeholder="Search city or district…" compact showOnlineOption />
-      </div>
-
       <div className="flex min-h-0 flex-1">
-        <aside className="fg-scrollbar hidden w-[286px] shrink-0 overflow-y-auto border-r border-border bg-card lg:block">
-          <MapSidebarContent
-            province={province} setProvince={setProvince}
-            district={district} setDistrict={setDistrict}
-            districts={districts}
-            risk={risk} setRisk={setRisk}
-            showAll={showAll} setShowAll={setShowAll}
-            filteredFocusAreas={filteredFocusAreas}
-            onFocusArea={(area) => {
-              handleSelect({
-                id: area.id, name: area.name, province: area.province,
-                latitude: area.latitude, longitude: area.longitude,
-                demoRisk: area.demoRisk, demoScore: area.demoSusceptibility, source: "focus",
-              });
-              mapApiRef.current?.flyTo(area.latitude, area.longitude, 8);
-            }}
-            onSearchSelect={handleSearchSelect}
-            customMarkers={customMarkers}
-            drawnShapes={drawnShapes}
-            drawnCount={drawnShapes.length}
-            onEditMarker={openEdit}
-            onDeleteMarker={(id) => {
-              deleteCustomMarker(id);
-              toast.success("Demo marker removed");
-            }}
-            onResetMarkers={() => {
-              resetCustomMarkers();
-              clearDrawnShapes();
-              toast.success("Demo annotations reset", { description: "All locally saved markers and shapes were cleared." });
-            }}
-            onDeleteShape={deleteDrawnShape}
-            onClearShapes={() => { clearDrawnShapes(); toast.success("Drawn shapes cleared"); }}
-            onEnableLayer={(id) => setLayerVisibility(id, true)}
-          />
-        </aside>
-
-        <div className="relative min-w-0 flex-1 p-3 max-md:min-h-[360px] max-md:p-0">
+        <div className="relative min-w-0 flex-1">
           <MapCanvas {...layerProps} />
           {pickedPoint && (
             <div className="absolute bottom-8 left-1/2 z-[950] w-[min(92%,380px)] -translate-x-1/2 rounded-xl border border-border bg-surface-2/95 p-3 shadow-float backdrop-blur-md max-md:bottom-3 max-md:left-2 max-md:right-2 max-md:w-auto max-md:translate-x-0">
@@ -387,7 +332,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </div>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
+        <SheetContent side="right" className="w-full max-md:top-auto max-md:h-auto max-md:max-h-[80dvh] max-md:rounded-t-xl md:max-w-md">
           <SheetHeader className="border-b border-border">
             <SheetTitle>Location dossier</SheetTitle>
             <p className="text-[11px] text-muted-foreground">Demo annotation · {selection?.source ?? "—"}</p>
@@ -452,7 +397,7 @@ export function PakistanMap({ variant = "full", className, heightClassName = "h-
       </Sheet>
 
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-[310px] p-0 max-md:w-[min(90vw,360px)]">
+        <SheetContent side="left" className="w-[350px] p-0 max-md:inset-x-0 max-md:top-auto max-md:h-[78dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-xl max-md:data-[state=open]:slide-in-from-bottom max-md:data-[state=open]:slide-in-from-left-0">
           <SheetHeader className="sr-only"><SheetTitle>Map controls</SheetTitle></SheetHeader>
           <div className="fg-scrollbar h-full overflow-y-auto p-3">
             <MapSidebarContent
@@ -528,7 +473,8 @@ function MapSidebarContent({
   const visibleMarkers = customMarkers.filter((m) => m.name.toLowerCase().includes(markerQuery.toLowerCase()));
 
   return (
-    <div className="space-y-4 p-4 max-md:p-3">
+    <div className="space-y-4 p-2 pt-9">
+      <MapLayerControl />
       <div>
         <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Search className="h-3.5 w-3.5" /> Search location
@@ -538,7 +484,7 @@ function MapSidebarContent({
 
       <div className="rounded-lg border border-border bg-surface-3 px-3 py-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-medium text-muted-foreground">Risk bands</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Illustrative risk bands</p>
           <span className="text-[10px] text-muted-foreground">Demo</span>
         </div>
         <RiskLegend compact className="mt-2" />
@@ -600,7 +546,7 @@ function MapSidebarContent({
       </div>
 
       <div className="border-t border-border pt-5">
-        <MapLayerControl />
+
       </div>
 
       <div className="border-t border-border pt-5">

@@ -240,7 +240,7 @@
 
 /* Daylight OSM tiles are toned down so the console stays in its night palette. */
 .dark [data-basemap="standard"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.66) contrast(0.95) saturate(0.45);
+  filter: invert(1) hue-rotate(172deg) saturate(0.72) brightness(0.86) contrast(0.85);
 }
 
 .leaflet-control-attribution {
@@ -429,8 +429,8 @@
 
   /* Risk Map phone layout: fill the viewport below the sticky header. */
   .fg-risk-map-fill {
-    min-height: calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    min-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: calc(100vh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: calc(100dvh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
   /* Phone meta floor: 9–10px steps up to 11px, 11px stays 11px.
@@ -495,3 +495,19 @@ input, textarea { caret-color: hsl(var(--primary)); }
 @media (max-width: 767px) {
   input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; }
 }
+
+.atlas-cluster span, .atlas-cluster b, .atlas-point {
+  display: grid;
+  place-items: center;
+}
+.atlas-cluster span, .atlas-cluster b {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.atlas-cluster span {
+  padding: 4px;
+  box-shadow: 0 2px 6px #07121c66;
+}
+.atlas-cluster b { background: #131d26; color: white; font: 600 13px var(--font-geist-sans); }
+.atlas-point span { width: 14px; height: 14px; border: 2px solid #131d26; border-radius: 50%; }

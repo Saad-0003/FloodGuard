@@ -32,7 +32,7 @@ export function MapLayerControl({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-3", className)}>
       <div className="flex items-center justify-between border-b border-border pb-2">
-        <p className="text-[11px] font-medium text-muted-foreground">Map layers</p>
+        <p className="text-[13px] font-medium text-muted-foreground">Map layers</p>
         <Layers3 className="h-3.5 w-3.5 text-muted-foreground" />
       </div>
 
@@ -43,7 +43,7 @@ export function MapLayerControl({ className }: { className?: string }) {
           return (
             <label key={layer.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-accent/60 max-md:min-h-11 max-md:px-2 max-md:py-2.5">
               <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-foreground">{layer.label}</span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{layer.label}</span>
               <span className="shrink-0 text-[10px] text-muted-foreground/80">{layer.hint}</span>
               <Switch
                 checked={checked}

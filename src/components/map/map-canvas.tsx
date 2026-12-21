@@ -8,12 +8,16 @@ import {
 } from "react-leaflet";
 import type { GeoJsonObject } from "geojson";
 import {
-  Circle as CircleIcon, Layers, Maximize2, Minus, Move3d, Plus,
+  X, Layers, Maximize2, Minus, Move3d, Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ClusterLayer } from "@/components/map/cluster-layer";
 import { FocusAreaMarker } from "@/components/map/focus-area-marker";
-import { TehsilAssessmentLayer } from "@/components/map/tehsil-assessment-layer";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { RiskLegend } from "@/components/common/risk-legend";
+import { FLOOD_CLASS_COLORS, FLOOD_CLASS_LABELS, TEHSIL_LAYER_SCOPE_WARNING } from "@/data/modelInfo";
+import { TehsilAssessmentLayer, type MapAssessment } from "@/components/map/tehsil-assessment-layer";
 import { IS_DEMO_MODE } from "@/lib/api";
 import { DEMO_INFRASTRUCTURE, FOCUS_AREAS } from "@/data/focusAreas";
 import {
@@ -114,8 +118,8 @@ function MapBridge({
 
   useEffect(() => {
     mapApiRef.current = {
-      flyTo: (lat, lng, zoom) => map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 7), { duration: 0.9 }),
-      fitPakistan: () => map.flyToBounds([[23.5, 61], [37, 77]], { duration: 0.9, padding: [20, 20] }),
+      flyTo: (lat, lng, zoom) => map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 7), { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches }),
+      fitPakistan: () => map.flyToBounds([[23.5, 61], [37, 77]], { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches, padding: [20, 20] }),
       zoomIn: () => map.zoomIn(),
       zoomOut: () => map.zoomOut(),
       getContainer: () => map.getContainer(),
@@ -126,7 +130,7 @@ function MapBridge({
 
   useEffect(() => {
     if (!externalSelection) return;
-    map.flyTo([externalSelection.latitude, externalSelection.longitude], Math.max(map.getZoom(), 7), { duration: 1 });
+    map.flyTo([externalSelection.latitude, externalSelection.longitude], Math.max(map.getZoom(), 7), { duration: 0.45, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   }, [map, externalSelection]);
 
   return null;
@@ -256,6 +260,9 @@ export default function MapCanvas({
     [onSelect],
   );
 
+  const [legend, setLegend] = useState(true);
+  const [assessment, setAssessment] = useState<MapAssessment>();
+  useEffect(() => { if (!layers.tehsilAssessment) setAssessment(undefined); }, [layers.tehsilAssessment]);
   const boundaryStyle = useCallback((): L.PathOptions => ({
     color: "#64748b", weight: 1.2, opacity: 0.55, fillColor: "#94a3b8", fillOpacity: 0.025, dashArray: "5 5",
   }), []);
@@ -327,7 +334,7 @@ export default function MapCanvas({
 
         <GeoJSON data={asGeoJson(SCHEMATIC_PROVINCE_BOUNDARIES.features)} style={boundaryStyle} onEachFeature={onBoundaryEach} />
 
-        {layers.tehsilAssessment && <TehsilAssessmentLayer />}
+        {layers.tehsilAssessment && <TehsilAssessmentLayer selected={assessment?.point} onSelect={setAssessment} />}
 
         {layers.susceptibility && (
           <>
@@ -542,22 +549,68 @@ export default function MapCanvas({
         <OverlayButton label="Fit Pakistan" onClick={() => mapApiRef.current?.fitPakistan()}><Move3d className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
         {!compact && (
           <>
-            <OverlayButton label="Toggle marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
+            <OverlayButton label="Toggle demo marker clustering" active={cluster} onClick={() => onClusterChange(!cluster)}><Layers className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
             <OverlayButton label="Fullscreen map" onClick={toggleFullscreen}><Maximize2 className="h-4 w-4 max-md:h-5 max-md:w-5" /></OverlayButton>
           </>
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-3 z-[900] flex items-center gap-1.5 rounded-md border border-border bg-surface-2/90 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm max-md:bottom-2 max-md:left-2 max-md:max-w-[calc(100%-4rem)] max-md:truncate">
-        <CircleIcon className="h-3 w-3 text-primary" />
-        {layers.tehsilAssessment
-          ? IS_DEMO_MODE
-            ? "Tehsil layer · demo mock"
-            : "Tehsil layer: Level 1 model · other overlays demo"
-          : "Schematic overlays · demo"}
+      <div className="pointer-events-none absolute bottom-8 left-3 z-[800] max-w-[calc(100%-5rem)] space-y-1 text-xs">
+        {!compact && <button className="pointer-events-auto min-h-11 rounded-lg border bg-card px-3 md:hidden" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legend {legend ? "?" : "+"}</button>}
+        <div className={cn("space-y-1", !legend && "max-md:hidden")}>
+        {layers.tehsilAssessment && <div className="rounded-lg border bg-card px-3 py-2 shadow-sm">
+          <p className="mb-1 font-medium">{IS_DEMO_MODE ? "Sample frequency" : "Historical frequency"}</p>
+          <div className="flex gap-4">
+            {([1, 0] as const).map(id => <span key={id} className="flex items-center gap-1.5">
+              <i className="size-2.5 rounded-full" style={{ background: FLOOD_CLASS_COLORS[id] }} />{id ? "Higher" : "Lower"}
+            </span>)}
+          </div>
+        </div>}
+        {(layers.focusAreas || layers.susceptibility) && <div className="rounded-lg border bg-card p-2">Demo risk<RiskLegend compact /></div>}
+        {(layers.rivers || layers.population || layers.buildings || layers.infrastructure || layers.historicalExtent) &&
+          <p className="rounded-lg bg-card p-2">Demo ? {[
+            layers.rivers && "Rivers", layers.population && "Population", layers.buildings && "Buildings",
+            layers.infrastructure && "Infrastructure", layers.historicalExtent && "Historical extent",
+          ].filter(Boolean).join(" ? ")}</p>}
       </div>
+      </div>
+      {assessment && <AssessmentPanel value={assessment} close={() => setAssessment(undefined)} />}
 
       {(addMode || drawMode) && <div className="fg-map-crosshair pointer-events-none absolute inset-0 z-[600]" aria-hidden />}
     </div>
+  );
+}
+
+function AssessmentPanel({value: {point, period, mock}, close}: {value: MapAssessment; close: () => void}) {
+  const [expanded, setExpanded] = useState(true);
+  const start = useRef(0);
+  const query = new URLSearchParams({
+    lat: String(point.latitude), lng: String(point.longitude), name: point.tehsilName,
+    province: point.province, district: point.district,
+  });
+  return (
+    <section aria-label="Tehsil details" aria-live="polite"
+      onKeyDown={event => { if (event.key === "Escape") close(); }}
+      className="absolute bottom-0 left-0 z-[980] max-h-[90%] w-full overflow-auto rounded-t-xl border bg-card p-4 text-sm shadow-float animate-in fade-in slide-in-from-bottom-2 duration-200 md:bottom-9 md:left-4 md:w-80 md:rounded-xl">
+      <button className="mx-auto block h-10 w-24 touch-none md:hidden" aria-expanded={expanded} aria-label="Toggle details"
+        onPointerDown={e => { start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerUp={e => { if (Math.abs(e.clientY - start.current) > 25) setExpanded(e.clientY < start.current); }}
+        onClick={e => { if (!e.detail || Math.abs(e.clientY - start.current) <= 25) setExpanded(!expanded); }}>
+        <span className="mx-auto block h-1 w-10 rounded bg-muted-foreground" />
+      </button>
+      <button autoFocus onClick={close} aria-label="Close tehsil details" className="absolute right-1 top-1 grid size-11 place-items-center"><X size={18} /></button>
+      <h2 className="pr-8 text-lg font-semibold">{point.tehsilName}</h2>
+      <div className={expanded ? "" : "max-md:hidden"}>
+      <p>{point.district} ? {point.province}</p>
+      <p className="mt-1 font-mono text-xs text-muted-foreground">{point.latitude.toFixed(4)}? N ? {point.longitude.toFixed(4)}? E</p>
+      <p className="mt-3 flex items-center gap-2 font-semibold">
+        <i className="size-3 rounded-full" style={{background: FLOOD_CLASS_COLORS[point.predictedClass]}} />
+        {FLOOD_CLASS_LABELS[point.predictedClass]}
+      </p>
+      <p className="my-2 text-xs leading-relaxed text-muted-foreground">{mock && "Sample ? "}{period} ? Model score {point.modelScoreHighFrequency.toFixed(4)}. {TEHSIL_LAYER_SCOPE_WARNING}</p>
+      <Button asChild className="w-full"><Link href={`/ai-prediction?${query}`}>View full assessment</Link></Button>
+      <Button asChild variant="ghost" className="mt-1 w-full"><Link href={`/reports?${query}`}>Generate report</Link></Button>
+      </div>
+    </section>
   );
 }
