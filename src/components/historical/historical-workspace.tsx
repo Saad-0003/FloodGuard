@@ -5,21 +5,17 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
-  ChevronRight,
+  List,
   ExternalLink,
   Loader2,
   MapPinned,
   RotateCcw,
-  ShieldCheck,
-  Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/common/empty-state";
-import { StatCard } from "@/components/common/stat-card";
 import { HistoricalEventCard } from "@/components/historical/historical-event-card";
 import { HistoricalOfflineNotice } from "@/components/historical/historical-offline-notice";
 import { HISTORICAL_EVENTS } from "@/data/historicalEvents";
@@ -36,7 +32,7 @@ import {
   getHistoricalEventMetrics,
   sumHistoricalEventMetrics,
 } from "@/lib/historical-estimates";
-import { formatCompact, formatNumber } from "@/lib/utils";
+import { cn, formatCompact, formatNumber } from "@/lib/utils";
 import type { HistoricalDataSource, HistoricalEvent } from "@/lib/types";
 
 const BeforeAfterCompare = dynamic(
@@ -45,7 +41,7 @@ const BeforeAfterCompare = dynamic(
     ssr: false,
     loading: () => (
       <div className="space-y-3">
-        <div className="h-[340px] w-full animate-pulse rounded-xl border border-border bg-surface-3 sm:h-[430px] max-md:h-[min(50svh,320px)] max-md:min-h-[220px]" />
+        <div className="h-[clamp(270px,42svh,420px)] w-full animate-pulse rounded-xl border bg-surface-3 lg:h-[clamp(280px,48vh,540px)]" />
         <div className="h-7 w-full animate-pulse rounded-lg bg-surface-3" />
       </div>
     ),
@@ -66,6 +62,21 @@ export function HistoricalWorkspace() {
   const [loading, setLoading] = useState(true);
   const [lastSynced, setLastSynced] = useState<number | null>(null);
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [mapView, setMapView] = useState(false);
+  const [mapMounted, setMapMounted] = useState(false);
+
+  // Keep the map mounted after first use, but defer tile requests on phones.
+  useEffect(() => {
+    if (mapMounted) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const mount = () => { if (wide.matches || mapView) setMapMounted(true); };
+    mount();
+    wide.addEventListener("change", mount);
+    return () => wide.removeEventListener("change", mount);
+  }, [mapView, mapMounted]);
+  const mapSelect = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const showMapAfterClose = useRef(false);
   const loadTokenRef = useRef(0);
   const appliedYearParamRef = useRef<string | null>(null);
 
@@ -215,7 +226,10 @@ export function HistoricalWorkspace() {
     setCompareEvent((previous) => records.find((item) => item.id === previous.id) ?? records[records.length - 1] ?? HISTORICAL_EVENTS[3]);
   }, [records]);
 
+  const mapped = events.find(event => event.id === compareEvent.id) ?? events[0];
+
   function openEvent(event: HistoricalEvent) {
+    returnFocus.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
     setActiveEvent(event);
     setCompareEvent(event);
     setDrawerOpen(true);
@@ -226,233 +240,146 @@ export function HistoricalWorkspace() {
     setProvince(ALL_PROVINCES);
   }
 
-  const subtitle = loading
-    ? dataSource === "archive" && lastSynced
-      ? "Refreshing public archive…"
-      : "Connecting to the public flood archive…"
-    : isArchive
-      ? `Public archive · ${HISTORICAL_ARCHIVE_SOURCE_LABEL} · ${records.length} flood records${lastSynced ? ` · synced ${formatSyncTime(lastSynced)}` : ""}`
-      : "Sample archive · verification: none · map: Esri satellite vs OpenStreetMap";
+  const locationNoun = isArchive ? "location" : "district";
+  const estimated = metricTotals.affectedEstimated || metricTotals.housesEstimated;
+  const source = isArchive
+    ? `${HISTORICAL_ARCHIVE_SOURCE_LABEL} · Public archive${lastSynced ? ` · Synced ${formatSyncTime(lastSynced)}` : ""}`
+    : "Sample archive · Illustrative figures";
 
   return (
-    <div className="fg-page">
-      <div className="fg-page-header">
-        <div className="min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Historical floods</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-2 max-md:leading-snug">{subtitle}</p>
+    <div className="fg-page space-y-5 md:py-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="atlas-title">Historical floods</h1>
+          <p role="status" className="atlas-caption flex items-center gap-2">
+            {loading && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+            {loading ? isArchive ? "Refreshing public archive…" : "Loading public archive · Showing samples" : source}
+          </p>
         </div>
-        <div className="fg-no-scrollbar flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-[1fr_1fr_auto] max-md:items-center max-md:gap-2">
-          {loading ? (
-            <Badge variant="secondary" className="hidden gap-1 self-start md:inline-flex">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              {dataSource === "archive" ? "Refreshing archive" : "Loading archive"}
-            </Badge>
-          ) : isArchive ? (
-            <Badge variant="brand" className="hidden gap-1 self-start md:inline-flex">
-              <ShieldCheck className="h-3 w-3" />
-              Archive source
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="hidden gap-1 self-start md:inline-flex">Sample data</Badge>
-          )}
+        <div className="grid w-full grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2 sm:w-auto sm:grid-cols-[124px_210px_auto]">
           <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-28 text-[12px] max-md:h-10 max-md:w-full max-md:min-w-0 max-md:text-[13px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by year" className="min-h-11 min-w-0 px-2 max-md:text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All years</SelectItem>
-              {years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+              {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={province} onValueChange={setProvince}>
-            <SelectTrigger className="h-8 w-44 text-[12px] max-md:h-10 max-md:w-full max-md:min-w-0 max-md:text-[13px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by region" className="h-auto min-h-11 min-w-0 gap-1 whitespace-normal px-2 text-left max-md:text-sm [&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_PROVINCES}>{ALL_PROVINCES}</SelectItem>
-              {provinces.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+              {provinces.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={resetFilters}
-            aria-label="Reset filters"
-            title="Reset filters"
-            className="max-md:h-10 max-md:w-10 max-md:shrink-0 max-md:px-0 max-md:[&_svg]:size-[17px]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="sr-only md:not-sr-only">Reset</span>
+          <Button variant="outline" onClick={resetFilters} aria-label="Reset filters" title="Reset filters" className="h-11 min-w-11 px-2">
+            <RotateCcw aria-hidden="true" /><span className="hidden md:inline">Reset</span>
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-panel lg:grid-cols-4">
-        <div className="bg-card">
-          <StatCard
-            title={isArchive ? "Archive events" : "Sample events"}
-            value={String(totals.events)}
-            subtitle="Matching current filters"
-            icon={CalendarDays}
-          />
-        </div>
-        <div className="bg-card">
-          <StatCard
-            title="Affected people"
-            value={
-              metricTotals.affectedEstimated
-                ? formatEstimatedCompact(metricTotals.affectedPeople)
-                : formatCompact(metricTotals.affectedPeople)
-            }
-            subtitle={
-              isArchive
-                ? metricTotals.affectedEstimated
-                  ? ESTIMATE_NOTE
-                  : metricTotals.affectedReported
-                    ? "Reported where available"
-                    : "Not reported by source"
-                : "Illustrative sample figures"
-            }
-            icon={Users}
-          />
-        </div>
-        <div className="bg-card">
-          <StatCard
-            title="Houses damaged"
-            value={
-              metricTotals.housesEstimated
-                ? formatEstimatedCompact(metricTotals.housesDamaged)
-                : formatCompact(metricTotals.housesDamaged)
-            }
-            subtitle={
-              isArchive
-                ? metricTotals.housesEstimated
-                  ? ESTIMATE_NOTE
-                  : metricTotals.housesReported
-                    ? "Reported where available"
-                    : "Not reported by source"
-                : "Illustrative sample figures"
-            }
-            icon={MapPinned}
-          />
-        </div>
-        <div className="bg-card">
-          <StatCard
-            title={isArchive ? "Locations referenced" : "Districts referenced"}
-            value={String(totals.districts)}
-            subtitle={isArchive ? "Across matching archive records" : "Across matching events"}
-            icon={MapPinned}
-          />
-        </div>
-      </div>
-
-      <div className="mt-6 grid gap-6 max-md:mt-3 max-md:gap-3 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          <div className="mb-3 flex items-center justify-between max-md:mb-2">
-            <h2 className="fg-section-title">Event archive</h2>
-            <span className="text-[11px] text-muted-foreground">{events.length} shown</span>
+      <section aria-label="Filtered flood impact" className="fg-panel p-4 md:px-6">
+        <p aria-live="polite" className="mb-3 text-sm font-medium">
+          {totals.events} {totals.events === 1 ? "event" : "events"} · {totals.districts} {locationNoun}{totals.districts !== 1 && "s"} referenced
+        </p>
+        <dl className="grid grid-cols-2 divide-x border-t pt-3">
+          <div className="pr-2">
+            <dt className="text-[13px] text-muted-foreground md:text-sm">People affected</dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight md:text-3xl">
+              {metricTotals.affectedEstimated && "≈ "}{formatCompact(metricTotals.affectedPeople)}
+            </dd>
           </div>
-          {events.length > 0 ? (
-            <div className="grid gap-4 max-md:gap-2 sm:grid-cols-2">
-              {events.map((event) => (
-                <HistoricalEventCard
-                  key={event.id}
-                  event={event}
-                  isArchive={isArchive}
-                  onOpen={() => openEvent(event)}
-                />
-              ))}
-            </div>
-          ) : (
-            <Card><EmptyState icon={CalendarDays} title="No events match these filters" description="Try another year or region." action={<Button variant="outline" onClick={resetFilters}>Reset filters</Button>} /></Card>
-          )}
-        </div>
+          <div className="pl-3 md:pl-6">
+            <dt className="text-[13px] text-muted-foreground md:text-sm">Houses damaged</dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight md:text-3xl">
+              {metricTotals.housesEstimated && "≈ "}{formatCompact(metricTotals.housesDamaged)}
+            </dd>
+          </div>
+        </dl>
+        {estimated && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">≈ Includes unverified estimates based on alerts and regions.</p>}
+      </section>
 
-        <Card>
-          <CardHeader className="max-md:px-3 max-md:pb-2 max-md:pt-3">
-            <CardTitle className="max-md:text-[14px]">Event timeline</CardTitle>
-            <CardDescription className="max-md:hidden">
-              {isArchive ? "Archive records in chronological order." : "Sample records in chronological order."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="max-md:px-3 max-md:pb-3">
-            <div className="fg-scrollbar max-h-[620px] overflow-y-auto pr-1.5 max-md:max-h-[200px]">
-              <div className="relative space-y-5 pl-5 max-md:space-y-1.5">
-                <div className="absolute bottom-3 left-[7px] top-3 w-px bg-border" />
-                {records.map((event) => (
-                  <button key={event.id} type="button" onClick={() => openEvent(event)} className="group relative block w-full text-left max-md:min-h-0 max-md:py-0.5">
-                    <span className="absolute -left-[18px] top-1 h-3 w-3 rounded-full border-2 border-card bg-primary" />
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary max-md:text-[12px]">{event.year}</p>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                    <p className="text-[12px] text-foreground max-md:truncate max-md:text-[11px]">{event.name}</p>
-                    <p className="text-[11px] text-muted-foreground max-md:hidden">{event.province}</p>
-                  </button>
+      {!mapped ? (
+        <EmptyState icon={CalendarDays} title="No events match these filters" description="Try another year or region." action={<Button variant="outline" onClick={resetFilters}>Reset filters</Button>} />
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-6">
+          <div role="group" aria-label="Archive view" className="grid grid-cols-2 gap-1 rounded-xl border bg-surface-1 p-1 lg:hidden">
+            {[{name: "Timeline", icon: List, map: false}, {name: "Event map", icon: MapPinned, map: true}].map(({name, icon: Icon, map}) => (
+              <button key={name} type="button" aria-pressed={mapView === map} onClick={() => setMapView(map)}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-surface-3 aria-pressed:text-primary">
+                <Icon size={17} aria-hidden="true" />{name}
+              </button>
+            ))}
+          </div>
+          <section aria-label="Event timeline" className={cn("min-w-0", mapView && "max-lg:hidden")}>
+            <h2 className="fg-section-title mb-3 hidden lg:block">Event timeline</h2>
+            <ol className="divide-y">
+              {events.map(event => (
+                <li key={event.id}>
+                  <HistoricalEventCard event={event} isArchive={isArchive} onOpen={() => openEvent(event)} />
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section aria-label="Event map" className={cn("min-w-0 space-y-3 lg:sticky lg:top-20", !mapView && "max-lg:hidden")}>
+            <h2 className="fg-section-title max-lg:hidden">Event map</h2>
+            <Select value={mapped.id} onValueChange={id => {
+              const selected = events.find(item => item.id === id);
+              if (selected) setCompareEvent(selected);
+            }}>
+              <SelectTrigger ref={mapSelect} aria-label="Event to display on map" className="h-auto min-h-11 gap-2 text-left max-md:text-sm [&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
+              <SelectContent className="max-w-[calc(100vw-1.5rem)]">
+                {events.map(event => (
+                  <SelectItem key={event.id} value={event.id}>
+                    {event.eventDateLabel ?? event.year} · {event.locationLabel ?? event.province}
+                  </SelectItem>
                 ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="mt-6 max-md:mt-3">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:p-3">
-          <div className="min-w-0">
-            <CardTitle className="max-md:text-[14px]">Event map view</CardTitle>
-            <CardDescription className="mt-1 max-md:hidden">
-              {isArchive
-                ? "Esri World Imagery satellite or OpenStreetMap street basemap for the selected archive event. Switch basemaps or toggle river-flow paths."
-                : "Esri World Imagery satellite or OpenStreetMap street basemap for the selected sample event. Switch basemaps or toggle river-flow paths."}
-            </CardDescription>
-          </div>
-          <Select
-            value={compareEvent.id}
-            onValueChange={(id) => {
-              const event = records.find((item) => item.id === id);
-              if (event) setCompareEvent(event);
-            }}
-          >
-            <SelectTrigger className="w-64 max-md:w-full max-md:h-10 max-md:text-[13px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {records.map((event) => (
-                <SelectItem key={event.id} value={event.id}>
-                  {event.year} · {event.locationLabel ?? event.province}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </CardHeader>
-        <CardContent className="max-md:px-3 max-md:pb-3">
-          <BeforeAfterCompare event={compareEvent} isArchive={isArchive} />
-        </CardContent>
-      </Card>
+              </SelectContent>
+            </Select>
+            {mapMounted && <BeforeAfterCompare event={mapped} isArchive={isArchive} />}
+            <Button variant="outline" className="w-full" onClick={() => openEvent(mapped)}>Open event details</Button>
+          </section>
+        </div>
+      )}
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-lg">
+        <SheetContent side="right" className="w-full gap-0 md:max-w-lg max-md:top-auto max-md:h-[90dvh] max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)]"
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            if (showMapAfterClose.current) {
+              showMapAfterClose.current = false;
+              mapSelect.current?.focus({preventScroll: true});
+              mapSelect.current?.scrollIntoView({block: "start"});
+            } else returnFocus.current?.focus({preventScroll: true});
+          }}>
           <SheetHeader className="border-b border-border">
             <SheetTitle>{activeEvent ? `${activeEvent.year} event` : "Event details"}</SheetTitle>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               {isArchive ? `Public archive record · ${HISTORICAL_ARCHIVE_SOURCE_LABEL}` : "Sample archive record"}
             </p>
           </SheetHeader>
           {activeEvent && activeMetrics && (
-            <div className="fg-scrollbar flex-1 space-y-5 overflow-y-auto p-5 max-md:p-4">
+            <div className="fg-scrollbar min-h-0 flex-1 space-y-5 break-words overflow-y-auto p-5 max-md:p-4">
               <div>
-                <Badge variant={isArchive ? "brand" : "secondary"} className="gap-1">
-                  {isArchive && <ShieldCheck className="h-3 w-3" />}
-                  {isArchive ? "Archive record" : "Sample record"}
-                </Badge>
-                <h3 className="mt-3 text-xl font-semibold tracking-tight">{activeEvent.name}</h3>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  {activeEvent.locationLabel ?? activeEvent.province} · {activeEvent.year}
-                  {activeEvent.eventDateLabel ? ` · ${activeEvent.eventDateLabel}` : ""}
+                <h3 className="text-xl font-semibold tracking-tight">{activeEvent.name.replace(/^Flood event — /, "")}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {activeEvent.eventDateLabel ?? activeEvent.locationLabel ?? activeEvent.province}
                 </p>
+                <Button variant="outline" className="mt-3 w-full" onClick={() => {
+                  showMapAfterClose.current = true;
+                  setMapView(true);
+                  setDrawerOpen(false);
+                }}>
+                  <MapPinned aria-hidden="true" />View on map
+                </Button>
                 {activeEvent.glideNumber && (
-                  <p className="fg-mono mt-1 text-[10px] text-muted-foreground">GLIDE {activeEvent.glideNumber}</p>
+                  <p className="fg-mono mt-1 text-xs text-muted-foreground">GLIDE {activeEvent.glideNumber}</p>
                 )}
               </div>
-              <p className="text-[12px] leading-relaxed text-muted-foreground">{activeEvent.description}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">{activeEvent.description}</p>
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-border bg-surface-3 p-3">
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       Affected people {isArchive ? (activeMetrics.affectedEstimated ? "(estimated)" : "(reported)") : "(sample)"}
                     </p>
                     <p className="mt-1 text-base font-semibold tabular">
@@ -462,7 +389,7 @@ export function HistoricalWorkspace() {
                     </p>
                   </div>
                   <div className="rounded-lg border border-border bg-surface-3 p-3">
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       Houses damaged {isArchive ? (activeMetrics.housesEstimated ? "(estimated)" : "(reported)") : "(sample)"}
                     </p>
                     <p className="mt-1 text-base font-semibold tabular">
@@ -473,29 +400,29 @@ export function HistoricalWorkspace() {
                   </div>
                 </div>
                 {isArchive && (activeMetrics.affectedEstimated || activeMetrics.housesEstimated) && (
-                  <p className="text-[10px] leading-snug text-muted-foreground">{ESTIMATE_NOTE}</p>
+                  <p className="text-xs leading-snug text-muted-foreground">{ESTIMATE_NOTE}</p>
                 )}
               </div>
               <div>
-                <p className="text-[12px] font-semibold">
+                <p className="text-sm font-semibold">
                   {isArchive ? "Locations referenced" : "Districts referenced"}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeEvent.affectedDistricts.length > 0 ? (
                     activeEvent.affectedDistricts.map((district) => (
-                      <Badge key={district} variant="secondary" className="text-[10px]">{district}</Badge>
+                      <Badge key={district} variant="secondary" className="whitespace-normal text-xs">{district}</Badge>
                     ))
                   ) : (
-                    <span className="text-[11px] text-muted-foreground">Not listed in source.</span>
+                    <span className="text-[13px] text-muted-foreground">Not listed in source.</span>
                   )}
                 </div>
               </div>
-              <div className="rounded-lg border border-border bg-surface-3 p-3 text-[12px] leading-relaxed text-muted-foreground">
+              <div className="rounded-lg border border-border bg-surface-3 p-3 text-sm leading-relaxed text-muted-foreground">
                 <p className="font-semibold text-foreground">{isArchive ? "Archive note" : "River note"}</p>
                 <p className="mt-1">{activeEvent.peakRiverLevelNote}</p>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] italic text-muted-foreground">{activeEvent.sourceNote}</p>
+                <p className="text-[13px] italic text-muted-foreground">{activeEvent.sourceNote}</p>
               </div>
               <Button asChild className="w-full">
                 <a

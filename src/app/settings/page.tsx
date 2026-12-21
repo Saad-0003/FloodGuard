@@ -60,11 +60,11 @@ export default function SettingsPage() {
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Settings</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-2 max-md:leading-snug">
+          <p className="mt-1 text-[12px] text-muted-foreground max-md:leading-snug">
             Stored in this browser · no account · Level 1 predictions call the local Flask backend when demo mode is off
           </p>
         </div>
-        <Button variant="outline" size="sm" className="max-md:h-9 max-md:w-full" onClick={resetPreferences}><RotateCcw className="h-3.5 w-3.5" /> Reset preferences</Button>
+        <Button variant="outline" size="sm" className="max-md:h-11 max-md:w-full" onClick={resetPreferences}><RotateCcw className="h-3.5 w-3.5" /> Reset preferences</Button>
       </div>
 
       <div className="space-y-4 max-md:space-y-3">
@@ -73,11 +73,11 @@ export default function SettingsPage() {
             <CardTitle className="flex items-center gap-2 max-md:text-[14px]"><Map className="h-4 w-4 text-muted-foreground" /> Map preferences</CardTitle>
             <CardDescription className="max-md:hidden">Applied when the interactive demo map opens.</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 max-md:gap-x-2.5 max-md:gap-y-3 max-md:p-3 max-md:pt-0 sm:grid-cols-2 sm:gap-4 md:gap-6">
+          <CardContent className="grid grid-cols-1 gap-x-3 gap-y-4 max-md:gap-x-2.5 max-md:gap-y-3 max-md:p-3 max-md:pt-0 sm:grid-cols-2 sm:gap-4 md:gap-6">
             <div className="min-w-0 space-y-2 max-md:space-y-1">
-              <Label>Default map style</Label>
+              <Label htmlFor="settings-default-map-style">Default map style</Label>
               <Select value={settings.mapStyle} onValueChange={(value) => updateSettings({ mapStyle: value as MapStyle })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="settings-default-map-style" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {(Object.keys(MAP_STYLE_LABELS) as MapStyle[]).map((style) => <SelectItem key={style} value={style}>{MAP_STYLE_LABELS[style]}</SelectItem>)}
                 </SelectContent>
@@ -86,7 +86,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="min-w-0 space-y-2 max-md:space-y-1">
-              <Label>Default location</Label>
+              <Label htmlFor="settings-default-location">Default location</Label>
               <Select value={defaultLocationId} onValueChange={(id) => {
                 if (id === "pakistan-overview") {
                   updateSettings({ defaultCenter: [30.3753, 69.3451] });
@@ -95,7 +95,7 @@ export default function SettingsPage() {
                 const location = DEMO_LOCATIONS.find((l) => l.id === id);
                 if (location) updateSettings({ defaultCenter: [location.latitude, location.longitude] });
               }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="settings-default-location" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pakistan-overview">Pakistan overview (default)</SelectItem>
                   {DEMO_LOCATIONS.map((location) => <SelectItem key={location.id} value={location.id}>{location.name} · {location.province}</SelectItem>)}
@@ -103,12 +103,12 @@ export default function SettingsPage() {
               </Select>
             </div>
 
-            <div className="col-span-2 min-w-0 space-y-3 max-[339px]:col-span-1 max-md:space-y-2">
+            <div className="sm:col-span-2 min-w-0 space-y-3 max-md:space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Default map zoom</Label>
                 <span className="text-xs font-semibold text-foreground">Level {settings.defaultZoom}</span>
               </div>
-              <Slider value={[settings.defaultZoom]} min={3} max={12} step={1} onValueChange={([value]) => updateSettings({ defaultZoom: value })} />
+              <Slider aria-label="Default map zoom" value={[settings.defaultZoom]} min={3} max={12} step={1} onValueChange={([value]) => updateSettings({ defaultZoom: value })} />
               <div className="flex justify-between text-[10px] text-muted-foreground"><span>Country view (3)</span><span>City view (12)</span></div>
             </div>
           </CardContent>
@@ -122,7 +122,7 @@ export default function SettingsPage() {
           <CardContent className="max-md:p-3 max-md:pt-0">
             <div className="grid gap-2 max-md:gap-1.5 sm:grid-cols-2">
               {LAYER_LABELS.map((layer) => (
-                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-md:min-h-10 max-md:py-1.5 max-md:text-[13px]">
+                <label key={layer.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-[11px] max-md:min-h-11 max-md:py-1.5 max-md:text-[13px]">
                   <span className="max-md:min-w-0">{layer.label}</span>
                   <Switch checked={settings.layerVisibility[layer.id]} onCheckedChange={(value) => setLayerVisibility(layer.id, value)} />
                 </label>
@@ -139,7 +139,7 @@ export default function SettingsPage() {
           <CardContent className="max-md:p-3 max-md:pt-0">
             <RadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemePreference)} className="flex flex-wrap gap-x-4 gap-y-1 max-md:grid max-md:grid-cols-3 max-md:gap-2">
               {(["light", "dark", "system"] as ThemePreference[]).map((option) => (
-                <label key={option} className="flex cursor-pointer items-center gap-2 text-xs capitalize max-md:min-h-10 max-md:gap-2 max-md:px-1 max-md:text-[13px]">
+                <label key={option} className="flex cursor-pointer items-center gap-2 text-xs capitalize max-md:min-h-11 max-md:gap-2 max-md:px-1 max-md:text-[13px]">
                   <RadioGroupItem value={option} /> {option}
                 </label>
               ))}
@@ -157,7 +157,7 @@ export default function SettingsPage() {
               <p>{customMarkers.length} custom markers and {drawnShapes.length} drawn shapes saved locally.</p>
               <p className="mt-1 max-md:mt-0.5">This does not affect the built-in demo dataset.</p>
             </div>
-            <Button variant="destructive" className="max-md:h-10 max-md:w-full" onClick={() => setConfirmClear(true)} disabled={customMarkers.length === 0 && drawnShapes.length === 0}>
+            <Button variant="destructive" className="max-md:h-11 max-md:w-full" onClick={() => setConfirmClear(true)} disabled={customMarkers.length === 0 && drawnShapes.length === 0}>
               Clear demo annotations
             </Button>
           </CardContent>

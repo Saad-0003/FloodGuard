@@ -31,16 +31,10 @@ export function HistoricalOfflineNotice({ open, onOpenChange }: HistoricalOfflin
           <div>
             <DialogTitle>Archive unavailable</DialogTitle>
             <DialogDescription className="mt-1">
-              The public historical flood archive could not be reached, so this page is using its bundled sample records.
+              Showing sample records while the public flood archive is unavailable.
             </DialogDescription>
           </div>
         </DialogHeader>
-        <p
-          id="historical-offline-message"
-          className="rounded-lg border border-border bg-surface-3 px-3 py-2.5 text-[13px] font-medium leading-relaxed text-foreground"
-        >
-          Sample data — the live archive is unavailable right now, so these are bundled sample records.
-        </p>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Dismiss

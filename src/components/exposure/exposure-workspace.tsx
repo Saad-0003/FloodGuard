@@ -97,11 +97,11 @@ export function ExposureWorkspace() {
       <div className="fg-page-header">
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Property exposure</h1>
-          <p className="mt-1 text-[12px] text-muted-foreground max-md:line-clamp-1 max-md:leading-snug">
+          <p className="mt-1 text-[12px] text-muted-foreground max-md:leading-snug">
             Building profile · illustrative calculation · local demo source
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-[1.4fr_1fr] max-md:gap-2">
           <Button size="sm" className="max-md:order-first max-md:w-full max-md:px-2" form="exposure-form" type="submit" disabled={loading}>
             <Search className="h-3.5 w-3.5" /> {loading ? "Calculating…" : "Assess exposure"}
           </Button>
@@ -118,14 +118,14 @@ export function ExposureWorkspace() {
           <CardContent className="max-md:p-3 max-md:pt-0">
             <form id="exposure-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-md:space-y-2.5">
               <div className="space-y-1.5 max-md:space-y-1">
-                <Label className="max-md:text-[12px]">Location</Label>
+                <Label htmlFor="exposure-location" className="max-md:text-[12px]">Location</Label>
                 <Controller control={form.control} name="locationId" render={({ field }) => (
                   <Select value={field.value} onValueChange={(value) => {
                     field.onChange(value);
                     const location = DEMO_LOCATIONS.find((l) => l.id === value);
                     if (location) form.setValue("susceptibilityScore", location.demoSusceptibility);
                   }}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="exposure-location" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {DEMO_LOCATIONS.map((location) => (
                         <SelectItem key={location.id} value={location.id}>{location.name} · {location.province}</SelectItem>
@@ -136,12 +136,12 @@ export function ExposureWorkspace() {
                 {form.formState.errors.locationId && <p className="text-[10px] text-destructive">Select a location.</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-[339px]:grid-cols-1 max-md:gap-x-2.5 max-md:gap-y-3 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
+              <div className="grid grid-cols-1 gap-x-3 gap-y-4 max-md:gap-x-2.5 max-md:gap-y-3 sm:grid-cols-2 sm:gap-3.5 md:gap-4">
                 <div className="min-w-0 space-y-1.5 max-md:space-y-1">
-                  <Label className="max-md:text-[12px]">Property category</Label>
+                  <Label htmlFor="exposure-property-category" className="max-md:text-[12px]">Property category</Label>
                   <Controller control={form.control} name="propertyCategory" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="exposure-property-category" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {["Residential", "Commercial", "Industrial", "Public building"].map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}
                       </SelectContent>
@@ -149,10 +149,10 @@ export function ExposureWorkspace() {
                   )} />
                 </div>
                 <div className="min-w-0 space-y-1.5 max-md:space-y-1">
-                  <Label className="max-md:text-[12px]">Building type</Label>
+                  <Label htmlFor="exposure-building-type" className="max-md:text-[12px]">Building type</Label>
                   <Controller control={form.control} name="buildingType" render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="exposure-building-type" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {["Detached house", "Apartment block", "Shop / office", "Warehouse", "School / hospital"].map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}
                       </SelectContent>
@@ -162,10 +162,10 @@ export function ExposureWorkspace() {
               </div>
 
               <div className="space-y-1.5 max-md:space-y-1">
-                <Label className="max-md:text-[12px]">Construction material</Label>
+                <Label htmlFor="exposure-construction-material" className="max-md:text-[12px]">Construction material</Label>
                 <Controller control={form.control} name="constructionMaterial" render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="exposure-construction-material" className="max-md:h-auto max-md:min-h-11 max-md:gap-2 max-md:text-left max-md:[&>span]:whitespace-normal"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {["Reinforced concrete", "Brick / masonry", "Timber", "Mud / katcha"].map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}
                     </SelectContent>
@@ -177,9 +177,9 @@ export function ExposureWorkspace() {
                 {numberFields.map((fieldItem) => (
                   <div
                     key={fieldItem.name}
-                    className={`min-w-0 space-y-1.5 max-md:space-y-1${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
+                    className={`flex min-w-0 flex-col space-y-1.5 max-md:space-y-1${fieldItem.name === "susceptibilityScore" ? " max-md:col-span-2 max-[339px]:col-span-1" : ""}`}
                   >
-                    <Label htmlFor={`exposure-${fieldItem.name}`} className="text-xs max-md:text-[12px]">
+                    <Label htmlFor={`exposure-${fieldItem.name}`} className="flex-1 text-xs leading-5">
                       {fieldItem.label}{fieldItem.unit && <span className="ml-1 text-[10px] font-normal text-muted-foreground">({fieldItem.unit})</span>}
                     </Label>
                     <Input id={`exposure-${fieldItem.name}`} type="number" step="1" {...form.register(fieldItem.name)} />

@@ -18,6 +18,7 @@ Geist handles interface text and tabular numbers. Geist Mono distinguishes coord
 - Phones reserve space for a fixed header and bottom navigation, including device safe areas. More opens the secondary menu.
 - Overview pairs an interactive map with coverage counts and proportional bars. Both use the same summaries response. Sample charts and observations follow the coverage section.
 - Risk Map keeps the map mounted while users open Layers, Tools or location details. The layer panel contains the annotation controls, geographic filters and demo overlays.
+- Historical Floods shares one set of filters across the timeline, impact summary and event map. Phones and tablets switch views. At 1024px and above the timeline sits beside the map. A full event row opens its details, with a direct link to the mapped location. Keep archive estimates and sample records labeled.
 - AI Prediction keeps search, the point picker and coordinate entry together. Successful assessments replace the form with an editable summary, classification, scope, model score and boundary when available. Expandable sections distinguish individual decision steps, environmental inputs and model-wide evidence.
 
 ## Map and chart semantics
