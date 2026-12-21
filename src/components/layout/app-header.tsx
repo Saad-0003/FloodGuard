@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
-  Bell, ChevronDown, ChevronRight, Database, ExternalLink, Menu,
+  Bell, ChevronDown, Database, ExternalLink, Menu,
   PanelLeftClose, PanelLeftOpen, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -161,7 +161,7 @@ export function AppHeader({
         <Logo compact showText={false} className="max-md:gap-0" iconClassName="max-md:h-7 max-md:w-7" />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-[12px] font-medium text-muted-foreground max-md:hidden">FloodGuard AI</span>
-          <span className="truncate text-[15px] font-semibold tracking-tight text-foreground max-md:text-[15px]">{meta.title}</span>
+          <span className="truncate text-[15px] font-semibold tracking-tight text-foreground max-md:text-[15px]">{pathname === "/risk-map" ? meta.title : "FloodGuard AI"}</span>
         </span>
       </Link>
 
@@ -182,15 +182,8 @@ export function AppHeader({
         </Tooltip>
       )}
 
-      <div className="hidden min-w-0 shrink-0 items-center gap-1.5 text-[12px] md:flex">
-        <Link href="/" className="text-muted-foreground transition-colors hover:text-foreground">
-          FloodGuard
-        </Link>
-        <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
-        <span className="truncate font-medium text-foreground">{meta.title}</span>
-      </div>
-
-      <div className="mx-auto hidden w-full max-w-sm md:block lg:max-w-md">
+      {pathname === "/risk-map" && <h1 className="hidden text-lg font-semibold md:block">Risk Map</h1>}
+      <div className="hidden w-full max-w-sm md:block lg:max-w-md">
         <LocationSearch onSelect={handleLocationSelect} placeholder="Search city or district…" compact showOnlineOption />
       </div>
 
