@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { panelMotion } from "./desktop-motion";
 
 const Sheet = DialogPrimitive.Root;
 const SheetTrigger = DialogPrimitive.Trigger;
@@ -40,10 +41,11 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
       <DialogPrimitive.Overlay
         className={cn(
           "fixed inset-0 z-[1002] bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          panelMotion,
           overlayClassName,
         )}
       />
-      <DialogPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), "flex flex-col overflow-y-auto", className)} {...props}>
+      <DialogPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), "flex flex-col overflow-y-auto", panelMotion, className)} {...props}>
         {children}
         {!hideClose && (
           <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:right-2 max-md:top-[max(0.375rem,env(safe-area-inset-top))] max-md:inline-flex max-md:h-10 max-md:w-10 max-md:items-center max-md:justify-center max-md:p-0">

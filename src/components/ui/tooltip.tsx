@@ -16,7 +16,7 @@ const TooltipContent = React.forwardRef<
     <TooltipPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
-      className={cn("z-[1100] max-w-xs overflow-hidden rounded-lg border border-line-strong bg-surface-3 px-2.5 py-1.5 text-[12px] text-foreground shadow-float animate-in fade-in-0 zoom-in-95", className)}
+      className={cn("z-[1100] max-w-xs overflow-hidden rounded-lg border border-line-strong bg-surface-3 px-2.5 py-1.5 text-[12px] text-foreground shadow-float animate-in fade-in-0 zoom-in-95 lg:duration-150 lg:ease-survey", className)}
       {...props}
     />
   </TooltipPrimitive.Portal>

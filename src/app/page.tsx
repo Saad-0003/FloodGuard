@@ -38,7 +38,11 @@ const tooltipStyle = {
   padding: "8px 10px",
 };
 
+// Remember completed desktop entrances for client-side returns to Overview.
+let coverageShown = false;
+
 export default function OverviewPage() {
+  const [skipEntrance] = useState(() => coverageShown);
   const router = useRouter();
   const [tehsilData, setTehsilData] = useState<TehsilSummariesResult | null>(null);
   const [tehsilError, setTehsilError] = useState(false);
@@ -119,7 +123,10 @@ export default function OverviewPage() {
 
   const analyze = <Button asChild size="lg"><Link href="/ai-prediction"><MapPinned />Analyze location</Link></Button>;
   return (
-    <div className="fg-page space-y-5 md:py-7">
+    <div className="fg-page space-y-5 md:py-7" data-coverage-shown={skipEntrance}
+      onAnimationEnd={event => {
+        if (event.animationName === "atlas-distribution") coverageShown = true;
+      }}>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="atlas-title">Pakistan flood overview</h1>
@@ -146,7 +153,7 @@ export default function OverviewPage() {
               <p className="mb-3 text-sm">Tehsil coverage is unavailable.</p>
               <Button variant="outline" onClick={() => setTehsilReloadToken(t => t+1)}>Retry</Button>
             </div> : <>
-              <p className="text-sm text-muted-foreground lg:flex lg:items-baseline lg:tabular-nums lg:motion-safe:animate-soft-in"><strong className="mr-2 text-4xl font-semibold tracking-tight text-foreground xl:text-[40px]">{summary.total}</strong>tehsils · {summary.provinceCount} provinces</p>
+              <p className="text-sm text-muted-foreground lg:flex lg:items-baseline lg:tabular-nums atlas-entrance lg:motion-safe:animate-soft-in"><strong className="mr-2 text-4xl font-semibold tracking-tight text-foreground xl:text-[40px]">{summary.total}</strong>tehsils · {summary.provinceCount} provinces</p>
               <Distribution higher={summary.higher} lower={summary.lower} />
             </>}
           <div className="grid md:hidden">{analyze}</div>
@@ -172,7 +179,7 @@ export default function OverviewPage() {
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(418px,1.05fr)] lg:gap-5 xl:gap-6">
         <ChartCard title="Seasonal pattern" description="Sample monthly scores">
-          <div className="h-52 lg:absolute lg:inset-5 lg:h-auto lg:motion-safe:animate-[atlas-reveal_500ms_ease-out]">
+          <div className="h-52 lg:absolute lg:inset-5 lg:h-auto atlas-entrance lg:motion-safe:animate-[atlas-reveal_500ms_ease-out]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={DEMO_MONTHLY_TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
@@ -322,7 +329,7 @@ function Distribution({ higher, lower, province, pinned, onPreview, onToggle }: 
           className="absolute -inset-2 hidden rounded-lg transition-colors duration-150 hover:bg-primary/10 focus-visible:bg-primary/10 aria-pressed:ring-1 aria-pressed:ring-primary/50 lg:block"
         />
       </div>}
-      <div aria-hidden className={cn("flex overflow-hidden rounded-sm lg:motion-safe:animate-[atlas-reveal_400ms_ease-out]", province ? "h-2" : "h-3")}>
+      <div aria-hidden className={cn("flex overflow-hidden rounded-sm atlas-entrance lg:motion-safe:animate-[atlas-distribution_360ms_ease-out]", province ? "h-2" : "h-3")}>
         <span style={{flex: higher, background: FLOOD_CLASS_COLORS[1]}} />
         <span style={{flex: lower, background: FLOOD_CLASS_COLORS[0]}} />
       </div>
